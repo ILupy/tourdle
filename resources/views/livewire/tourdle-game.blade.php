@@ -159,6 +159,7 @@
                         <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-12 w-auto shrink-0 drop-shadow">
                         <p class="text-sm text-emerald-900 dark:text-emerald-100">
                             <span class="font-bold">Bir harfi fısıldadım!</span> Yeşil çerçeveli kutuya bak 😉
+                            <span class="block text-xs text-emerald-700/80 dark:text-emerald-300/80">Bilirsen kazancından {{ $this::TORDI_COST }} 🐚 ve {{ $this::TORDI_COST }} ⭐ düşülecek.</span>
                         </p>
                     </div>
                 @elseif ($tordiUnlocksIn > 0)
@@ -167,6 +168,7 @@
                         <p class="min-w-0 flex-1 text-sm text-zinc-600 dark:text-zinc-300">
                             <span class="font-bold text-zinc-800 dark:text-zinc-100">Tordi burada!</span>
                             {{ $tordiUnlocksIn }} tahmin sonra sana bir harf fısıldayabilirim.
+                            <span class="whitespace-nowrap text-xs text-zinc-400">(-{{ $this::TORDI_COST }} 🐚⭐)</span>
                         </p>
                         <div class="flex shrink-0 gap-1" aria-label="{{ count($guesses) }} / {{ $this::TORDI_UNLOCK_ATTEMPTS }} tahmin">
                             @for ($i = 0; $i < $this::TORDI_UNLOCK_ATTEMPTS; $i++)
@@ -179,7 +181,10 @@
                         <div class="pointer-events-none absolute -right-6 -top-8 size-24 rounded-full bg-white/15"></div>
                         <div class="pointer-events-none absolute -bottom-10 left-16 size-20 rounded-full bg-[#FFCC00]/20"></div>
 
-                        <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="relative h-16 w-auto shrink-0 drop-shadow-lg animate-tordi-wiggle">
+                        <div class="relative shrink-0">
+                            <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-16 w-auto drop-shadow-lg animate-tordi-wiggle">
+                            <span class="absolute -right-1 -top-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-black text-white shadow ring-2 ring-white">-{{ $this::TORDI_COST }}</span>
+                        </div>
 
                         <div class="relative min-w-0 flex-1">
                             <div class="relative rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 shadow-md sm:text-sm">
@@ -195,7 +200,10 @@
                             aria-label="Tordi'den bir harf iste!"
                             class="relative shrink-0 rounded-2xl bg-[#FFCC00] px-3 py-3 text-sm font-black text-[#002447] shadow-md transition hover:-translate-y-0.5 hover:bg-yellow-300 hover:shadow-lg disabled:opacity-60 sm:px-4"
                         >
-                            <span wire:loading.remove wire:target="useTordiHint">💡 Harf iste</span>
+                            <span wire:loading.remove wire:target="useTordiHint" class="flex flex-col items-center leading-tight">
+                                <span>💡 Harf iste</span>
+                                <span class="mt-0.5 rounded-full bg-[#002447]/10 px-1.5 text-[10px] font-bold">-{{ $this::TORDI_COST }} 🐚⭐</span>
+                            </span>
                             <span wire:loading wire:target="useTordiHint">Fısıldıyor…</span>
                         </button>
                     </div>

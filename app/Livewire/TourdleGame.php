@@ -9,6 +9,7 @@ use App\Enums\WordCategory;
 use App\Models\GameLog;
 use App\Models\Word;
 use Flux\Flux;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
@@ -28,6 +29,11 @@ class TourdleGame extends Component
      * @var array<int, int>
      */
     public const SHELLS_BY_ATTEMPT = [1 => 100, 2 => 80, 3 => 60, 4 => 40, 5 => 20, 6 => 10];
+
+    /**
+     * Shells (and points) taken from the reward of a game where Tordi helped.
+     */
+    public const TORDI_COST = 10;
 
     /**
      * Missed words of this many past days can be played later (without shells).
@@ -151,7 +157,7 @@ class TourdleGame extends Component
 
             if ($guess === $this->wordOfTheDay->word) {
                 $gameLog->status = GameStatus::Won;
-                $gameLog->shells_earned = $this->isCatchUp ? 0 : $this->shellsFor(count($guesses));
+                $gameLog->shells_earned = $this->isCatchUp ? 0 : $this->shellsFor(count($guesses), $gameLog->tordi_used);
                 Auth::user()->earnShells($gameLog->shells_earned);
             } elseif (count($guesses) >= self::MAX_ATTEMPTS) {
                 $gameLog->status = GameStatus::Lost;
@@ -386,9 +392,14 @@ class TourdleGame extends Component
     /**
      * Calculate the shells earned for winning on the given attempt.
      */
-    protected function shellsFor(int $attempts): int
+    /**
+     * Calculate the reward of a won game; Tordi's help costs a few shells.
+     */
+    protected function shellsFor(int $attempts, bool $tordiUsed = false): int
     {
-        return self::SHELLS_BY_ATTEMPT[$attempts] ?? 0;
+        $shells = self::SHELLS_BY_ATTEMPT[$attempts] ?? 0;
+
+        return max($shells - ($tordiUsed ? self::TORDI_COST : 0), 0);
     }
 
     /**
@@ -439,7 +450,8 @@ class TourdleGame extends Component
         $this->message = match ($gameLog->status) {
             GameStatus::Won => $gameLog->is_catch_up
                 ? "Telafi tamam! {$gameLog->attempts}. denemede buldun. Kelime defterine eklendi."
-                : "Tebrikler! {$gameLog->attempts}. denemede buldun ve {$gameLog->shells_earned} Shells kazandın.",
+                : "Tebrikler! {$gameLog->attempts}. denemede buldun ve {$gameLog->shells_earned} Shells kazandın."
+                    .($gameLog->tordi_used ? ' (🐢 Tordi yardımı: -'.self::TORDI_COST.')' : ''),
             GameStatus::Lost => "Maalesef olmadı. Doğru kelime: {$this->wordOfTheDay->word}",
             GameStatus::InProgress => '',
         };
@@ -449,10 +461,10 @@ class TourdleGame extends Component
      * Get the words of the last days the player missed (or did not finish
      * as a catch-up yet). The words themselves are not shown, only the days.
      *
-     * @return \Illuminate\Support\Collection<int, Word>
+     * @return Collection<int, Word>
      */
     #[Computed]
-    public function missedDays(): \Illuminate\Support\Collection
+    public function missedDays(): Collection
     {
         return Word::whereBetween('publish_date', [today()->subDays(self::CATCH_UP_DAYS), today()->subDay()->endOfDay()])
             ->when($this->isCatchUp, fn ($query) => $query->whereKeyNot($this->wordOfTheDay->id))

@@ -79,6 +79,10 @@
                         </div>
                     @endforeach
                     <div class="flex items-center justify-between border-t border-zinc-100 pt-2 text-sm dark:border-zinc-800">
+                        <span class="text-zinc-600 dark:text-zinc-300">🐢 Tordi'den harf alırsan</span>
+                        <span class="font-bold text-rose-600">-{{ \App\Livewire\TourdleGame::TORDI_COST }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
                         <span class="text-zinc-600 dark:text-zinc-300">🗣️ Boşluk doldurmayı doğru yaparsan</span>
                         <span class="font-bold text-zinc-900 dark:text-white">+{{ \App\Models\GameLog::SENTENCE_BONUS_SHELLS }}</span>
                     </div>
@@ -100,7 +104,7 @@
             <h2 class="mb-4 text-xl font-black text-zinc-900 dark:text-white">🧭 Özellikler</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ([
-                    ['🐢', 'Tordi\'nin yardımı', '3. tahminden sonra Tordi sana bir harfi fısıldayabilir. Her gün bir kez kullanılır.', null],
+                    ['🐢', 'Tordi\'nin yardımı', '3. tahminden sonra Tordi sana bir harfi fısıldayabilir. Her gün bir kez kullanılır; bilirsen kazancından 10 Shells ve 10 puan düşülür.', null],
                     ['📖', 'Kelime Kartı', 'Oyun bitince kelimenin Türkçesini, telaffuzunu (🔊) ve örnek bir cümleyi görürsün.', null],
                     ['🗣️', 'Boşluk doldurma', 'Daha önce öğrendiğin bir kelimeyi cümlede doğru yere koy, +10 Shells kazan.', null],
                     ['📒', 'Kelime Defterim', 'Oynadığın her kelime burada. Kartlarla çalış, bilemediklerini tekrar et.', 'word-book'],
@@ -130,6 +134,7 @@
                     ['Şifremi unuttum, ne yapmalıyım?', 'Giriş ekranındaki "Şifremi unuttum" bağlantısından talep gönderebilir ya da aşağıdaki panelden bize e-posta atabilirsin. Sana 6 haneli bir kod verilir; bu kodla "Yeni şifre" sayfasında şifreni yenilersin.'],
                     ['Kelime ne zaman değişiyor?', 'Her gece 00:00\'da (Türkiye saati) yeni kelime gelir. Kaçırdığın günleri son 3 gün içinde telafi edebilirsin.'],
                     ['Türkçe karakterler neden yok?', 'Kelimeler İngilizce olduğu için klavyede sadece İngilizce harfler var. Klavyenden "ı" ya da "İ" yazsan da otomatik olarak I\'ya çevrilir.'],
+                    ['Tordi\'yi kullanmak bana neye mal olur?', 'Tordi\'den harf alıp kelimeyi bilirsen o günkü kazancından 10 Shells ve 10 puan düşülür (örneğin 4. denemede 40 yerine 30). Bilemezsen zaten kazanç olmadığı için hiçbir şey kaybetmezsin, bakiyen asla eksiye düşmez.'],
                     ['Telafi oyunlarından neden Shells kazanamıyorum?', 'Herkesin eşit şartlarda yarışması için kaçırılan günler puansızdır; ama öğrendiğin kelime defterine eklenir.'],
                     ['Bölümümü ya da sınıfımı nasıl değiştiririm?', 'Sol alttaki profil menüsünden Ayarlar → Profil sayfasından değiştirebilirsin.'],
                     ['Telefonda oynayabilir miyim?', 'Evet! Tourdle telefonda da çalışır. Ekrandaki klavyeyle kolayca oynayabilirsin.'],
