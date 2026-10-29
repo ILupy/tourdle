@@ -1,0 +1,1 @@
+@include('errors.tourdle', ['code' => 500, 'title' => 'Bir şeyler ters gitti', 'message' => 'Beklenmeyen bir hata oluştu. Biraz sonra tekrar dene; sorun devam ederse bize yaz.', 'emoji' => '🛠️', 'showBack' => (bool) 1])

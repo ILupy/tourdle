@@ -1,0 +1,377 @@
+<?php
+
+use App\Enums\GameStatus;
+use App\Enums\WordCategory;
+use App\Livewire\TourdleGame;
+use App\Models\GameLog;
+use App\Models\User;
+use App\Models\Word;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
+use Livewire\Livewire;
+
+const WRONG_GUESSES = ['HOTEL', 'PLANE', 'TOURS', 'GUIDE', 'STAMP', 'TRAIN'];
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user);
+
+    $this->word = Word::factory()->today()->create([
+        'word' => 'pizza',
+        'category' => WordCategory::Gastronomy,
+        'hint' => 'Round bread with tomato and cheese. It comes from Italy.',
+        'translation' => 'pizza',
+        'example' => 'We ordered a pizza for dinner.',
+    ]);
+});
+
+function guess(mixed $component, string $word): mixed
+{
+    return $component->set('currentGuess', $word)->call('submitGuess');
+}
+
+it('renders the game component', function () {
+    Livewire::test(TourdleGame::class)
+        ->assertOk()
+        ->assertSee('Tourdle');
+});
+
+it('stores words normalized in uppercase', function () {
+    expect($this->word->word)->toBe('PIZZA')
+        ->and($this->word->length)->toBe(5);
+});
+
+it('shows a waiting message when there is no word today', function () {
+    $this->word->delete();
+
+    Livewire::test(TourdleGame::class)
+        ->assertSet('isFinished', true)
+        ->assertSee('Bugünün kelimesi yolda');
+});
+
+it('wins with a lowercase guess and earns shells', function () {
+    guess(Livewire::test(TourdleGame::class), 'pizza')
+        ->assertSet('isFinished', true)
+        ->assertSet('status', 'won')
+        ->assertSee('Tebrikler')
+        ->assertDispatched('game-finished');
+
+    expect($this->user->fresh()->total_shells)->toBe(100);
+
+    $gameLog = GameLog::sole();
+    expect($gameLog->status)->toBe(GameStatus::Won)
+        ->and($gameLog->guesses)->toBe(['PIZZA'])
+        ->and($gameLog->shells_earned)->toBe(100);
+});
+
+it('validates the guess', function (string $input, string $error) {
+    guess(Livewire::test(TourdleGame::class), $input)
+        ->assertHasErrors('currentGuess')
+        ->assertSee($error)
+        ->assertCount('guesses', 0);
+})->with([
+    'wrong length' => ['PIZZAS', 'Kelime 5 harfli olmalı'],
+    'non letters' => ['PIZZ4', 'Sadece İngilizce harfler'],
+    'turkish letters' => ['ÇORBA', 'Sadece İngilizce harfler'],
+]);
+
+it('rejects a repeated guess', function () {
+    $component = guess(Livewire::test(TourdleGame::class), 'HOTEL');
+
+    guess($component, 'hotel')
+        ->assertHasErrors('currentGuess')
+        ->assertCount('guesses', 1);
+});
+
+it('records an incorrect guess', function () {
+    guess(Livewire::test(TourdleGame::class), 'HOTEL')
+        ->assertHasNoErrors()
+        ->assertSet('isFinished', false)
+        ->assertSet('guesses', ['HOTEL']);
+});
+
+it('loses the game after max attempts and reveals the word', function () {
+    $component = Livewire::test(TourdleGame::class);
+
+    foreach (WRONG_GUESSES as $word) {
+        guess($component, $word);
+    }
+
+    $component->assertSet('isFinished', true)
+        ->assertSet('status', 'lost')
+        ->assertSee('Doğru kelime: PIZZA');
+
+    expect($this->user->fresh()->total_shells)->toBe(0)
+        ->and(GameLog::sole()->status)->toBe(GameStatus::Lost);
+});
+
+it('restores an in progress game after a page reload', function () {
+    $component = Livewire::test(TourdleGame::class);
+    guess($component, 'HOTEL');
+    guess($component, 'PLANE');
+
+    Livewire::test(TourdleGame::class)
+        ->assertSet('guesses', ['HOTEL', 'PLANE'])
+        ->assertSet('isFinished', false);
+});
+
+it('does not reset the attempts when the page is reloaded', function () {
+    $component = Livewire::test(TourdleGame::class);
+
+    foreach (array_slice(WRONG_GUESSES, 0, 5) as $word) {
+        guess($component, $word);
+    }
+
+    guess(Livewire::test(TourdleGame::class), 'TRAIN')
+        ->assertSet('status', 'lost');
+});
+
+it('does not award shells twice when playing in two tabs', function () {
+    $firstTab = Livewire::test(TourdleGame::class);
+    $secondTab = Livewire::test(TourdleGame::class);
+
+    guess($firstTab, 'PIZZA');
+    guess($secondTab, 'PIZZA')->assertSet('status', 'won');
+
+    expect($this->user->fresh()->total_shells)->toBe(100)
+        ->and(GameLog::count())->toBe(1);
+});
+
+it('does not allow replaying a finished game', function () {
+    GameLog::factory()->for($this->user)->for($this->word)->lost()->create();
+
+    guess(Livewire::test(TourdleGame::class), 'PIZZA')
+        ->assertSet('status', 'lost')
+        ->assertSee('Doğru kelime: PIZZA');
+
+    expect($this->user->fresh()->total_shells)->toBe(0);
+});
+
+it('prevents the client from tampering with the game state', function (string $property, mixed $value) {
+    Livewire::test(TourdleGame::class)->set($property, $value);
+})->with([
+    ['isFinished', true],
+    ['guesses', []],
+    ['tordiUsed', false],
+])->throws(CannotUpdateLockedPropertyException::class);
+
+it('colors repeated letters correctly', function () {
+    $component = guess(Livewire::test(TourdleGame::class), 'ZZZAA');
+
+    expect(array_map(fn (array $cell) => $cell['status']->value, $component->instance()->rows[0]))
+        ->toBe(['present', 'absent', 'correct', 'absent', 'correct']);
+});
+
+it('lets tordi reveal a letter only once after three guesses', function () {
+    $component = Livewire::test(TourdleGame::class);
+
+    $component->call('useTordiHint')->assertSet('tordiUsed', false);
+
+    foreach (array_slice(WRONG_GUESSES, 0, 3) as $word) {
+        guess($component, $word);
+    }
+
+    $component->assertSee('Harf iste')
+        ->call('useTordiHint')
+        ->assertSet('tordiUsed', true)
+        ->assertCount('revealedPositions', 1)
+        ->assertDontSee('Harf iste');
+
+    $gameLog = GameLog::sole();
+    expect($gameLog->tordi_used)->toBeTrue()
+        ->and($gameLog->revealed_positions)->toHaveCount(1);
+
+    $position = array_key_first($gameLog->revealed_positions);
+    expect($gameLog->revealed_positions[$position])->toBe(str_split('PIZZA')[$position]);
+
+    Livewire::test(TourdleGame::class)
+        ->assertSet('tordiUsed', true)
+        ->assertSet('revealedPositions', $gameLog->revealed_positions)
+        ->call('useTordiHint')
+        ->assertCount('revealedPositions', 1);
+});
+
+it('never reveals a letter that was already guessed in place', function () {
+    $component = Livewire::test(TourdleGame::class);
+
+    foreach (['PIZZO', 'HOTEL', 'PLANE'] as $word) {
+        guess($component, $word);
+    }
+
+    $component->call('useTordiHint')
+        ->assertSet('revealedPositions', [4 => 'A']);
+});
+
+it('shows player statistics with the current streak', function () {
+    foreach ([1, 2] as $daysAgo) {
+        GameLog::factory()->for($this->user)->won(today()->subDays($daysAgo))->create();
+    }
+    GameLog::factory()->for($this->user)->lost(today()->subDays(3))->create();
+
+    $component = guess(Livewire::test(TourdleGame::class), 'PIZZA');
+
+    expect($component->instance()->stats)->toBe([
+        'played' => 4,
+        'wins' => 3,
+        'winRate' => 75,
+        'streak' => 3,
+    ]);
+});
+
+it('renders as many boxes as the word has letters', function (string $word) {
+    $this->word->update(['word' => $word]);
+
+    $html = Livewire::test(TourdleGame::class)
+        ->assertSee(mb_strlen($word).' HARF')
+        ->html();
+
+    expect(substr_count($html, 'x-text="letterAt('))->toBe(mb_strlen($word));
+})->with(['SPA', 'SOUVENIR', 'RECEPTIONIST']);
+
+it('shows the category and the hint from the start', function () {
+    Livewire::test(TourdleGame::class)
+        ->assertSee('Food &amp; Drink', false)
+        ->assertSee('Round bread with tomato and cheese. It comes from Italy.');
+});
+
+it('works for words without a hint', function () {
+    $this->word->update(['hint' => null, 'category' => null]);
+
+    Livewire::test(TourdleGame::class)->assertSee('No clues for this word');
+});
+
+it('accepts the turkish dotted and dotless i as the english I', function (string $input) {
+    guess(Livewire::test(TourdleGame::class), $input)
+        ->assertHasNoErrors()
+        ->assertSet('status', 'won');
+})->with(['pızza', 'PİZZA']);
+
+it('shows the vocabulary card only after the game is over', function () {
+    $component = Livewire::test(TourdleGame::class)
+        ->assertDontSee('Word Card')
+        ->assertDontSee('We ordered a pizza for dinner.');
+
+    guess($component, 'PIZZA')
+        ->assertSee('Word Card')
+        ->assertSee('Defterine eklendi')
+        ->assertSee('Food &amp; Drink', false)
+        ->assertSeeHtml('We ordered a <mark')
+        ->assertSeeHtml('>pizza</mark> for dinner.')
+        ->assertSee('Kelimeyi dinle');
+});
+
+it('escapes the example sentence while highlighting the word', function () {
+    $this->word->update(['example' => '<script>alert(1)</script> Pizzas are great.']);
+
+    guess(Livewire::test(TourdleGame::class), 'PIZZA')
+        ->assertDontSeeHtml('<script>alert(1)</script>')
+        ->assertSeeHtml('>Pizzas</mark> are great.');
+});
+
+it('shows an english only keyboard', function () {
+    $html = Livewire::test(TourdleGame::class)->html();
+
+    expect($html)->toContain('press(\'Q\')')
+        ->toContain('press(\'W\')')
+        ->toContain('press(\'X\')');
+
+    foreach (['Ç', 'Ğ', 'İ', 'Ö', 'Ş', 'Ü'] as $turkishLetter) {
+        expect($html)->not->toContain("press('{$turkishLetter}')");
+    }
+});
+
+it('asks players without a department to choose one', function () {
+    $this->user->update(['department' => null]);
+
+    Livewire::test(TourdleGame::class)->assertSee('Bölümünü seç');
+});
+
+it('shows the school name', function () {
+    Livewire::test(TourdleGame::class)->assertSee('ÇOMÜ Ayvacık MYO');
+});
+
+it('shows typed letters only in the letter boxes without a text input', function () {
+    $html = Livewire::test(TourdleGame::class)->html();
+
+    expect($html)->not->toContain('wire:model="currentGuess"')
+        ->not->toContain('<input')
+        ->toContain('x-on:keydown.window="handleKey($event)"');
+});
+
+it('shows the tourdle logo with tordi instead of plain text', function () {
+    Livewire::test(TourdleGame::class)
+        ->assertSeeHtml('images/wordmark-light.png')
+        ->assertSeeHtml('images/wordmark-dark.png');
+});
+
+it('finds hyphenated forms of the word in the example sentence', function () {
+    $word = new Word(['word' => 'CHECKIN', 'example' => 'Check-in is at two.']);
+
+    expect($word->exampleContainsWord())->toBeTrue()
+        ->and(preg_replace($word->sentencePattern(), '_____', $word->example))->toBe('_____ is at two.')
+        ->and((new Word(['word' => 'TOWEL', 'example' => 'Two towels, please.']))->exampleContainsWord())->toBeFalse();
+});
+
+it('shows tordi\'s help card under the board in three states', function () {
+    $component = Livewire::test(TourdleGame::class)
+        ->assertSeeHtml('data-tordi-state="locked"')
+        ->assertSee('3 tahmin sonra')
+        ->assertDontSee('Harf iste');
+
+    guess($component, 'HOTEL');
+    $component->assertSee('2 tahmin sonra');
+
+    guess($component, 'PLANE');
+    guess($component, 'TOURS');
+
+    $component->assertSeeHtml('data-tordi-state="ready"')
+        ->assertSee('Takıldın mı?')
+        ->assertSee('Harf iste')
+        ->assertDontSeeHtml('animate-bounce')
+        ->call('useTordiHint')
+        ->assertSeeHtml('data-tordi-state="used"')
+        ->assertSee('Bir harfi fısıldadım!');
+});
+
+it('hides tordi\'s card when the game is over', function () {
+    guess(Livewire::test(TourdleGame::class), 'PIZZA')->assertDontSeeHtml('data-tordi-state');
+});
+
+it('lets the board share the available width instead of using fixed tile sizes', function () {
+    $this->word->update(['word' => 'BREAKFAST']);
+
+    Livewire::test(TourdleGame::class)
+        ->assertSeeHtml('style="max-width: 37.75rem"')
+        ->assertSeeHtml('grid-template-columns: repeat(9, minmax(0, 1fr))');
+});
+
+it('uses shells as the point unit', function () {
+    guess(Livewire::test(TourdleGame::class), 'PIZZA')
+        ->assertSee('100 Shells kazandın')
+        ->assertSee('Shells')
+        ->assertDontSee('Miles')
+        ->assertDontSee(' mil ');
+});
+
+it('reveals the sentence completion after a short pause when the word was just guessed', function () {
+    guess(Livewire::test(TourdleGame::class), 'PIZZA')
+        ->assertSet('revealSentenceAfterWin', true)
+        ->assertSeeHtml('data-sentence-reveal="delayed"')
+        ->assertSeeHtml('}, 1500);');
+});
+
+it('shows the sentence completion right away after a reload or a lost game', function () {
+    guess(Livewire::test(TourdleGame::class), 'PIZZA');
+
+    Livewire::test(TourdleGame::class)
+        ->assertSet('revealSentenceAfterWin', false)
+        ->assertSeeHtml('data-sentence-reveal="immediate"');
+
+    GameLog::query()->delete();
+    $component = Livewire::test(TourdleGame::class);
+
+    foreach (WRONG_GUESSES as $word) {
+        guess($component, $word);
+    }
+
+    $component->assertSet('status', 'lost')->assertSet('revealSentenceAfterWin', false);
+});

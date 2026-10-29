@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/Users/sametkahraman/Library/Application Support/Herd/bin/php84",
+            "args": [
+                "/Users/sametkahraman/tourdle/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

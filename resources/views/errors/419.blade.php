@@ -1,0 +1,1 @@
+@include('errors.tourdle', ['code' => 419, 'title' => 'Oturumun zaman aşımına uğradı', 'message' => 'Sayfa uzun süre açık kaldığı için güvenlik amacıyla yenilenmesi gerekiyor. Sayfayı yenileyip tekrar dene.', 'emoji' => '⏰', 'showBack' => (bool) 0, 'actionUrl' => url()->previous(), 'actionLabel' => 'Sayfayı yenile'])

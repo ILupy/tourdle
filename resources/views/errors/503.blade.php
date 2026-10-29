@@ -1,0 +1,1 @@
+@include('errors.tourdle', ['code' => 503, 'title' => 'Kısa bir moladayız', 'message' => 'Tourdle şu an bakımda. Çok yakında geri döneceğiz!', 'emoji' => '☕', 'showBack' => (bool) 0, 'actionUrl' => url('/'), 'actionLabel' => 'Tekrar dene'])

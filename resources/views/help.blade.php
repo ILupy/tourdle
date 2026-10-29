@@ -1,0 +1,153 @@
+<x-layouts::app :title="__('Yardım')">
+    <div class="mx-auto w-full max-w-5xl space-y-8">
+        <x-tourdle.page-header emoji="❓" title="Yardım & Nasıl Oynanır?" subtitle="Tourdle hakkında bilmen gereken her şey.">
+            <x-slot:actions>
+                <a href="#iletisim" class="inline-flex items-center gap-2 rounded-xl bg-[#FFCC00] px-4 py-2.5 text-sm font-bold text-[#002447] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-yellow-300">✉️ Bize yaz</a>
+            </x-slot:actions>
+        </x-tourdle.page-header>
+
+        {{-- Amaç --}}
+        <section class="grid gap-4 md:grid-cols-3">
+            <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 md:col-span-2 dark:bg-zinc-900 dark:ring-zinc-800">
+                <h2 class="text-xl font-black text-zinc-900 dark:text-white">🎯 Oyunun amacı</h2>
+                <p class="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-300">
+                    Tourdle, ÇOMÜ Ayvacık MYO öğrencilerinin <strong>turizm ve otelcilikte kullanılan temel İngilizce kelimeleri</strong>
+                    eğlenerek öğrenmesi için hazırlandı. Her gün yeni bir kelime gelir: İngilizce ipucunu okur, kelimeyi tahmin eder,
+                    sonra anlamını, telaffuzunu ve cümle içinde kullanımını öğrenirsin.
+                </p>
+                <p class="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-300">
+                    Günde sadece birkaç dakika ayırman yeterli. Dönem sonunda resepsiyonda, restoranda ya da havalimanında
+                    ihtiyacın olacak yüzlerce kelimeyi öğrenmiş olursun. 🧳
+                </p>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-100 p-6 text-center ring-1 ring-emerald-200 dark:from-emerald-950 dark:to-teal-950 dark:ring-emerald-900">
+                <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-28 w-auto drop-shadow-lg">
+                <p class="mt-3 text-sm font-semibold text-emerald-900 dark:text-emerald-100">"Merhaba! Ben Tordi, yolculuğunda sana eşlik edeceğim." 🐢</p>
+            </div>
+        </section>
+
+        {{-- Nasıl oynanır --}}
+        <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+            <h2 class="text-xl font-black text-zinc-900 dark:text-white">🔤 Nasıl oynanır?</h2>
+
+            <ol class="mt-5 grid gap-4 md:grid-cols-2">
+                @foreach ([
+                    ['İpucunu oku', 'Kutuların üstünde kelimenin harf sayısı, kategorisi ve basit bir İngilizce ipucu var.'],
+                    ['Tahminini yaz', 'Klavyenle ya da ekrandaki tuşlarla İngilizce bir kelime yaz ve "Yola Çık!"a bas. 6 hakkın var.'],
+                    ['Renklere bak', 'Her tahminden sonra harfler renklenir ve doğru kelimeye yaklaşmana yardım eder.'],
+                    ['Öğren ve pekiştir', 'Oyun bitince kelime kartından anlamını ve telaffuzunu öğren, sonra boşluk doldurmayla pekiştir.'],
+                ] as $index => [$title, $text])
+                    <li class="flex gap-4">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#003366] text-sm font-black text-white dark:bg-[#FFCC00] dark:text-[#002447]">{{ $index + 1 }}</span>
+                        <div>
+                            <div class="font-bold text-zinc-900 dark:text-white">{{ $title }}</div>
+                            <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $text }}</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+
+            {{-- Renk örneği --}}
+            <div class="mt-6 rounded-2xl bg-zinc-50 p-5 dark:bg-zinc-800/60">
+                <div class="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200">Örnek: Cevap <strong>HOTEL</strong>, tahmin <strong>HOUSE</strong></div>
+                <div class="flex gap-1.5">
+                    @foreach ([['H', 'bg-green-500 border-green-600'], ['O', 'bg-green-500 border-green-600'], ['U', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700'], ['S', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700'], ['E', 'bg-amber-500 border-amber-600']] as [$letter, $classes])
+                        <div class="flex size-11 items-center justify-center rounded-lg border-b-4 text-xl font-black text-white {{ $classes }}">{{ $letter }}</div>
+                    @endforeach
+                </div>
+                <div class="mt-4 grid gap-2 text-sm sm:grid-cols-3">
+                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-green-500"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Yeşil:</strong> harf doğru yerde</span></div>
+                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-amber-500"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Sarı:</strong> harf var, yeri yanlış</span></div>
+                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-zinc-400 dark:bg-zinc-600"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Gri:</strong> harf kelimede yok</span></div>
+                </div>
+            </div>
+        </section>
+
+        {{-- Puanlar --}}
+        <section class="grid gap-4 md:grid-cols-2">
+            <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+                <h2 class="text-xl font-black text-zinc-900 dark:text-white">🐚 Kazanç tablosu</h2>
+                <p class="mt-1 text-sm text-zinc-500">Kelimeyi ne kadar erken bulursan o kadar çok kazanırsın.</p>
+                <div class="mt-4 space-y-1.5">
+                    @foreach (\App\Livewire\TourdleGame::SHELLS_BY_ATTEMPT as $attempt => $shells)
+                        <div class="flex items-center gap-3">
+                            <span class="w-24 shrink-0 text-sm text-zinc-600 dark:text-zinc-300">{{ $attempt }}. denemede</span>
+                            <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                                <div class="h-full rounded-full bg-gradient-to-r from-[#003366] to-[#1d6fb8] dark:from-[#FFCC00] dark:to-amber-500" style="width: {{ $shells }}%"></div>
+                            </div>
+                            <span class="w-16 shrink-0 text-right text-sm font-bold tabular-nums text-zinc-900 dark:text-white">+{{ $shells }}</span>
+                        </div>
+                    @endforeach
+                    <div class="flex items-center justify-between border-t border-zinc-100 pt-2 text-sm dark:border-zinc-800">
+                        <span class="text-zinc-600 dark:text-zinc-300">🗣️ Boşluk doldurmayı doğru yaparsan</span>
+                        <span class="font-bold text-zinc-900 dark:text-white">+{{ \App\Models\GameLog::SENTENCE_BONUS_SHELLS }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+                <h2 class="text-xl font-black text-zinc-900 dark:text-white">🐚 Shells mi, ⭐ Puan mı?</h2>
+                <div class="mt-4 space-y-3 text-sm text-zinc-600 dark:text-zinc-300">
+                    <p><strong class="text-zinc-900 dark:text-white">🐚 Shells</strong> paran: Market'te karakter alırken harcarsın.</p>
+                    <p><strong class="text-zinc-900 dark:text-white">⭐ Puan</strong> sıralaman: kazandığın her Shells kadar puan da alırsın ama puan hiç azalmaz. Liderlik tablosu puana göredir.</p>
+                    <p>Yani karakter almak sıralamanı düşürmez, gönül rahatlığıyla harcayabilirsin! 🛍️</p>
+                </div>
+            </div>
+        </section>
+
+        {{-- Özellikler --}}
+        <section>
+            <h2 class="mb-4 text-xl font-black text-zinc-900 dark:text-white">🧭 Özellikler</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ([
+                    ['🐢', 'Tordi\'nin yardımı', '3. tahminden sonra Tordi sana bir harfi fısıldayabilir. Her gün bir kez kullanılır.', null],
+                    ['📖', 'Kelime Kartı', 'Oyun bitince kelimenin Türkçesini, telaffuzunu (🔊) ve örnek bir cümleyi görürsün.', null],
+                    ['🗣️', 'Boşluk doldurma', 'Daha önce öğrendiğin bir kelimeyi cümlede doğru yere koy, +10 Shells kazan.', null],
+                    ['📒', 'Kelime Defterim', 'Oynadığın her kelime burada. Kartlarla çalış, bilemediklerini tekrar et.', 'word-book'],
+                    ['⏰', 'Kaçırılan günler', 'Son 3 günün kelimelerini puansız oynayabilirsin. Öğrenmek için asla geç değil!', 'dashboard'],
+                    ['🛍️', 'Market', 'Shells\'lerinle pixel karakterler al, liderlik tablosunda göster.', 'market'],
+                    ['🏆', 'Liderlik tablosu', 'Arkadaşlarınla ve diğer bölümlerle yarış. İlk 3 kürsüde karakterleriyle görünür.', null],
+                    ['📤', 'Sonucu paylaş', 'Oyun bitince renkli karelerini cevabı söylemeden WhatsApp\'ta paylaş.', null],
+                    ['🔥', 'Seri', 'Her gün oynayarak serini büyüt. İstatistiklerinde görebilirsin.', null],
+                ] as [$icon, $title, $text, $route])
+                    <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+                        <div class="flex size-11 items-center justify-center rounded-2xl bg-zinc-100 text-2xl dark:bg-zinc-800">{{ $icon }}</div>
+                        <h3 class="mt-3 font-bold text-zinc-900 dark:text-white">{{ $title }}</h3>
+                        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{{ $text }}</p>
+                        @if ($route)
+                            <a href="{{ route($route) }}" wire:navigate class="mt-2 inline-block text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Git →</a>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
+        {{-- SSS --}}
+        <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+            <h2 class="text-xl font-black text-zinc-900 dark:text-white">💬 Sık sorulan sorular</h2>
+            <div class="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
+                @foreach ([
+                    ['Şifremi unuttum, ne yapmalıyım?', 'Giriş ekranındaki "Şifremi unuttum" bağlantısından talep gönderebilir ya da aşağıdaki panelden bize e-posta atabilirsin. Sana 6 haneli bir kod verilir; bu kodla "Yeni şifre" sayfasında şifreni yenilersin.'],
+                    ['Kelime ne zaman değişiyor?', 'Her gece 00:00\'da (Türkiye saati) yeni kelime gelir. Kaçırdığın günleri son 3 gün içinde telafi edebilirsin.'],
+                    ['Türkçe karakterler neden yok?', 'Kelimeler İngilizce olduğu için klavyede sadece İngilizce harfler var. Klavyenden "ı" ya da "İ" yazsan da otomatik olarak I\'ya çevrilir.'],
+                    ['Telafi oyunlarından neden Shells kazanamıyorum?', 'Herkesin eşit şartlarda yarışması için kaçırılan günler puansızdır; ama öğrendiğin kelime defterine eklenir.'],
+                    ['Bölümümü ya da sınıfımı nasıl değiştiririm?', 'Sol alttaki profil menüsünden Ayarlar → Profil sayfasından değiştirebilirsin.'],
+                    ['Telefonda oynayabilir miyim?', 'Evet! Tourdle telefonda da çalışır. Ekrandaki klavyeyle kolayca oynayabilirsin.'],
+                ] as [$question, $answer])
+                    <details class="group py-3">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-zinc-900 dark:text-white">
+                            {{ $question }}
+                            <span class="shrink-0 text-zinc-400 transition group-open:rotate-45">＋</span>
+                        </summary>
+                        <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">{{ $answer }}</p>
+                    </details>
+                @endforeach
+            </div>
+        </section>
+
+        {{-- İletişim --}}
+        <section id="iletisim" class="scroll-mt-6">
+            <x-tourdle.contact-panel heading="Yardım mı lazım? Bize yaz" />
+        </section>
+    </div>
+</x-layouts::app>

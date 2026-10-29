@@ -1,0 +1,1 @@
+@include('errors.tourdle', ['code' => 403, 'title' => 'Buraya girişin yok', 'message' => 'Bu sayfayı görmek için yetkin bulunmuyor. Yanlış bir yere mi geldin?', 'emoji' => '🔒', 'showBack' => (bool) 1])

@@ -1,0 +1,36 @@
+<x-layouts::auth :title="__('Kayıt Ol')">
+    <div class="flex flex-col gap-8">
+        <div>
+            <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Yolculuğa başla! 🧳</h1>
+            <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Kayıt ol ve 🐚 Shells toplamaya başla.</p>
+        </div>
+
+        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-5">
+            @csrf
+
+            <flux:input name="name_surname" :label="__('Ad Soyad')" :value="old('name_surname')" placeholder="Ahmet Yılmaz" autocomplete="name" required autofocus />
+
+            <flux:input name="student_no" :label="__('Öğrenci Numarası')" :value="old('student_no')" placeholder="202401001" inputmode="numeric" autocomplete="username" required />
+
+            <flux:select name="department" :label="__('Bölümün ve Sınıfın')" placeholder="Seç..." required>
+                @foreach (\App\Enums\Department::cases() as $department)
+                    <flux:select.option :value="$department->value" :selected="old('department') === $department->value">{{ $department->value }}</flux:select.option>
+                @endforeach
+            </flux:select>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <flux:input name="password" type="password" :label="__('Şifre')" placeholder="••••••••" autocomplete="new-password" required viewable />
+                <flux:input name="password_confirmation" type="password" :label="__('Şifre Tekrar')" placeholder="••••••••" autocomplete="new-password" required viewable />
+            </div>
+
+            <button type="submit" class="mt-1 w-full rounded-xl bg-[#003366] py-3.5 text-base font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#0a4a8a] dark:bg-[#FFCC00] dark:text-[#002447] dark:hover:bg-yellow-300">
+                Hesabımı Oluştur
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-zinc-500 dark:text-zinc-400">
+            Zaten hesabın var mı?
+            <a href="{{ route('login') }}" class="font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Giriş Yap</a>
+        </p>
+    </div>
+</x-layouts::auth>

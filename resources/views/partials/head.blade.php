@@ -1,0 +1,27 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>
+    {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}
+</title>
+
+<link rel="icon" href="{{ asset('images/tordi-icon-64.png') }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ asset('images/tordi-icon-180.png') }}">
+<meta name="theme-color" content="#003366">
+
+{{-- Bağlantı paylaşıldığında (WhatsApp vb.) görünen önizleme --}}
+<meta name="description" content="Tourdle: ÇOMÜ Ayvacık MYO öğrencileri için her gün bir turizm ve otelcilik İngilizcesi kelimesi. Tahmin et, öğren, Shells topla!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tourdle">
+<meta property="og:title" content="{{ filled($title ?? null) ? $title.' · Tourdle' : 'Tourdle · Günün Turizm Kelimesi' }}">
+<meta property="og:description" content="Her gün bir turizm kelimesi. Tordi'yle tahmin et, öğren, sınıfınla yarış! 🐢">
+<meta property="og:image" content="{{ asset('images/tordi-800.png') }}">
+<meta property="og:url" content="{{ url()->current() }}">
+<meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+@livewireStyles
+@fluxAppearance

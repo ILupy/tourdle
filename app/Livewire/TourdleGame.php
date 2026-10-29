@@ -1,0 +1,484 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Actions\EvaluateGuess;
+use App\Enums\GameStatus;
+use App\Enums\LetterStatus;
+use App\Enums\WordCategory;
+use App\Models\GameLog;
+use App\Models\Word;
+use Flux\Flux;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Component;
+
+class TourdleGame extends Component
+{
+    public const MAX_ATTEMPTS = 6;
+
+    public const TORDI_UNLOCK_ATTEMPTS = 3;
+
+    /**
+     * Shells (and points) earned when the word is found on the given attempt.
+     *
+     * @var array<int, int>
+     */
+    public const SHELLS_BY_ATTEMPT = [1 => 100, 2 => 80, 3 => 60, 4 => 40, 5 => 20, 6 => 10];
+
+    /**
+     * Missed words of this many past days can be played later (without shells).
+     */
+    public const CATCH_UP_DAYS = 3;
+
+    /**
+     * Q keyboard layout (English letters only) used by the on-screen keyboard.
+     *
+     * @var list<list<string>>
+     */
+    public const KEYBOARD_ROWS = [
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+        ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+    ];
+
+    #[Locked]
+    public ?Word $wordOfTheDay = null;
+
+    /** @var list<string> */
+    #[Locked]
+    public array $guesses = [];
+
+    public string $currentGuess = '';
+
+    #[Locked]
+    public int $maxAttempts = self::MAX_ATTEMPTS;
+
+    #[Locked]
+    public bool $isFinished = false;
+
+    #[Locked]
+    public string $message = '';
+
+    #[Locked]
+    public string $status = 'in_progress';
+
+    #[Locked]
+    public bool $tordiUsed = false;
+
+    /**
+     * True only in the request where the word was just guessed: the sentence
+     * completion then appears after a short pause instead of immediately.
+     */
+    #[Locked]
+    public bool $revealSentenceAfterWin = false;
+
+    /** @var array<int, string> Letter positions revealed by Tordi. */
+    #[Locked]
+    public array $revealedPositions = [];
+
+    /**
+     * True when a missed day is played later: no shells, no streak.
+     */
+    #[Locked]
+    public bool $isCatchUp = false;
+
+    public function mount(?Word $word = null): void
+    {
+        if ($word?->exists) {
+            abort_unless($this->canCatchUp($word), 404);
+
+            $this->isCatchUp = true;
+        }
+
+        $this->wordOfTheDay = $this->isCatchUp ? $word : Word::whereDate('publish_date', today())->first();
+
+        if (! $this->wordOfTheDay) {
+            $this->message = 'Bugünün kelimesi yolda, lütfen beklemede kal!';
+            $this->isFinished = true;
+
+            return;
+        }
+
+        $gameLog = GameLog::where('user_id', Auth::id())
+            ->where('word_id', $this->wordOfTheDay->id)
+            ->first();
+
+        if ($gameLog) {
+            $this->syncFromGameLog($gameLog);
+        }
+    }
+
+    public function submitGuess(): void
+    {
+        if ($this->isFinished || ! $this->wordOfTheDay) {
+            return;
+        }
+
+        $guess = Word::normalize($this->currentGuess);
+
+        if (mb_strlen($guess) !== $this->wordOfTheDay->length) {
+            $this->addError('currentGuess', "Kelime {$this->wordOfTheDay->length} harfli olmalı!");
+
+            return;
+        }
+
+        if (! Word::isAlphabetic($guess)) {
+            $this->addError('currentGuess', 'Sadece İngilizce harfler (A-Z) kullanabilirsin!');
+
+            return;
+        }
+
+        if (in_array($guess, $this->guesses, true)) {
+            $this->addError('currentGuess', 'Bu kelimeyi zaten denedin!');
+
+            return;
+        }
+
+        $gameLog = DB::transaction(function () use ($guess): GameLog {
+            $gameLog = $this->lockGameLog();
+
+            if ($gameLog->isFinished()) {
+                return $gameLog;
+            }
+
+            $guesses = [...($gameLog->guesses ?? []), $guess];
+            $gameLog->guesses = $guesses;
+            $gameLog->attempts = count($guesses);
+
+            if ($guess === $this->wordOfTheDay->word) {
+                $gameLog->status = GameStatus::Won;
+                $gameLog->shells_earned = $this->isCatchUp ? 0 : $this->shellsFor(count($guesses));
+                Auth::user()->earnShells($gameLog->shells_earned);
+            } elseif (count($guesses) >= self::MAX_ATTEMPTS) {
+                $gameLog->status = GameStatus::Lost;
+            }
+
+            $gameLog->save();
+
+            return $gameLog;
+        });
+
+        $this->currentGuess = '';
+        $this->resetErrorBag();
+        $this->syncFromGameLog($gameLog);
+
+        if ($this->isFinished) {
+            unset($this->stats, $this->missedDays);
+            $this->revealSentenceAfterWin = ! $this->isCatchUp && $this->status === GameStatus::Won->value;
+            $this->dispatch('game-finished');
+        }
+    }
+
+    /**
+     * Tordi (Hint) Sistemi: reveals one letter that has not been found yet.
+     */
+    public function useTordiHint(): void
+    {
+        if ($this->isFinished || ! $this->wordOfTheDay || ! $this->canUseTordi()) {
+            return;
+        }
+
+        $revealedPosition = DB::transaction(function (): ?int {
+            $gameLog = $this->lockGameLog();
+
+            if ($gameLog->isFinished() || $gameLog->tordi_used || count($gameLog->guesses ?? []) < self::TORDI_UNLOCK_ATTEMPTS) {
+                $this->syncFromGameLog($gameLog);
+
+                return null;
+            }
+
+            $revealedPositions = $gameLog->revealed_positions ?? [];
+            $unrevealedPositions = $this->unrevealedPositions($gameLog->guesses ?? [], $revealedPositions);
+
+            if ($unrevealedPositions === []) {
+                return null;
+            }
+
+            $position = $unrevealedPositions[array_rand($unrevealedPositions)];
+
+            $revealedPositions[$position] = Word::letters($this->wordOfTheDay->word)[$position];
+
+            $gameLog->tordi_used = true;
+            $gameLog->revealed_positions = $revealedPositions;
+            $gameLog->save();
+
+            $this->syncFromGameLog($gameLog);
+
+            return $position;
+        });
+
+        if ($revealedPosition === null) {
+            Flux::toast(text: '🐢 Tordi\'nin fısıldayacak yeni bir harfi yok, tüm harfleri zaten yerinde buldun!');
+
+            return;
+        }
+
+        Flux::toast(variant: 'success', text: '🐢 Tordi bir harfi fısıldadı!');
+    }
+
+    /**
+     * Re-render the wallet after bonus shells were earned elsewhere.
+     */
+    #[On('shells-updated')]
+    public function refreshWallet(): void
+    {
+        $this->revealSentenceAfterWin = false;
+    }
+
+    public function canUseTordi(): bool
+    {
+        return ! $this->tordiUsed && count($this->guesses) >= self::TORDI_UNLOCK_ATTEMPTS;
+    }
+
+    /**
+     * Get the evaluated rows for all submitted guesses.
+     *
+     * @return list<list<array{letter: string, status: LetterStatus}>>
+     */
+    #[Computed]
+    public function rows(): array
+    {
+        if (! $this->wordOfTheDay) {
+            return [];
+        }
+
+        $evaluator = new EvaluateGuess;
+
+        return array_map(function (string $guess) use ($evaluator): array {
+            $statuses = $evaluator->handle($guess, $this->wordOfTheDay->word);
+
+            return array_map(
+                fn (string $letter, LetterStatus $status): array => ['letter' => $letter, 'status' => $status],
+                Word::letters($guess),
+                $statuses,
+            );
+        }, $this->guesses);
+    }
+
+    /**
+     * Get the vocabulary card (meaning and example) shown once the game is over.
+     *
+     * @return array{word: string, category: ?WordCategory, hint: ?string, translation: ?string, example: ?string, exampleHtml: ?string}|null
+     */
+    #[Computed]
+    public function wordCard(): ?array
+    {
+        if (! $this->isFinished || ! $this->wordOfTheDay) {
+            return null;
+        }
+
+        $example = $this->wordOfTheDay->example;
+
+        return [
+            'word' => $this->wordOfTheDay->word,
+            'category' => $this->wordOfTheDay->category,
+            'hint' => $this->wordOfTheDay->hint,
+            'translation' => $this->wordOfTheDay->translation,
+            'example' => $example,
+            'exampleHtml' => $example ? preg_replace(
+                $this->wordOfTheDay->sentencePattern(allowSuffix: true),
+                '<mark class="bg-transparent font-bold text-[#003366] underline decoration-[#FFCC00] decoration-4 underline-offset-4 dark:text-[#FFCC00]">$1$2</mark>',
+                e($example),
+            ) : null,
+        ];
+    }
+
+    /**
+     * Get the guesses as coloured squares, without the letters.
+     */
+    #[Computed]
+    public function resultGrid(): string
+    {
+        $squares = [
+            LetterStatus::Correct->value => '🟩',
+            LetterStatus::Present->value => '🟨',
+            LetterStatus::Absent->value => '⬜',
+        ];
+
+        return collect($this->rows)
+            ->map(fn (array $row): string => implode('', array_map(fn (array $cell): string => $squares[$cell['status']->value], $row)))
+            ->implode("\n");
+    }
+
+    /**
+     * Get the spoiler free result players can share with their class.
+     */
+    #[Computed]
+    public function shareText(): ?string
+    {
+        if (! $this->isFinished || ! $this->wordOfTheDay || $this->guesses === []) {
+            return null;
+        }
+
+        $score = $this->status === GameStatus::Won->value ? count($this->guesses) : 'X';
+        $tordi = $this->tordiUsed ? ' · 🐢 Tordi yardımıyla' : '';
+        $catchUp = $this->isCatchUp ? ' (telafi)' : '';
+
+        return "Tourdle {$this->wordOfTheDay->publish_date->format('d.m.Y')}{$catchUp} · {$score}/".self::MAX_ATTEMPTS.$tordi
+            ."\n\n".$this->resultGrid
+            ."\n\n".rtrim(config('app.url'), '/');
+    }
+
+    /**
+     * Get the best known status of every guessed letter for the keyboard.
+     *
+     * @return array<string, LetterStatus>
+     */
+    #[Computed]
+    public function keyboardStatuses(): array
+    {
+        $statuses = [];
+
+        foreach ($this->rows as $row) {
+            foreach ($row as $cell) {
+                $known = $statuses[$cell['letter']] ?? null;
+
+                if (! $known || $cell['status']->priority() > $known->priority()) {
+                    $statuses[$cell['letter']] = $cell['status'];
+                }
+            }
+        }
+
+        return $statuses;
+    }
+
+    /**
+     * Get the current user's game statistics.
+     *
+     * @return array{played: int, wins: int, winRate: int, streak: int}
+     */
+    #[Computed]
+    public function stats(): array
+    {
+        $finishedLogs = GameLog::daily()
+            ->where('user_id', Auth::id())
+            ->where('status', '!=', GameStatus::InProgress)
+            ->orderByDesc('game_date')
+            ->get(['game_date', 'status']);
+
+        $played = $finishedLogs->count();
+        $wins = $finishedLogs->where('status', GameStatus::Won)->count();
+
+        $streak = 0;
+        $expectedDate = $finishedLogs->first()?->game_date->isToday() ? today() : today()->subDay();
+
+        foreach ($finishedLogs as $gameLog) {
+            if ($gameLog->status !== GameStatus::Won || ! $gameLog->game_date->isSameDay($expectedDate)) {
+                break;
+            }
+
+            $streak++;
+            $expectedDate = $expectedDate->subDay();
+        }
+
+        return [
+            'played' => $played,
+            'wins' => $wins,
+            'winRate' => $played > 0 ? (int) round($wins / $played * 100) : 0,
+            'streak' => $streak,
+        ];
+    }
+
+    /**
+     * Calculate the shells earned for winning on the given attempt.
+     */
+    protected function shellsFor(int $attempts): int
+    {
+        return self::SHELLS_BY_ATTEMPT[$attempts] ?? 0;
+    }
+
+    /**
+     * Fetch (or create) today's game log and lock it for the current transaction.
+     */
+    protected function lockGameLog(): GameLog
+    {
+        $gameLog = GameLog::createOrFirst(
+            ['user_id' => Auth::id(), 'word_id' => $this->wordOfTheDay->id],
+            ['game_date' => today(), 'is_catch_up' => $this->isCatchUp],
+        );
+
+        return GameLog::whereKey($gameLog->getKey())->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * Get the positions that were never guessed correctly nor revealed yet.
+     *
+     * @param  list<string>  $guesses
+     * @param  array<int, string>  $revealedPositions
+     * @return list<int>
+     */
+    protected function unrevealedPositions(array $guesses, array $revealedPositions): array
+    {
+        $targetLetters = Word::letters($this->wordOfTheDay->word);
+        $guessedLetters = array_map(Word::letters(...), $guesses);
+
+        return array_values(array_filter(
+            array_keys($targetLetters),
+            fn (int $position): bool => ! isset($revealedPositions[$position])
+                && ! collect($guessedLetters)->contains(fn (array $letters): bool => ($letters[$position] ?? null) === $targetLetters[$position]),
+        ));
+    }
+
+    /**
+     * Mirror the persisted game state onto the component.
+     */
+    protected function syncFromGameLog(GameLog $gameLog): void
+    {
+        $this->guesses = $gameLog->guesses ?? [];
+        $this->status = $gameLog->status->value;
+        $this->isFinished = $gameLog->isFinished();
+        $this->tordiUsed = $gameLog->tordi_used;
+        $this->revealedPositions = $gameLog->revealed_positions ?? [];
+
+        unset($this->rows, $this->keyboardStatuses, $this->wordCard, $this->resultGrid, $this->shareText);
+
+        $this->message = match ($gameLog->status) {
+            GameStatus::Won => $gameLog->is_catch_up
+                ? "Telafi tamam! {$gameLog->attempts}. denemede buldun. Kelime defterine eklendi."
+                : "Tebrikler! {$gameLog->attempts}. denemede buldun ve {$gameLog->shells_earned} Shells kazandın.",
+            GameStatus::Lost => "Maalesef olmadı. Doğru kelime: {$this->wordOfTheDay->word}",
+            GameStatus::InProgress => '',
+        };
+    }
+
+    /**
+     * Get the words of the last days the player missed (or did not finish
+     * as a catch-up yet). The words themselves are not shown, only the days.
+     *
+     * @return \Illuminate\Support\Collection<int, Word>
+     */
+    #[Computed]
+    public function missedDays(): \Illuminate\Support\Collection
+    {
+        return Word::whereBetween('publish_date', [today()->subDays(self::CATCH_UP_DAYS), today()->subDay()->endOfDay()])
+            ->when($this->isCatchUp, fn ($query) => $query->whereKeyNot($this->wordOfTheDay->id))
+            ->whereDoesntHave('gameLogs', fn ($query) => $query
+                ->where('user_id', Auth::id())
+                ->where(fn ($query) => $query->where('is_catch_up', false)->orWhere('status', '!=', GameStatus::InProgress)))
+            ->orderByDesc('publish_date')
+            ->get(['id', 'publish_date', 'length', 'category']);
+    }
+
+    /**
+     * Determine if the player may still play the given missed word.
+     */
+    protected function canCatchUp(Word $word): bool
+    {
+        $isRecentPastWord = $word->publish_date->lt(today())
+            && $word->publish_date->gte(today()->subDays(self::CATCH_UP_DAYS));
+
+        $gameLog = GameLog::where('user_id', Auth::id())->where('word_id', $word->id)->first();
+
+        return $isRecentPastWord && (! $gameLog || $gameLog->is_catch_up);
+    }
+
+    public function render()
+    {
+        return view('livewire.tourdle-game')
+            ->title($this->isCatchUp ? 'Kaçırılan gün · '.$this->wordOfTheDay->publish_date->translatedFormat('j F') : 'Günün Kelimesi');
+    }
+}
