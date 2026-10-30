@@ -8,18 +8,21 @@ use Illuminate\Support\Facades\DB;
 class SwapTodayWord
 {
     /**
-     * Swap today's word with a random upcoming word that has not been played yet.
+     * Swap today's word with the given word, or with a random upcoming word
+     * that has not been played yet.
      *
-     * @return Word|null The new word of the day, or null when no upcoming word is available.
+     * @return Word|null The new word of the day, or null when no word is available.
      */
-    public function handle(): ?Word
+    public function handle(?Word $chosen = null): ?Word
     {
-        return DB::transaction(function (): ?Word {
-            $replacement = Word::whereDate('publish_date', '>', today())
-                ->whereDoesntHave('gameLogs')
-                ->inRandomOrder()
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use ($chosen): ?Word {
+            $replacement = $chosen
+                ? Word::whereKey($chosen->getKey())->whereDate('publish_date', '!=', today())->lockForUpdate()->first()
+                : Word::whereDate('publish_date', '>', today())
+                    ->whereDoesntHave('gameLogs')
+                    ->inRandomOrder()
+                    ->lockForUpdate()
+                    ->first();
 
             if (! $replacement) {
                 return null;

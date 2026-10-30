@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Character;
 use App\Models\User;
 
 test('guests are redirected to the login page', function () {
@@ -15,12 +16,13 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertOk();
 });
 
-test('the sidebar shows tordi as the logo and links to the game', function () {
-    $this->actingAs(User::factory()->create());
+test('the sidebar shows the player\'s own character and links to the game', function () {
+    $this->actingAs(User::factory()->create(['selected_character' => Character::Penguin]));
 
-    $this->get(route('word-book'))
+    $this->get(route('help'))
         ->assertOk()
-        ->assertSee('images/tordi-800.png')
+        ->assertSee('data-character="penguin"', false)
+        ->assertSee('Penguen')
         ->assertSee('href="'.route('dashboard').'"', false)
         ->assertDontSee('images/logo-light.png');
 });

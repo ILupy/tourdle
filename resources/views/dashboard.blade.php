@@ -3,6 +3,9 @@
         {{-- Liderlik Tablosu (Drawer) --}}
         <livewire:leaderboard />
 
+        {{-- Günlük Hediye Kutusu --}}
+        <livewire:gift-box-card />
+
         {{-- Oyun Alanı --}}
         <livewire:tourdle-game />
 

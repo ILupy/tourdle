@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Character;
 use App\Enums\Department;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -69,9 +70,9 @@ class User extends Authenticatable
     /**
      * Scope a query to students (teachers do not take part in rankings).
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<User>  $query
+     * @param  Builder<User>  $query
      */
-    public function scopeStudents(\Illuminate\Database\Eloquent\Builder $query): void
+    public function scopeStudents(Builder $query): void
     {
         $query->where('is_teacher', false);
     }
@@ -122,6 +123,11 @@ class User extends Authenticatable
     {
         return $character->price() === 0
             || $this->characterPurchases()->where('character', $character->value)->exists();
+    }
+
+    public function giftBoxes(): HasMany
+    {
+        return $this->hasMany(GiftBox::class);
     }
 
     public function characterPurchases(): HasMany
