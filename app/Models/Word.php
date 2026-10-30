@@ -79,6 +79,31 @@ class Word extends Model
     }
 
     /**
+     * Escape the sentence for HTML and wrap the word (and endings such as a
+     * plural "s") in the given tag. The sentence is split before escaping, so
+     * the highlight can never land inside an HTML entity.
+     */
+    public function highlightIn(string $sentence, string $tag, string $classes): string
+    {
+        $parts = preg_split($this->sentencePattern(allowSuffix: true), $sentence, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $html = '';
+
+        // Captured groups follow every match: [text, word, ending, text, word, ending, ...].
+        for ($index = 0; $index < count($parts); $index++) {
+            if ($index % 3 === 0) {
+                $html .= e($parts[$index]);
+
+                continue;
+            }
+
+            $html .= "<{$tag} class=\"".e($classes).'">'.e($parts[$index].($parts[$index + 1] ?? ''))."</{$tag}>";
+            $index++;
+        }
+
+        return $html;
+    }
+
+    /**
      * Determine if the example sentence contains the word itself.
      */
     public function exampleContainsWord(): bool

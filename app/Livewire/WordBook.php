@@ -72,11 +72,9 @@ class WordBook extends Component
             'translation' => $word->translation,
             'hint' => $word->hint,
             'example' => $word->example,
-            'exampleHtml' => $word->example ? preg_replace(
-                $word->sentencePattern(allowSuffix: true),
-                '<strong class="font-bold not-italic text-[#003366] dark:text-[#FFCC00]">$1$2</strong>',
-                e($word->example),
-            ) : null,
+            'exampleHtml' => $word->example
+                ? $word->highlightIn($word->example, 'strong', 'font-bold not-italic text-[#003366] dark:text-[#FFCC00]')
+                : null,
             'category' => $word->category,
             'source' => $source,
             'catchUp' => $source === 'daily' && $gameLog->is_catch_up,

@@ -86,7 +86,7 @@ class SentenceChallenge extends Component
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($gameLog->sentence_correct !== null) {
+            if ($gameLog->sentence_correct !== null || ! $gameLog->sentenceWord) {
                 return $gameLog;
             }
 
@@ -99,6 +99,12 @@ class SentenceChallenge extends Component
 
             return $gameLog;
         });
+
+        if (! $gameLog->sentenceWord) {
+            $this->reset('sentence', 'options', 'gameLogId');
+
+            return;
+        }
 
         $this->chosenOption = $option;
         $this->answeredCorrectly = $gameLog->sentence_correct;

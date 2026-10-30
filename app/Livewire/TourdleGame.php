@@ -120,7 +120,7 @@ class TourdleGame extends Component
 
     public function submitGuess(): void
     {
-        if ($this->isFinished || ! $this->wordOfTheDay) {
+        if ($this->isFinished || ! $this->wordOfTheDay || $this->dayHasChanged()) {
             return;
         }
 
@@ -184,7 +184,7 @@ class TourdleGame extends Component
      */
     public function useTordiHint(): void
     {
-        if ($this->isFinished || ! $this->wordOfTheDay || ! $this->canUseTordi()) {
+        if ($this->isFinished || ! $this->wordOfTheDay || ! $this->canUseTordi() || $this->dayHasChanged()) {
             return;
         }
 
@@ -285,10 +285,10 @@ class TourdleGame extends Component
             'hint' => $this->wordOfTheDay->hint,
             'translation' => $this->wordOfTheDay->translation,
             'example' => $example,
-            'exampleHtml' => $example ? preg_replace(
-                $this->wordOfTheDay->sentencePattern(allowSuffix: true),
-                '<mark class="bg-transparent font-bold text-[#003366] underline decoration-[#FFCC00] decoration-4 underline-offset-4 dark:text-[#FFCC00]">$1$2</mark>',
-                e($example),
+            'exampleHtml' => $example ? $this->wordOfTheDay->highlightIn(
+                $example,
+                'mark',
+                'bg-transparent font-bold text-[#003366] underline decoration-[#FFCC00] decoration-4 underline-offset-4 dark:text-[#FFCC00]',
             ) : null,
         ];
     }
@@ -473,6 +473,21 @@ class TourdleGame extends Component
                 ->where(fn ($query) => $query->where('is_catch_up', false)->orWhere('status', '!=', GameStatus::InProgress)))
             ->orderByDesc('publish_date')
             ->get(['id', 'publish_date', 'length', 'category']);
+    }
+
+    /**
+     * A page left open over midnight must not keep playing yesterday's word
+     * as the daily game: the player is asked to reload instead.
+     */
+    protected function dayHasChanged(): bool
+    {
+        if ($this->isCatchUp || $this->wordOfTheDay->publish_date->isToday()) {
+            return false;
+        }
+
+        $this->addError('currentGuess', 'Gün değişti! Yeni kelime için sayfayı yenile. 🌙');
+
+        return true;
     }
 
     /**

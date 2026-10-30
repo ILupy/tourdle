@@ -18,6 +18,8 @@ class ForgotPassword extends Component
 {
     public const MAX_REQUESTS = 3;
 
+    public const MAX_REQUESTS_PER_IP = 60;
+
     public string $studentNo = '';
 
     public string $nameSurname = '';
@@ -31,15 +33,24 @@ class ForgotPassword extends Component
             'nameSurname' => ['required', 'string', 'max:255'],
         ], attributes: ['studentNo' => 'öğrenci numarası', 'nameSurname' => 'ad soyad']);
 
-        $throttleKey = 'password-help:'.request()->ip();
+        // A whole class shares one school IP, so the limit is per student
+        // number, with a much higher safety net for the IP address.
+        $throttleKeys = [
+            'password-help:'.trim($this->studentNo) => self::MAX_REQUESTS,
+            'password-help-ip:'.request()->ip() => self::MAX_REQUESTS_PER_IP,
+        ];
 
-        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_REQUESTS)) {
-            $this->addError('studentNo', 'Çok fazla talep gönderdin. Lütfen '.ceil(RateLimiter::availableIn($throttleKey) / 60).' dakika sonra tekrar dene.');
+        foreach ($throttleKeys as $throttleKey => $maxAttempts) {
+            if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
+                $this->addError('studentNo', 'Çok fazla talep gönderildi. Lütfen '.ceil(RateLimiter::availableIn($throttleKey) / 60).' dakika sonra tekrar dene.');
 
-            return;
+                return;
+            }
         }
 
-        RateLimiter::hit($throttleKey, 600);
+        foreach (array_keys($throttleKeys) as $throttleKey) {
+            RateLimiter::hit($throttleKey, 600);
+        }
 
         $user = User::firstWhere('student_no', trim($this->studentNo));
 
