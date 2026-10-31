@@ -107,5 +107,6 @@ it('keeps lost games in the book', function () {
 it('turns the flashcard with a small flip when it is tapped', function () {
     Livewire::test(WordBook::class)
         ->assertSeeHtml('x-on:click="flip()"')
-        ->assertSeeHtml("turning ? 'rotate-y-90 scale-95' : 'rotate-y-0'");
+        ->assertSeeHtml("flipped ? 'rotate-y-180' : 'rotate-y-0'")
+        ->assertSeeHtml('backface-hidden');
 });

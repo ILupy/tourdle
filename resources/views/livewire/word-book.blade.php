@@ -4,7 +4,7 @@
         studying: false,
         deck: [],
         flipped: false,
-        turning: false,
+        instant: false,
         known: 0,
         total: 0,
         speak(text) {
@@ -19,36 +19,30 @@
             this.deck = [...cards].sort(() => Math.random() - 0.5);
             this.total = this.deck.length;
             this.known = 0;
-            this.flipped = false;
+            this.nextCard(() => {});
             this.studying = this.total > 0;
         },
         flip() {
-            if (this.turning) return;
-
-            // Kart yarıya kadar döner, yüzü değişir, sonra geri açılır.
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                this.flipped = ! this.flipped;
-
-                return;
-            }
-
-            this.turning = true;
-            setTimeout(() => {
-                this.flipped = ! this.flipped;
-                this.turning = false;
-            }, 160);
+            this.flipped = ! this.flipped;
+        },
+        nextCard(change) {
+            // Yeni kart arka yüzü (Türkçesi) görünmeden, dönmeden önüne çevrilir.
+            this.instant = true;
+            change();
+            this.flipped = false;
+            this.$nextTick(() => requestAnimationFrame(() => requestAnimationFrame(() => this.instant = false)));
         },
         get card() {
             return this.deck[0] ?? null;
         },
         markKnown() {
-            this.deck.shift();
-            this.known++;
-            this.flipped = false;
+            this.nextCard(() => {
+                this.deck.shift();
+                this.known++;
+            });
         },
         repeatLater() {
-            this.deck.push(this.deck.shift());
-            this.flipped = false;
+            this.nextCard(() => this.deck.push(this.deck.shift()));
         },
     }"
     x-on:keydown.escape.window="studying = false"
@@ -228,30 +222,25 @@
                 </div>
 
                 <template x-if="card">
-                    <div class="perspective-[1000px]">
+                    <div class="perspective-[1200px]">
+                        {{-- İki yüzlü kart: dokununca yumuşakça döner, arkasında Türkçesi --}}
                         <button
                             type="button"
                             x-on:click="flip()"
-                            class="flex min-h-72 w-full flex-col items-center justify-center rounded-3xl p-8 text-center shadow-2xl transition duration-150 ease-in-out"
-                            x-bind:class="[
-                                flipped ? 'bg-white dark:bg-zinc-900' : 'bg-gradient-to-br from-[#003366] via-[#0a4a8a] to-[#1d6fb8] text-white',
-                                turning ? 'rotate-y-90 scale-95' : 'rotate-y-0',
-                            ]"
+                            class="grid w-full text-center transform-3d transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:duration-0"
+                            x-bind:class="[flipped ? 'rotate-y-180' : 'rotate-y-0', instant ? 'duration-0!' : '']"
+                            x-bind:aria-label="flipped ? 'Kartı çevir: İngilizcesi' : 'Kartı çevir: Türkçesi'"
                             data-study-card
                         >
-                            <template x-if="! flipped">
-                                <div>
-                                    <div class="text-4xl font-black tracking-widest" x-text="card.word"></div>
-                                    <div class="mt-4 text-sm text-blue-100">Türkçesini hatırla, sonra karta dokun <x-tourdle.pixel-icon name="tap" /></div>
-                                </div>
-                            </template>
-                            <template x-if="flipped">
-                                <div>
-                                    <div class="text-sm font-bold uppercase tracking-widest text-zinc-400" x-text="card.word"></div>
-                                    <div class="mt-2 text-3xl font-black text-[#003366] dark:text-[#FFCC00]" x-text="card.translation"></div>
-                                    <div class="mt-4 italic text-zinc-600 dark:text-zinc-300" x-text="card.example ? `“${card.example}”` : ''"></div>
-                                </div>
-                            </template>
+                            <div class="flex min-h-72 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-[#003366] via-[#0a4a8a] to-[#1d6fb8] p-8 text-white shadow-2xl backface-hidden [grid-area:1/1]">
+                                <div class="text-4xl font-black tracking-widest" x-text="card.word"></div>
+                                <div class="mt-4 text-sm text-blue-100">Türkçesini hatırla, sonra karta dokun <x-tourdle.pixel-icon name="tap" /></div>
+                            </div>
+                            <div class="flex min-h-72 rotate-y-180 flex-col items-center justify-center rounded-3xl bg-white p-8 shadow-2xl backface-hidden [grid-area:1/1] dark:bg-zinc-900">
+                                <div class="text-sm font-bold uppercase tracking-widest text-zinc-400" x-text="card.word"></div>
+                                <div class="mt-2 text-3xl font-black text-[#003366] dark:text-[#FFCC00]" x-text="card.translation"></div>
+                                <div class="mt-4 italic text-zinc-600 dark:text-zinc-300" x-text="card.example ? `“${card.example}”` : ''"></div>
+                            </div>
                         </button>
 
                         <div class="mt-4 grid grid-cols-3 gap-2">

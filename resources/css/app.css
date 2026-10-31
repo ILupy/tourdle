@@ -397,3 +397,8 @@ select:focus[data-flux-control] {
 html {
     touch-action: manipulation;
 }
+
+/* Eski iOS Safari, kartın arka yüzünü gizlemek için önekli özelliği ister. */
+.backface-hidden {
+    -webkit-backface-visibility: hidden;
+}
