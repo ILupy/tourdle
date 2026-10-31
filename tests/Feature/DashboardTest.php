@@ -42,3 +42,12 @@ test('phones get a bottom tab bar to play, the word book, the market and the lea
         ->assertSee("\$flux.modal('leaderboard-modal').show()", false)
         ->assertSee("has('siralama')", false);
 });
+
+test('pages slide in softly when moving between them', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('market'))->assertOk()->assertSee('data-page-content', false);
+
+    expect(file_get_contents(resource_path('css/app.css')))->toContain('@keyframes page-enter')
+        ->and(file_get_contents(resource_path('js/app.js')))->toContain("content.classList.add('page-enter')");
+});

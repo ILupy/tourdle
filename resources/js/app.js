@@ -93,3 +93,28 @@ document.addEventListener('livewire:navigated', applyColorblind);
 window.tourdleShareText = (text) => document.documentElement.classList.contains('colorblind')
     ? text.replaceAll('🟩', '🟧').replaceAll('🟨', '🟦')
     : text;
+
+/**
+ * Page changes (wire:navigate) slide the new page in softly instead of
+ * swapping it at once; the menus stay still. The first load doesn't animate.
+ */
+let firstPageLoad = true;
+
+document.addEventListener('livewire:navigated', () => {
+    if (firstPageLoad) {
+        firstPageLoad = false;
+
+        return;
+    }
+
+    const content = document.querySelector('[data-page-content]');
+
+    if (! content || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    content.classList.remove('page-enter');
+    void content.offsetWidth;
+    content.classList.add('page-enter');
+    content.addEventListener('animationend', () => content.classList.remove('page-enter'), { once: true });
+});
