@@ -6,7 +6,7 @@
         <div class="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/5"></div>
         <div class="relative flex flex-wrap items-center gap-5">
             <div class="shrink-0 rounded-2xl bg-gradient-to-b {{ $student->character()->backgroundClasses() }} p-2 ring-1 ring-white/20">
-                <x-tourdle.pixel-avatar :character="$student->character()" class="size-14" />
+                <x-tourdle.pixel-avatar :character="$student->character()" :size="64" />
             </div>
             <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">

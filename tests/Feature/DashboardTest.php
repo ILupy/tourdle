@@ -22,7 +22,7 @@ test('the sidebar shows the player\'s own character and links to the game', func
     $this->get(route('help'))
         ->assertOk()
         ->assertSee('data-character="penguin"', false)
-        ->assertSee('Penguen')
+        ->assertSee('images/wordmark-light.png')
         ->assertSee('href="'.route('dashboard').'"', false)
         ->assertDontSee('images/logo-light.png');
 });

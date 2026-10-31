@@ -8,17 +8,17 @@
             $podium = $this->topUsers->take(3);
             $others = $this->topUsers->slice(3);
             $podiumStyles = [
-                ['order' => 'order-2', 'column' => 'h-28 from-[#FFCC00] to-amber-500 text-[#002447]', 'avatar' => 'size-20', 'medal' => '🥇'],
-                ['order' => 'order-1', 'column' => 'h-20 from-zinc-200 to-zinc-400 text-zinc-800', 'avatar' => 'size-14', 'medal' => '🥈'],
-                ['order' => 'order-3', 'column' => 'h-14 from-orange-200 to-orange-400 text-orange-950', 'avatar' => 'size-14', 'medal' => '🥉'],
+                ['order' => 'order-2', 'column' => 'h-28 from-[#FFCC00] to-amber-500 text-[#002447]', 'avatar' => 96, 'medal' => '🥇'],
+                ['order' => 'order-1', 'column' => 'h-20 from-zinc-200 to-zinc-400 text-zinc-800', 'avatar' => 64, 'medal' => '🥈'],
+                ['order' => 'order-3', 'column' => 'h-14 from-orange-200 to-orange-400 text-orange-950', 'avatar' => 64, 'medal' => '🥉'],
             ];
             $topDepartmentPoints = max(max($this->departmentStandings ?: [0]), 1);
         @endphp
 
         <div class="space-y-6">
             <div>
-                <flux:heading size="xl">🏆 Ayvacık MYO'nun En İyileri</flux:heading>
-                <flux:subheading>Sıralama ⭐ puana göre. Karakterini Market'ten seçebilirsin!</flux:subheading>
+                <flux:heading size="xl" class="flex items-center gap-2"><x-tourdle.pixel-icon name="trophy" /> Ayvacık MYO'nun En İyileri</flux:heading>
+                <flux:subheading>Sıralama <x-tourdle.pixel-icon name="star" /> puana göre. Karakterini Market'ten seçebilirsin!</flux:subheading>
                 @if (auth()->user()->is_teacher)
                     <p class="mt-1 text-xs text-zinc-400">Öğretmen hesapları sıralamaya dahil değildir.</p>
                 @endif
@@ -36,14 +36,13 @@
                                     <div class="-mb-1 text-2xl drop-shadow">👑</div>
                                 @endif
 
-                                <x-tourdle.pixel-avatar :character="$user->character()" @class([
-                                    $podiumStyles[$index]['avatar'],
+                                <x-tourdle.pixel-avatar :character="$user->character()" :size="$podiumStyles[$index]['avatar']" @class([
                                     'drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)]',
                                     'animate-[bounce_2.5s_ease-in-out_infinite]' => $index === 0,
                                 ]) />
 
                                 <div @class(['mt-1 w-full truncate text-xs font-bold', 'text-[#FFCC00]' => $user->id === auth()->id(), 'text-white' => $user->id !== auth()->id()])>{{ $user->name_surname }}</div>
-                                <div class="text-[11px] font-semibold text-blue-100/80 tabular-nums">⭐ {{ $user->total_points }}</div>
+                                <div class="text-[11px] font-semibold text-blue-100/80 tabular-nums"><x-tourdle.pixel-icon name="star" /> {{ $user->total_points }}</div>
 
                                 <div class="mt-2 flex w-full {{ $podiumStyles[$index]['column'] }} flex-col items-center justify-start rounded-t-xl bg-gradient-to-b pt-1.5 shadow-inner">
                                     <span class="text-xl">{{ $podiumStyles[$index]['medal'] }}</span>
@@ -66,13 +65,13 @@
                         ])>
                             <span class="w-5 text-center text-sm font-bold text-zinc-400">{{ $index + 1 }}</span>
                             <div class="rounded-lg bg-gradient-to-b {{ $user->character()->backgroundClasses() }} p-1">
-                                <x-tourdle.pixel-avatar :character="$user->character()" class="size-7" />
+                                <x-tourdle.pixel-avatar :character="$user->character()" :size="32" />
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="truncate text-sm font-semibold dark:text-white">{{ $user->name_surname }}</div>
                                 <div class="truncate text-[11px] text-zinc-500">{{ $user->department?->value ?? '—' }}</div>
                             </div>
-                            <span class="text-sm font-black tabular-nums text-[#003366] dark:text-[#FFCC00]">⭐ {{ $user->total_points }}</span>
+                            <span class="text-sm font-black tabular-nums text-[#003366] dark:text-[#FFCC00]"><x-tourdle.pixel-icon name="star" /> {{ $user->total_points }}</span>
                         </div>
                     @endforeach
 
@@ -80,17 +79,17 @@
                         <div class="flex items-center gap-3 rounded-2xl bg-[#003366]/5 px-3 py-2 ring-1 ring-[#003366]/20 dark:bg-[#FFCC00]/10 dark:ring-[#FFCC00]/30">
                             <span class="w-5 text-center text-xs font-bold text-zinc-400">#{{ $this->currentUserRank }}</span>
                             <div class="rounded-lg bg-gradient-to-b {{ auth()->user()->character()->backgroundClasses() }} p-1">
-                                <x-tourdle.pixel-avatar :character="auth()->user()->character()" class="size-7" />
+                                <x-tourdle.pixel-avatar :character="auth()->user()->character()" :size="32" />
                             </div>
                             <div class="flex-1 text-sm font-semibold dark:text-white">Sen</div>
-                            <span class="text-sm font-black tabular-nums text-[#003366] dark:text-[#FFCC00]">⭐ {{ auth()->user()->total_points }}</span>
+                            <span class="text-sm font-black tabular-nums text-[#003366] dark:text-[#FFCC00]"><x-tourdle.pixel-icon name="star" /> {{ auth()->user()->total_points }}</span>
                         </div>
                     @endif
                 </div>
             @endif
 
             <a href="{{ route('market') }}" wire:navigate class="flex items-center justify-between gap-3 rounded-2xl bg-[#FFCC00]/15 px-4 py-3 text-sm ring-1 ring-[#FFCC00]/40 transition hover:bg-[#FFCC00]/25">
-                <span class="font-semibold text-zinc-800 dark:text-zinc-100">🛍️ Karakterini değiştirmek ister misin?</span>
+                <span class="font-semibold text-zinc-800 dark:text-zinc-100"><x-tourdle.pixel-icon name="bag" /> Karakterini değiştirmek ister misin?</span>
                 <span class="font-bold text-[#003366] dark:text-[#FFCC00]">Market →</span>
             </a>
 

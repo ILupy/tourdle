@@ -1,4 +1,4 @@
-@props(['title', 'subtitle' => null, 'emoji' => null])
+@props(['title', 'subtitle' => null, 'emoji' => null, 'icon' => null])
 
 <div {{ $attributes->class('relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#002447] via-[#003366] to-[#0b4f8a] px-6 py-7 text-white shadow-xl shadow-blue-950/20 sm:px-8') }}>
     <div class="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/5"></div>
@@ -7,7 +7,9 @@
 
     <div class="relative flex flex-wrap items-end justify-between gap-5 sm:pe-32">
         <div class="flex items-center gap-4">
-            @if ($emoji)
+            @if ($icon)
+                <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur"><x-tourdle.pixel-icon :name="$icon" :inline="false" /></div>
+            @elseif ($emoji)
                 <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-3xl ring-1 ring-white/20 backdrop-blur">{{ $emoji }}</div>
             @endif
             <div>

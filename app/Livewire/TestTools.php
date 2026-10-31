@@ -132,20 +132,30 @@ class TestTools extends Component
     }
 
     /**
-     * Prepare a 6 day streak so today's box is a golden one.
+     * Prepare yesterday's streak so today's box has the chosen tier.
      */
-    public function makeNextGiftGolden(): void
+    public function setNextGiftTier(string $tier): void
     {
         $this->authorizeTester();
 
+        abort_unless(in_array($tier, GiftBox::TIERS, true), 422);
+
         $user = Auth::user();
-        $user->giftBoxes()->whereDate('opened_on', today())->delete();
-        $user->giftBoxes()->whereDate('opened_on', today()->subDay())->delete();
-        $user->giftBoxes()->create([
-            'opened_on' => today()->subDay(),
-            'shells' => 0,
-            'streak' => GiftBox::GOLDEN_EVERY - 1,
-        ]);
+        $user->giftBoxes()->whereDate('opened_on', '>=', today()->subDay())->delete();
+
+        $previousStreak = match ($tier) {
+            'gold' => GiftBox::GOLDEN_EVERY - 1,
+            'silver' => GiftBox::SILVER_DAY - 1,
+            default => 0,
+        };
+
+        if ($previousStreak > 0) {
+            $user->giftBoxes()->create([
+                'opened_on' => today()->subDay(),
+                'shells' => 0,
+                'streak' => $previousStreak,
+            ]);
+        }
 
         $this->redirectRoute('dashboard');
     }

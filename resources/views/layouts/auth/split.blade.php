@@ -46,5 +46,6 @@
         @endpersist
 
         @fluxScripts
+        <x-tourdle.page-loader />
     </body>
 </html>

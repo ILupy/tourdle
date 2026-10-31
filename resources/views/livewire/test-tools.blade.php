@@ -60,9 +60,11 @@
                     <h3 class="font-bold text-zinc-900 dark:text-white">🎁 Hediye kutusu</h3>
                     <span class="text-xs text-zinc-500">{{ $this->todayGiftBox ? 'Açıldı (+'.$this->todayGiftBox->shells.')' : 'Açılmadı' }}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <flux:button size="sm" wire:click="resetGiftBox">🔄 Kutuyu sıfırla</flux:button>
-                    <flux:button size="sm" wire:click="makeNextGiftGolden">🌟 Altın kutu yap</flux:button>
+                <flux:button size="sm" class="w-full" wire:click="resetGiftBox">🔄 Kutuyu sıfırla</flux:button>
+                <div class="grid grid-cols-3 gap-2">
+                    <flux:button size="sm" wire:click="setNextGiftTier('normal')">🎁 Normal</flux:button>
+                    <flux:button size="sm" wire:click="setNextGiftTier('silver')">🥈 Gümüş</flux:button>
+                    <flux:button size="sm" wire:click="setNextGiftTier('gold')">🌟 Altın</flux:button>
                 </div>
             </section>
 

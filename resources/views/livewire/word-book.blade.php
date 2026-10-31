@@ -45,7 +45,7 @@
     @endphp
 
     {{-- Başlık --}}
-    <x-tourdle.page-header emoji="📒" title="Kelime Defterim" subtitle="Oynadığın her kelime burada. Tekrar et, dinle, unutma!">
+    <x-tourdle.page-header icon="book" title="Kelime Defterim" subtitle="Oynadığın her kelime burada. Tekrar et, dinle, unutma!">
         <x-slot:actions>
             <button
                 type="button"
@@ -156,7 +156,7 @@
                             @else
                                 <span></span>
                             @endif
-                            <button type="button" x-on:click="speak(@js(strtolower($entry['word'])))" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm transition hover:scale-110 hover:bg-[#FFCC00] dark:bg-zinc-800" aria-label="Dinle">🔊</button>
+                            <button type="button" x-on:click="speak(@js(strtolower($entry['word'])))" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm transition hover:scale-110 hover:bg-[#FFCC00] dark:bg-zinc-800" aria-label="Dinle"><x-tourdle.pixel-icon name="speaker" :inline="false" /></button>
                         </div>
 
                         <div class="mt-4">
@@ -177,10 +177,10 @@
                                 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' => $entry['needsReview'],
                             ])>
                                 @if ($entry['catchUp'])
-                                    ⏰ Telafi ·
+                                    <x-tourdle.pixel-icon name="clock" /> Telafi ·
                                 @endif
                                 @if ($entry['source'] === 'sentence')
-                                    🗣️ Cümlede kaçırdın · tekrar et
+                                    <x-tourdle.pixel-icon name="speech" /> Cümlede kaçırdın · tekrar et
                                 @elseif ($entry['won'] && ! $entry['needsReview'])
                                     ✅ {{ $entry['attempts'] }}. denemede
                                 @elseif ($entry['won'])
@@ -235,7 +235,7 @@
 
                         <div class="mt-4 grid grid-cols-3 gap-2">
                             <button type="button" x-on:click="repeatLater()" class="rounded-xl bg-amber-500 py-3 font-bold text-white hover:bg-amber-600">🔁 Tekrar</button>
-                            <button type="button" x-on:click="speak(card.word.toLowerCase())" class="rounded-xl bg-white/90 py-3 font-bold text-[#003366] hover:bg-white">🔊 Dinle</button>
+                            <button type="button" x-on:click="speak(card.word.toLowerCase())" class="rounded-xl bg-white/90 py-3 font-bold text-[#003366] hover:bg-white"><x-tourdle.pixel-icon name="speaker" /> Dinle</button>
                             <button type="button" x-on:click="markKnown()" class="rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700">✓ Biliyorum</button>
                         </div>
                     </div>

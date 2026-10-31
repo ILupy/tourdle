@@ -4,7 +4,6 @@ use App\Actions\BuyCharacter;
 use App\Enums\Character;
 use App\Livewire\Leaderboard;
 use App\Livewire\Market;
-use App\Livewire\SentenceChallenge;
 use App\Livewire\TourdleGame;
 use App\Models\CharacterPurchase;
 use App\Models\User;
@@ -16,20 +15,21 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
-it('draws every character on a valid 12x12 grid', function (Character $character) {
-    expect($character->pixels())->toHaveCount(Character::GRID_SIZE);
+it('ships a 32x32 pixel art image for every character', function (Character $character) {
+    $path = public_path('images/pixel/'.$character->pixelPath().'.png');
 
-    foreach ($character->pixels() as $row) {
-        expect(strlen($row))->toBe(Character::GRID_SIZE);
+    expect($path)->toBeFile()
+        ->and(base_path("resources/pixel/{$character->pixelPath()}.txt"))->toBeFile();
 
-        foreach (str_split(str_replace('.', '', $row)) as $colour) {
-            expect($character->palette())->toHaveKey($colour);
-        }
-    }
+    [$width, $height] = getimagesize($path);
+    expect($width)->toBe(Character::GRID_SIZE)
+        ->and($height)->toBe(Character::GRID_SIZE)
+        ->and(getimagesize(public_path('images/pixel/'.$character->pixelPath().'@4x.png'))[0])->toBe(128);
 
-    $this->blade('<x-tourdle.pixel-avatar :character="$character" class="size-10" />', ['character' => $character])
+    $this->blade('<x-tourdle.pixel-avatar :character="$character" :size="96" />', ['character' => $character])
         ->assertSee('data-character="'.$character->value.'"', false)
-        ->assertSee('<rect', false);
+        ->assertSee("images/pixel/characters/{$character->value}@3x.png", false)
+        ->assertSee('width="96"', false);
 })->with(Character::cases());
 
 it('gives every new player tordi for free', function () {
@@ -43,7 +43,7 @@ it('gives every new player tordi for free', function () {
 it('is in the navigation and lists all characters with prices', function () {
     $this->get(route('dashboard'))->assertSee(route('market'));
 
-    $component = Livewire::test(Market::class)->assertSee('🐚 300');
+    $component = Livewire::test(Market::class)->assertSeeHtml('data-pixel-icon="shell"')->assertSee('300');
 
     foreach (Character::cases() as $character) {
         $component->assertSee($character->label());

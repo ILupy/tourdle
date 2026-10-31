@@ -3,7 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build:pixel": "node resources/pixel/build.mjs",
+        "build": "npm run build:pixel && vite build",
         "dev": "vite"
     },
     "dependencies": {

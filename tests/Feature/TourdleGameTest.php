@@ -279,6 +279,17 @@ it('shows an english only keyboard', function () {
     }
 });
 
+it('animates keyboard keys when they are clicked or typed', function () {
+    $html = Livewire::test(TourdleGame::class)->html();
+
+    expect($html)->toContain('flash(key)')
+        ->toContain('data-key="ENTER"')
+        ->toContain('data-key="BACK"')
+        ->toContain('data-key="Q"')
+        ->toContain("pressedKey === 'Q'")
+        ->toContain('active:scale-90');
+});
+
 it('asks players without a department to choose one', function () {
     $this->user->update(['department' => null]);
 

@@ -110,17 +110,33 @@ it('moves a chosen word to today', function () {
     expect($this->upcomingWord->fresh()->publish_date->isToday())->toBeTrue();
 });
 
-it('resets the gift box and can prepare a golden one', function () {
+it('resets the gift box', function () {
     $this->actingAs($this->tester);
     GiftBox::factory()->for($this->tester)->create();
 
     Livewire::test(TestTools::class)->call('resetGiftBox');
-    expect($this->tester->giftBoxes()->whereDate('opened_on', today())->exists())->toBeFalse();
 
-    Livewire::test(TestTools::class)->call('makeNextGiftGolden');
+    expect($this->tester->giftBoxes()->whereDate('opened_on', today())->exists())->toBeFalse();
+});
+
+it('prepares the next gift box with the chosen tier', function (string $tier) {
+    $this->actingAs($this->tester);
+    GiftBox::factory()->for($this->tester)->create();
+
+    Livewire::test(TestTools::class)
+        ->call('setNextGiftTier', $tier)
+        ->assertRedirect(route('dashboard'));
+
     $box = app(OpenGiftBox::class)->handle($this->tester->fresh());
 
-    expect($box->is_golden)->toBeTrue();
+    expect($box->tier)->toBe($tier)
+        ->and($box->is_golden)->toBe($tier === 'gold');
+})->with(['normal', 'silver', 'gold']);
+
+it('rejects an unknown gift box tier', function () {
+    $this->actingAs($this->tester);
+
+    Livewire::test(TestTools::class)->call('setNextGiftTier', 'diamond')->assertStatus(422);
 });
 
 it('adds and resets shells without touching points', function () {

@@ -4,14 +4,10 @@
 
 <{{ $tag }} {{ $attributes->class('flex items-center gap-4') }}>
     @if ($sidebar && auth()->check())
-        <span class="flex items-center gap-3">
-            <span class="rounded-2xl bg-gradient-to-b {{ auth()->user()->character()->backgroundClasses() }} p-1.5 shadow-sm ring-1 ring-black/5 transition hover:scale-105">
-                <x-tourdle.pixel-avatar :character="auth()->user()->character()" class="size-12" />
-            </span>
-            <span class="flex flex-col leading-tight">
-                <span class="text-lg font-black tracking-tight text-[#003366] dark:text-[#FFCC00]">Tourdle</span>
-                <span class="text-[11px] font-semibold text-zinc-500">{{ auth()->user()->character()->label() }}</span>
-            </span>
+        <span class="flex items-center gap-2">
+            <x-tourdle.pixel-avatar :character="auth()->user()->character()" :size="64" class="drop-shadow-sm transition hover:scale-110" />
+            <img src="{{ asset('images/wordmark-light.png') }}" alt="Tourdle" class="block h-7 w-auto dark:hidden">
+            <img src="{{ asset('images/wordmark-dark.png') }}" alt="Tourdle" class="hidden h-7 w-auto dark:block">
         </span>
     @elseif ($sidebar)
         <img src="{{ asset('images/tordi-800.png') }}" class="h-16 w-auto drop-shadow-md transition hover:scale-105" alt="Tordi · Tourdle">

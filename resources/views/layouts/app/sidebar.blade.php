@@ -109,5 +109,6 @@
 
         @fluxScripts
         @livewireScripts
+        <x-tourdle.page-loader />
     </body>
 </html>

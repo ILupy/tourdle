@@ -2,6 +2,20 @@
     class="flex flex-col items-center justify-center min-h-[80vh] px-0 py-4 sm:p-4 relative"
     x-data="{
         maxLength: {{ $wordOfTheDay?->length ?? 0 }},
+        pressedKey: null,
+        pressedTimer: null,
+        flash(key) {
+            this.pressedKey = null;
+            clearTimeout(this.pressedTimer);
+            requestAnimationFrame(() => {
+                this.pressedKey = key;
+                this.pressedTimer = setTimeout(() => this.pressedKey = null, 150);
+            });
+        },
+        submit() {
+            this.flash('ENTER');
+            $wire.submitGuess();
+        },
         letters() {
             return Array.from(($wire.currentGuess || '').replace(/[ıİ]/g, 'I').toUpperCase());
         },
@@ -9,6 +23,7 @@
             return this.letters()[index] ?? '';
         },
         press(key) {
+            this.flash(key);
             let letters = this.letters();
 
             if (key === 'BACK') {
@@ -25,7 +40,7 @@
 
             if (event.key === 'Enter') {
                 event.preventDefault();
-                $wire.submitGuess();
+                this.submit();
             } else if (event.key === 'Backspace') {
                 event.preventDefault();
                 this.press('BACK');
@@ -70,7 +85,7 @@
     {{-- Telafi bandı --}}
     @if ($isCatchUp)
         <div class="mb-6 flex w-full max-w-md items-center gap-3 rounded-2xl bg-violet-50 px-4 py-3 ring-1 ring-violet-200 dark:bg-violet-950/50 dark:ring-violet-900">
-            <div class="text-2xl">⏰</div>
+            <div><x-tourdle.pixel-icon name="clock" :inline="false" /></div>
             <div class="min-w-0 flex-1">
                 <div class="text-sm font-bold text-violet-900 dark:text-violet-100">Kaçırılan gün · {{ $wordOfTheDay->publish_date->translatedFormat('j F l') }}</div>
                 <div class="text-xs text-violet-800/80 dark:text-violet-200/80">Telafi oyunu: Shells kazanılmaz ve seriye sayılmaz, ama kelime defterine eklenir.</div>
@@ -93,7 +108,7 @@
             </div>
 
             <div class="flex items-start gap-3 px-4 py-4">
-                <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#FFCC00]/20 text-lg">💡</div>
+                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#FFCC00]/20"><x-tourdle.pixel-icon name="bulb" :inline="false" /></div>
                 @if ($wordOfTheDay->hint)
                     <p class="pt-1 text-base font-medium leading-snug text-zinc-700 dark:text-zinc-200">{{ $wordOfTheDay->hint }}</p>
                 @else
@@ -159,7 +174,7 @@
                         <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-12 w-auto shrink-0 drop-shadow">
                         <p class="text-sm text-emerald-900 dark:text-emerald-100">
                             <span class="font-bold">Bir harfi fısıldadım!</span> Yeşil çerçeveli kutuya bak 😉
-                            <span class="block text-xs text-emerald-700/80 dark:text-emerald-300/80">Bilirsen kazancından {{ $this::TORDI_COST }} 🐚 ve {{ $this::TORDI_COST }} ⭐ düşülecek.</span>
+                            <span class="block text-xs text-emerald-700/80 dark:text-emerald-300/80">Bilirsen kazancından {{ $this::TORDI_COST }} Shells ve {{ $this::TORDI_COST }} puan düşülecek.</span>
                         </p>
                     </div>
                 @elseif ($tordiUnlocksIn > 0)
@@ -168,7 +183,7 @@
                         <p class="min-w-0 flex-1 text-sm text-zinc-600 dark:text-zinc-300">
                             <span class="font-bold text-zinc-800 dark:text-zinc-100">Tordi burada!</span>
                             {{ $tordiUnlocksIn }} tahmin sonra sana bir harf fısıldayabilirim.
-                            <span class="whitespace-nowrap text-xs text-zinc-400">(-{{ $this::TORDI_COST }} 🐚⭐)</span>
+                            <span class="whitespace-nowrap text-xs text-zinc-400">(-{{ $this::TORDI_COST }} Shells ve puan)</span>
                         </p>
                         <div class="flex shrink-0 gap-1" aria-label="{{ count($guesses) }} / {{ $this::TORDI_UNLOCK_ATTEMPTS }} tahmin">
                             @for ($i = 0; $i < $this::TORDI_UNLOCK_ATTEMPTS; $i++)
@@ -201,8 +216,8 @@
                             class="relative shrink-0 rounded-2xl bg-[#FFCC00] px-3 py-3 text-sm font-black text-[#002447] shadow-md transition hover:-translate-y-0.5 hover:bg-yellow-300 hover:shadow-lg disabled:opacity-60 sm:px-4"
                         >
                             <span wire:loading.remove wire:target="useTordiHint" class="flex flex-col items-center leading-tight">
-                                <span>💡 Harf iste</span>
-                                <span class="mt-0.5 rounded-full bg-[#002447]/10 px-1.5 text-[10px] font-bold">-{{ $this::TORDI_COST }} 🐚⭐</span>
+                                <span class="inline-flex items-center gap-1"><x-tourdle.pixel-icon name="bulb" /> Harf iste</span>
+                                <span class="mt-0.5 rounded-full bg-[#002447]/10 px-1.5 text-[10px] font-bold">-{{ $this::TORDI_COST }} Shells</span>
                             </span>
                             <span wire:loading wire:target="useTordiHint">Fısıldıyor…</span>
                         </button>
@@ -225,7 +240,7 @@
                 @foreach ($this::KEYBOARD_ROWS as $keyboardRow)
                     <div class="flex justify-center gap-1">
                         @if ($loop->last)
-                            <button type="button" x-on:click="$wire.submitGuess()" class="h-12 rounded-md bg-zinc-200 px-2 text-xs font-bold dark:bg-zinc-700 dark:text-white">
+                            <button type="button" data-key="ENTER" x-on:click="submit()" x-bind:class="pressedKey === 'ENTER' && 'scale-90 brightness-90 ring-2 ring-[#FFCC00] dark:ring-[#FFCC00]'" class="h-12 rounded-md bg-zinc-200 px-2 text-xs font-bold transition duration-100 ease-out active:scale-90 active:brightness-90 dark:bg-zinc-700 dark:text-white">
                                 GİR
                             </button>
                         @endif
@@ -236,15 +251,17 @@
                             @endphp
                             <button
                                 type="button"
+                                data-key="{{ $key }}"
                                 x-on:click="press(@js($key))"
-                                class="h-12 min-w-0 flex-1 max-w-10 rounded-md text-sm font-bold {{ $keyStatus ? $tileStatusClasses[$keyStatus->value] : 'bg-zinc-200 dark:bg-zinc-700 dark:text-white' }}"
+                                x-bind:class="pressedKey === @js($key) && 'scale-90 brightness-90 ring-2 ring-[#FFCC00] dark:ring-[#FFCC00]'"
+                                class="h-12 min-w-0 flex-1 max-w-10 rounded-md text-sm font-bold transition duration-100 ease-out active:scale-90 active:brightness-90 {{ $keyStatus ? $tileStatusClasses[$keyStatus->value] : 'bg-zinc-200 dark:bg-zinc-700 dark:text-white' }}"
                             >
                                 {{ $key }}
                             </button>
                         @endforeach
 
                         @if ($loop->last)
-                            <button type="button" x-on:click="press('BACK')" class="h-12 rounded-md bg-zinc-200 px-2 text-sm font-bold dark:bg-zinc-700 dark:text-white" aria-label="Sil">
+                            <button type="button" data-key="BACK" x-on:click="press('BACK')" x-bind:class="pressedKey === 'BACK' && 'scale-90 brightness-90 ring-2 ring-[#FFCC00] dark:ring-[#FFCC00]'" class="h-12 rounded-md bg-zinc-200 px-2 text-sm font-bold transition duration-100 ease-out active:scale-90 active:brightness-90 dark:bg-zinc-700 dark:text-white" aria-label="Sil">
                                 ⌫
                             </button>
                         @endif
@@ -335,7 +352,7 @@
                     class="inline-flex items-center gap-1.5 rounded-full bg-[#003366] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a4a8a]"
                     x-bind:class="speaking === 'word' && 'animate-pulse'"
                     aria-label="Kelimeyi dinle"
-                >🔊 Dinle</button>
+                ><x-tourdle.pixel-icon name="speaker" /> Dinle</button>
                 @if ($wordCard['category'])
                     <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ $wordCard['category']->emoji() }} {{ $wordCard['category']->value }}</span>
                 @endif
@@ -350,7 +367,7 @@
                         x-on:click="speak(@js($wordCard['example']), 'example')"
                         class="mt-2 text-sm font-medium text-zinc-400 transition hover:text-[#003366] dark:hover:text-[#FFCC00]"
                         x-bind:class="speaking === 'example' && 'animate-pulse'"
-                    >🔊 Cümleyi dinle</button>
+                    ><x-tourdle.pixel-icon name="speaker" /> Cümleyi dinle</button>
                 </div>
             @endif
 
@@ -389,13 +406,13 @@
     @if ($isFinished && $wordOfTheDay && ! $isCatchUp)
         <div class="mt-8 grid w-full max-w-md grid-cols-4 gap-2">
             @foreach ([
-                ['Oynanan', $this->stats['played'], '🎮'],
-                ['Kazanma', '%'.$this->stats['winRate'], '🏆'],
-                ['Galibiyet', $this->stats['wins'], '✅'],
-                ['Seri', $this->stats['streak'], '🔥'],
+                ['Oynanan', $this->stats['played'], 'book'],
+                ['Kazanma', '%'.$this->stats['winRate'], 'trophy'],
+                ['Galibiyet', $this->stats['wins'], 'star'],
+                ['Seri', $this->stats['streak'], 'fire'],
             ] as [$label, $value, $icon])
                 <div class="rounded-2xl bg-white px-2 py-3 text-center shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
-                    <div class="text-sm">{{ $icon }}</div>
+                    <div class="flex justify-center"><x-tourdle.pixel-icon :name="$icon" :inline="false" /></div>
                     <div class="text-xl font-black tabular-nums text-zinc-900 dark:text-white">{{ $value }}</div>
                     <div class="text-[10px] font-medium uppercase tracking-wider text-zinc-400">{{ $label }}</div>
                 </div>
@@ -406,7 +423,7 @@
     {{-- Kaçırılan Günler --}}
     @if ($this->missedDays->isNotEmpty())
         <div class="mt-8 w-full max-w-md rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
-            <div class="mb-1 font-bold text-zinc-900 dark:text-white">⏰ Kaçırdığın günler</div>
+            <div class="mb-1 font-bold text-zinc-900 dark:text-white"><span class="inline-flex items-center gap-1.5"><x-tourdle.pixel-icon name="clock" /> Kaçırdığın günler</span></div>
             <p class="mb-4 text-xs text-zinc-500">Son {{ $this::CATCH_UP_DAYS }} günün kelimelerini puansız oynayabilirsin. Öğrendiğin her kelime defterine eklenir.</p>
 
             <div class="space-y-2">
@@ -436,19 +453,19 @@
     <div class="mt-10 w-full max-w-md rounded-3xl bg-gradient-to-r from-[#002447] to-[#0b4f8a] p-2 text-white shadow-lg shadow-blue-950/20">
         <div class="flex items-center gap-2">
             <a href="{{ route('market') }}" wire:navigate class="shrink-0 rounded-2xl bg-gradient-to-b {{ auth()->user()->character()->backgroundClasses() }} p-1.5 transition hover:scale-105" title="Market'te karakterini değiştir">
-                <x-tourdle.pixel-avatar :character="auth()->user()->character()" class="size-11" />
+                <x-tourdle.pixel-avatar :character="auth()->user()->character()" :size="64" />
             </a>
-            <div class="flex flex-1 gap-2">
-                <div class="flex-1 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/10">
-                    <div class="text-lg font-black leading-none tabular-nums">🐚 {{ auth()->user()->total_shells }}</div>
+            <div class="flex min-w-0 flex-1 gap-2">
+                <div class="min-w-0 flex-1 rounded-2xl bg-white/10 px-2 py-2 ring-1 ring-white/10 sm:px-3">
+                    <div class="flex items-center gap-1 text-lg font-black leading-none tabular-nums"><x-tourdle.pixel-icon name="shell" :inline="false" /> {{ auth()->user()->total_shells }}</div>
                     <div class="mt-0.5 text-[10px] uppercase tracking-widest text-blue-100/70">Shells</div>
                 </div>
-                <div class="flex-1 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/10">
-                    <div class="text-lg font-black leading-none tabular-nums">⭐ {{ auth()->user()->total_points }}</div>
+                <div class="min-w-0 flex-1 rounded-2xl bg-white/10 px-2 py-2 ring-1 ring-white/10 sm:px-3">
+                    <div class="flex items-center gap-1 text-lg font-black leading-none tabular-nums"><x-tourdle.pixel-icon name="star" :inline="false" /> {{ auth()->user()->total_points }}</div>
                     <div class="mt-0.5 text-[10px] uppercase tracking-widest text-blue-100/70">Puan</div>
                 </div>
             </div>
-            <a href="{{ route('market') }}" wire:navigate class="shrink-0 rounded-2xl bg-[#FFCC00] px-3 py-3 text-xs font-black text-[#002447] transition hover:bg-yellow-300">🛍️ Market</a>
+            <a href="{{ route('market') }}" wire:navigate aria-label="Market" class="flex shrink-0 items-center gap-1 rounded-2xl bg-[#FFCC00] p-2 text-xs font-black text-[#002447] transition hover:bg-yellow-300 sm:px-3"><x-tourdle.pixel-icon name="bag" :inline="false" /><span class="hidden sm:inline">Market</span></a>
         </div>
         <div class="mt-2 truncate px-2 pb-1 text-xs text-blue-100/80">
             🎓

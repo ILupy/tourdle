@@ -31,7 +31,7 @@ function playWith(array $guesses, bool $useTordiAfterThird = false): mixed
 }
 
 it('shows the cost of tordi\'s help on the card', function () {
-    $component = Livewire::test(TourdleGame::class)->assertSee('-'.TourdleGame::TORDI_COST.' 🐚⭐');
+    $component = Livewire::test(TourdleGame::class)->assertSee('-'.TourdleGame::TORDI_COST)->assertSeeHtml('data-pixel-icon="star"');
 
     foreach (['HOTEL', 'PLANE', 'TOURS'] as $word) {
         $component->set('currentGuess', $word)->call('submitGuess');

@@ -36,16 +36,25 @@ class GiftBoxCard extends Component
     }
 
     /**
-     * Determine if the box waiting today is a golden one.
+     * Get the tier of today's box (the opened one or the one waiting).
      */
     #[Computed]
-    public function nextIsGolden(): bool
+    public function tier(): string
     {
-        return ! $this->todayBox && GiftBox::isGoldenStreak($this->streak + 1);
+        return $this->todayBox?->tier ?? GiftBox::tierForStreak($this->streak + 1);
     }
 
     /**
-     * @return array{shells: int, golden: bool, streak: int}
+     * Get the seconds until the next box can be opened (midnight).
+     */
+    #[Computed]
+    public function secondsUntilNextBox(): int
+    {
+        return (int) now()->diffInSeconds(today()->addDay());
+    }
+
+    /**
+     * @return array{shells: int, golden: bool, tier: string, streak: int}
      */
     #[Renderless]
     public function open(OpenGiftBox $openGiftBox): array
@@ -54,7 +63,7 @@ class GiftBoxCard extends Component
 
         $this->dispatch('shells-updated');
 
-        return ['shells' => $box->shells, 'golden' => $box->is_golden, 'streak' => $box->streak];
+        return ['shells' => $box->shells, 'golden' => $box->is_golden, 'tier' => $box->tier, 'streak' => $box->streak];
     }
 
     public function render()

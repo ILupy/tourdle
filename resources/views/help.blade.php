@@ -66,7 +66,7 @@
         {{-- Puanlar --}}
         <section class="grid gap-4 md:grid-cols-2">
             <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
-                <h2 class="text-xl font-black text-zinc-900 dark:text-white">🐚 Kazanç tablosu</h2>
+                <h2 class="text-xl font-black text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="shell" /> Kazanç tablosu</h2>
                 <p class="mt-1 text-sm text-zinc-500">Kelimeyi ne kadar erken bulursan o kadar çok kazanırsın.</p>
                 <div class="mt-4 space-y-1.5">
                     @foreach (\App\Livewire\TourdleGame::SHELLS_BY_ATTEMPT as $attempt => $shells)
@@ -83,18 +83,18 @@
                         <span class="font-bold text-rose-600">-{{ \App\Livewire\TourdleGame::TORDI_COST }}</span>
                     </div>
                     <div class="flex items-center justify-between text-sm">
-                        <span class="text-zinc-600 dark:text-zinc-300">🗣️ Boşluk doldurmayı doğru yaparsan</span>
+                        <span class="text-zinc-600 dark:text-zinc-300"><x-tourdle.pixel-icon name="speech" /> Boşluk doldurmayı doğru yaparsan</span>
                         <span class="font-bold text-zinc-900 dark:text-white">+{{ \App\Models\GameLog::SENTENCE_BONUS_SHELLS }}</span>
                     </div>
                 </div>
             </div>
 
             <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
-                <h2 class="text-xl font-black text-zinc-900 dark:text-white">🐚 Shells mi, ⭐ Puan mı?</h2>
+                <h2 class="text-xl font-black text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="shell" /> Shells mi, <x-tourdle.pixel-icon name="star" /> Puan mı?</h2>
                 <div class="mt-4 space-y-3 text-sm text-zinc-600 dark:text-zinc-300">
-                    <p><strong class="text-zinc-900 dark:text-white">🐚 Shells</strong> paran: Market'te karakter alırken harcarsın.</p>
-                    <p><strong class="text-zinc-900 dark:text-white">⭐ Puan</strong> sıralaman: kazandığın her Shells kadar puan da alırsın ama puan hiç azalmaz. Liderlik tablosu puana göredir.</p>
-                    <p>Yani karakter almak sıralamanı düşürmez, gönül rahatlığıyla harcayabilirsin! 🛍️</p>
+                    <p><strong class="text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="shell" /> Shells</strong> paran: Market'te karakter alırken harcarsın.</p>
+                    <p><strong class="text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="star" /> Puan</strong> sıralaman: kazandığın her Shells kadar puan da alırsın ama puan hiç azalmaz. Liderlik tablosu puana göredir.</p>
+                    <p>Yani karakter almak sıralamanı düşürmez, gönül rahatlığıyla harcayabilirsin! <x-tourdle.pixel-icon name="bag" /></p>
                 </div>
             </div>
         </section>
@@ -104,18 +104,24 @@
             <h2 class="mb-4 text-xl font-black text-zinc-900 dark:text-white">🧭 Özellikler</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ([
-                    ['🐢', 'Tordi\'nin yardımı', '3. tahminden sonra Tordi sana bir harfi fısıldayabilir. Her gün bir kez kullanılır; bilirsen kazancından 10 Shells ve 10 puan düşülür.', null],
-                    ['📖', 'Kelime Kartı', 'Oyun bitince kelimenin Türkçesini, telaffuzunu (🔊) ve örnek bir cümleyi görürsün.', null],
-                    ['🗣️', 'Boşluk doldurma', 'Daha önce öğrendiğin bir kelimeyi cümlede doğru yere koy, +10 Shells kazan.', null],
-                    ['📒', 'Kelime Defterim', 'Oynadığın her kelime burada. Kartlarla çalış, bilemediklerini tekrar et.', 'word-book'],
-                    ['⏰', 'Kaçırılan günler', 'Son 3 günün kelimelerini puansız oynayabilirsin. Öğrenmek için asla geç değil!', 'dashboard'],
-                    ['🛍️', 'Market', 'Shells\'lerinle pixel karakterler al, liderlik tablosunda göster.', 'market'],
-                    ['🏆', 'Liderlik tablosu', 'Arkadaşlarınla ve diğer bölümlerle yarış. İlk 3 kürsüde karakterleriyle görünür.', null],
-                    ['📤', 'Sonucu paylaş', 'Oyun bitince renkli karelerini cevabı söylemeden WhatsApp\'ta paylaş.', null],
-                    ['🔥', 'Seri', 'Her gün oynayarak serini büyüt. İstatistiklerinde görebilirsin.', null],
+                    ['tordi', 'Tordi\'nin yardımı', '3. tahminden sonra Tordi sana bir harfi fısıldayabilir. Her gün bir kez kullanılır; bilirsen kazancından 10 Shells ve 10 puan düşülür.', null],
+                    ['book', 'Kelime Kartı', 'Oyun bitince kelimenin Türkçesini, telaffuzunu ve örnek bir cümleyi görürsün.', null],
+                    ['speech', 'Boşluk doldurma', 'Daha önce öğrendiğin bir kelimeyi cümlede doğru yere koy, +10 Shells kazan.', null],
+                    ['book', 'Kelime Defterim', 'Oynadığın her kelime burada. Kartlarla çalış, bilemediklerini tekrar et.', 'word-book'],
+                    ['clock', 'Kaçırılan günler', 'Son 3 günün kelimelerini puansız oynayabilirsin. Öğrenmek için asla geç değil!', 'dashboard'],
+                    ['bag', 'Market', 'Shells\'lerinle pixel karakterler al, liderlik tablosunda göster.', 'market'],
+                    ['trophy', 'Liderlik tablosu', 'Arkadaşlarınla ve diğer bölümlerle yarış. İlk 3 kürsüde karakterleriyle görünür.', null],
+                    ['speech', 'Sonucu paylaş', 'Oyun bitince renkli karelerini cevabı söylemeden WhatsApp\'ta paylaş.', null],
+                    ['fire', 'Seri', 'Her gün oynayarak serini büyüt. İstatistiklerinde görebilirsin.', null],
                 ] as [$icon, $title, $text, $route])
                     <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
-                        <div class="flex size-11 items-center justify-center rounded-2xl bg-zinc-100 text-2xl dark:bg-zinc-800">{{ $icon }}</div>
+                        <div class="flex size-11 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
+                            @if ($icon === 'tordi')
+                                <img src="{{ asset('images/tordi-800.png') }}" alt="" class="size-8 object-contain">
+                            @else
+                                <x-tourdle.pixel-icon :name="$icon" :inline="false" />
+                            @endif
+                        </div>
                         <h3 class="mt-3 font-bold text-zinc-900 dark:text-white">{{ $title }}</h3>
                         <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{{ $text }}</p>
                         @if ($route)

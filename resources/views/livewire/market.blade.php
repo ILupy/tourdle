@@ -3,12 +3,12 @@
         $user = auth()->user();
     @endphp
 
-    <x-tourdle.page-header emoji="🛍️" title="Market" subtitle="Topladığın Shells ile karakter al, liderlik tablosunda göster!">
+    <x-tourdle.page-header icon="bag" title="Market" subtitle="Topladığın Shells ile karakter al, liderlik tablosunda göster!">
         <x-slot:footer>
             <div class="flex flex-wrap items-center gap-4">
                 <div class="flex items-center gap-4 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
                     <div class="rounded-xl bg-gradient-to-b {{ $user->character()->backgroundClasses() }} p-1.5">
-                        <x-tourdle.pixel-avatar :character="$user->character()" class="size-14" />
+                        <x-tourdle.pixel-avatar :character="$user->character()" :size="64" />
                     </div>
                     <div>
                         <div class="text-[11px] uppercase tracking-widest text-blue-100/70">Karakterin</div>
@@ -17,18 +17,18 @@
                 </div>
                 <div class="rounded-2xl bg-white/10 px-5 py-3 ring-1 ring-white/15">
                     <div class="text-[11px] uppercase tracking-widest text-blue-100/70">Bakiyen</div>
-                    <div class="text-2xl font-black tabular-nums">🐚 {{ $user->total_shells }}</div>
+                    <div class="text-2xl font-black tabular-nums"><x-tourdle.pixel-icon name="shell" /> {{ $user->total_shells }}</div>
                 </div>
                 <div class="rounded-2xl bg-white/10 px-5 py-3 ring-1 ring-white/15">
                     <div class="text-[11px] uppercase tracking-widest text-blue-100/70">Puanın</div>
-                    <div class="text-2xl font-black tabular-nums">⭐ {{ $user->total_points }}</div>
+                    <div class="text-2xl font-black tabular-nums"><x-tourdle.pixel-icon name="star" /> {{ $user->total_points }}</div>
                 </div>
             </div>
         </x-slot:footer>
     </x-tourdle.page-header>
 
     <p class="rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
-        💡 <strong>Shells</strong> harcanabilir para birimin; <strong>Puan</strong> ise sıralaman. Karakter almak puanını düşürmez, istediğin gibi harca!
+        <x-tourdle.pixel-icon name="bulb" /> <strong>Shells</strong> harcanabilir para birimin; <strong>Puan</strong> ise sıralaman. Karakter almak puanını düşürmez, istediğin gibi harca!
     </p>
 
     @error('character')
@@ -53,7 +53,7 @@
                     @if ($isWorn)
                         <span class="absolute right-3 top-3 rounded-full bg-[#003366] px-2 py-0.5 text-[10px] font-bold text-white">✓ Kuşanıldı</span>
                     @endif
-                    <x-tourdle.pixel-avatar :character="$character" @class(['size-24 drop-shadow-md transition duration-300 group-hover:scale-110', 'grayscale opacity-60' => ! $isOwned && ! $canAfford]) />
+                    <x-tourdle.pixel-avatar :character="$character" size="96" @class(['drop-shadow-md transition duration-300 group-hover:scale-110', 'grayscale opacity-60' => ! $isOwned && ! $canAfford]) />
                 </div>
 
                 <div class="flex flex-1 flex-col p-4">
@@ -77,7 +77,7 @@
                                     'cursor-not-allowed bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500' => ! $canAfford,
                                 ])
                             >
-                                🐚 {{ $character->price() }}
+                                <x-tourdle.pixel-icon name="shell" /> {{ $character->price() }}
                                 <span class="font-semibold">{{ $canAfford ? '· Satın al' : '· '.($character->price() - $user->total_shells).' eksik' }}</span>
                             </button>
                         @endif

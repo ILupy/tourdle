@@ -51,7 +51,7 @@
 
                     <p class="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-blue-100/80 lg:mx-0">
                         Tordi'yle birlikte otel, restoran ve seyahat İngilizcesini oynayarak öğren.
-                        Kelimeyi 6 denemede bul, 🐚 Shells topla, sınıfınla yarış!
+                        Kelimeyi 6 denemede bul, <x-tourdle.pixel-icon name="shell" /> Shells topla, sınıfınla yarış!
                     </p>
 
                     <div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
@@ -67,8 +67,8 @@
 
                     <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-blue-100/70 lg:justify-start">
                         <span>🛎️ Otelcilik kelimeleri</span>
-                        <span>🔊 Sesli telaffuz</span>
-                        <span>🏆 Sınıf yarışı</span>
+                        <span class="inline-flex items-center gap-1"><x-tourdle.pixel-icon name="speaker" /> Sesli telaffuz</span>
+                        <span class="inline-flex items-center gap-1"><x-tourdle.pixel-icon name="trophy" /> Sınıf yarışı</span>
                     </div>
                 </div>
 
@@ -83,7 +83,7 @@
                             <span class="rounded-full bg-[#FFCC00] px-2.5 py-1 text-[11px] font-bold text-[#002447]">7 HARF</span>
                             <span class="rounded-full bg-violet-500/20 px-2.5 py-1 text-[11px] font-semibold text-violet-200">🧳 Travel</span>
                         </div>
-                        <p class="mb-4 text-sm text-blue-100/90">💡 A person who visits other places on holiday.</p>
+                        <p class="mb-4 text-sm text-blue-100/90"><x-tourdle.pixel-icon name="bulb" /> A person who visits other places on holiday.</p>
 
                         <div class="space-y-1.5">
                             @foreach ($demoRows as $row)
@@ -96,12 +96,12 @@
                         </div>
                     </div>
 
-                    <div class="absolute -right-2 top-24 z-30 rotate-6 animate-float rounded-2xl bg-white px-3 py-2 text-sm font-black text-[#002447] shadow-xl sm:-right-6">+80 🐚</div>
+                    <div class="absolute -right-2 top-24 z-30 rotate-6 animate-float rounded-2xl bg-white px-3 py-2 text-sm font-black text-[#002447] shadow-xl sm:-right-6">+80 <x-tourdle.pixel-icon name="shell" /></div>
                     <div class="absolute -left-3 top-36 z-30 -rotate-3 animate-float rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 px-3 py-2 text-sm font-black text-white shadow-xl shadow-fuchsia-900/30 ring-2 ring-white/30 [animation-delay:-1.1s] sm:-left-10">
-                        +80 <span class="text-[#FFE680]">⭐</span> Puan
+                        +80 <x-tourdle.pixel-icon name="star" /> Puan
                         <span class="absolute -right-1.5 -top-2 text-xs">✨</span>
                     </div>
-                    <div class="absolute -left-2 bottom-10 z-30 -rotate-6 animate-float rounded-2xl bg-[#FFCC00] px-3 py-2 text-xs font-bold text-[#002447] shadow-xl [animation-delay:-2.2s] sm:-left-8">🔥 5 gün seri!</div>
+                    <div class="absolute -left-2 bottom-10 z-30 -rotate-6 animate-float rounded-2xl bg-[#FFCC00] px-3 py-2 text-xs font-bold text-[#002447] shadow-xl [animation-delay:-2.2s] sm:-left-8"><x-tourdle.pixel-icon name="fire" /> 5 gün seri!</div>
                 </div>
             </main>
         </div>
@@ -116,14 +116,20 @@
 
                 <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ([
-                        ['🔤', 'Tahmin et', 'İpucunu oku, İngilizce kelimeyi 6 denemede bul. Yeşil doğru yer, sarı yanlış yer demek.'],
-                        ['🐢', 'Tordi yardım eder', 'Zorlandın mı? 3. denemeden sonra Tordi sana bir harfi fısıldar.'],
-                        ['🗣️', 'Cümlede kullan', 'Kelime kartıyla anlamını ve telaffuzunu öğren, boşluk doldurmayla pekiştir.'],
-                        ['🏆', 'Shells topla', 'Ne kadar erken bulursan o kadar çok 🐚 kazanırsın. Liderlik tablosunda zirveye çık!'],
+                        ['bulb', 'Tahmin et', 'İpucunu oku, İngilizce kelimeyi 6 denemede bul. Yeşil doğru yer, sarı yanlış yer demek.'],
+                        ['tordi', 'Tordi yardım eder', 'Zorlandın mı? 3. denemeden sonra Tordi sana bir harfi fısıldar.'],
+                        ['speech', 'Cümlede kullan', 'Kelime kartıyla anlamını ve telaffuzunu öğren, boşluk doldurmayla pekiştir.'],
+                        ['trophy', 'Shells topla', 'Ne kadar erken bulursan o kadar çok Shells kazanırsın. Liderlik tablosunda zirveye çık!'],
                     ] as $index => [$icon, $title, $text])
                         <div class="relative rounded-3xl bg-zinc-50 p-6 ring-1 ring-zinc-200/70">
                             <div class="absolute right-5 top-5 text-5xl font-black text-zinc-200/80">{{ $index + 1 }}</div>
-                            <div class="relative flex size-12 items-center justify-center rounded-2xl bg-[#003366] text-2xl shadow-lg shadow-blue-900/20">{{ $icon }}</div>
+                            <div class="relative flex size-12 items-center justify-center rounded-2xl bg-[#003366] shadow-lg shadow-blue-900/20">
+                                @if ($icon === 'tordi')
+                                    <img src="{{ asset('images/tordi-800.png') }}" alt="" class="size-8 object-contain">
+                                @else
+                                    <x-tourdle.pixel-icon :name="$icon" :inline="false" />
+                                @endif
+                            </div>
                             <h3 class="relative mt-5 text-lg font-black text-[#002447]">{{ $title }}</h3>
                             <p class="relative mt-2 text-sm leading-relaxed text-zinc-600">{{ $text }}</p>
                         </div>
@@ -146,9 +152,9 @@
         {{-- İletişim --}}
         <section id="iletisim" class="relative overflow-hidden bg-gradient-to-b from-zinc-50 to-sky-50 py-16 text-zinc-800 sm:py-20">
             {{-- Süzülen süsler --}}
-            <span class="pointer-events-none absolute left-[8%] top-16 hidden animate-float text-4xl opacity-70 sm:block">🐚</span>
+            <span class="pointer-events-none absolute left-[8%] top-16 hidden animate-float text-4xl opacity-70 sm:block"><x-tourdle.pixel-icon name="shell" :size="64" /></span>
             <span class="pointer-events-none absolute right-[10%] top-24 hidden animate-float text-3xl opacity-70 [animation-delay:-1.4s] sm:block">✉️</span>
-            <span class="pointer-events-none absolute bottom-20 left-[12%] hidden animate-float text-3xl opacity-60 [animation-delay:-2.3s] sm:block">⭐</span>
+            <span class="pointer-events-none absolute bottom-20 left-[12%] hidden animate-float text-3xl opacity-60 [animation-delay:-2.3s] sm:block"><x-tourdle.pixel-icon name="star" :size="64" /></span>
             <span class="pointer-events-none absolute bottom-28 right-[7%] hidden animate-float text-4xl opacity-60 [animation-delay:-0.7s] sm:block">💬</span>
 
             <div class="relative mx-auto max-w-3xl px-5 sm:px-8">
@@ -168,5 +174,6 @@
             Çanakkale Onsekiz Mart Üniversitesi · Ayvacık Meslek Yüksekokulu
         </footer>
         @livewireScripts
+        <x-tourdle.page-loader />
     </body>
 </html>

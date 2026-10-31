@@ -23,6 +23,7 @@ class GiftBoxFactory extends Factory
             'opened_on' => today(),
             'shells' => 10,
             'is_golden' => false,
+            'tier' => 'normal',
             'streak' => 1,
         ];
     }

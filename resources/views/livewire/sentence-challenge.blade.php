@@ -19,7 +19,7 @@
                 <div class="pointer-events-none absolute -right-6 -top-10 size-28 rounded-full bg-white/15"></div>
                 <div class="relative flex items-center justify-between gap-3">
                     <div>
-                        <div class="text-lg font-black tracking-tight">🗣️ Fill in the blank</div>
+                        <div class="flex items-center gap-2 text-lg font-black tracking-tight"><x-tourdle.pixel-icon name="speech" :inline="false" /> Fill in the blank</div>
                         <div class="text-xs text-emerald-50">Cümle Tamamlama · Öğrendiğin bir kelimeyi hatırla</div>
                     </div>
                     <span class="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold ring-1 ring-white/40">+{{ \App\Models\GameLog::SENTENCE_BONUS_SHELLS }} Shells</span>
@@ -42,8 +42,8 @@
                 {{-- İpucu --}}
                 @if ($hint && ! $solution)
                     <div class="mt-3 text-center">
-                        <button type="button" x-show="! showHint" x-on:click="showHint = true" class="text-sm font-semibold text-emerald-600 hover:underline dark:text-emerald-400">💡 İpucu göster</button>
-                        <p x-show="showHint" x-cloak x-transition class="text-sm text-zinc-500 dark:text-zinc-400">💡 {{ $hint }}</p>
+                        <button type="button" x-show="! showHint" x-on:click="showHint = true" class="text-sm font-semibold text-emerald-600 hover:underline dark:text-emerald-400"><x-tourdle.pixel-icon name="bulb" /> İpucu göster</button>
+                        <p x-show="showHint" x-cloak x-transition class="text-sm text-zinc-500 dark:text-zinc-400"><x-tourdle.pixel-icon name="bulb" /> {{ $hint }}</p>
                     </div>
                 @endif
 
@@ -105,7 +105,7 @@
                                 @endif
                             </div>
                         </div>
-                        <button type="button" x-on:click="speak(@js($solution['example']))" class="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/5 hover:ring-black/20 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-white/10 dark:hover:ring-white/30">🔊 Dinle</button>
+                        <button type="button" x-on:click="speak(@js($solution['example']))" class="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/5 hover:ring-black/20 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-white/10 dark:hover:ring-white/30"><x-tourdle.pixel-icon name="speaker" /> Dinle</button>
                     </div>
                 @endif
             </div>

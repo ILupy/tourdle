@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
+@import './pixel-palette.css';
 
 @source '../views';
 @source '../../app/Enums';
@@ -49,6 +50,19 @@
     --animate-burst: burst 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
     --animate-spin-slow: spin 8s linear infinite;
     --animate-gift-shake: gift-shake 0.5s ease-in-out infinite;
+
+    --animate-shimmer: shimmer 3.2s ease-in-out infinite;
+    --animate-pop-in: pop-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    @keyframes shimmer {
+        0% { transform: translateX(-120%) skewX(-20deg); }
+        60%, 100% { transform: translateX(320%) skewX(-20deg); }
+    }
+
+    @keyframes pop-in {
+        0% { transform: scale(0.6) translateY(30px); opacity: 0; }
+        100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
 
     @keyframes burst {
         0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
@@ -112,4 +126,245 @@ select:focus[data-flux-control] {
 
 [x-cloak] {
     display: none !important;
+}
+
+/* ---------- 3D hediye kutusu (kapak sallanır, açılınca havalanır, içinden ödül çıkar) ---------- */
+.gift3d {
+    --g-right: #0b4f8a;
+    --g-left: #003366;
+    --g-lid: #1d6fb8;
+    --g-lid-right: #0b4f8a;
+    --g-lid-left: #003366;
+    --g-ribbon: #ffcc00;
+    --g-ribbon-dark: #e6b800;
+    --g-inside: #001a33;
+    position: relative;
+    width: 10rem;
+    height: 10rem;
+    font-size: 8px;
+    perspective: 1200px;
+}
+.gift3d[data-tier='silver'] {
+    --g-right: #94a3b8;
+    --g-left: #64748b;
+    --g-lid: #e2e8f0;
+    --g-lid-right: #cbd5e1;
+    --g-lid-left: #94a3b8;
+    --g-ribbon: #38bdf8;
+    --g-ribbon-dark: #0284c7;
+    --g-inside: #1e293b;
+}
+.gift3d[data-tier='gold'] {
+    --g-right: #f59e0b;
+    --g-left: #d97706;
+    --g-lid: #fcd34d;
+    --g-lid-right: #f59e0b;
+    --g-lid-left: #d97706;
+    --g-ribbon: #e11d48;
+    --g-ribbon-dark: #be123c;
+    --g-inside: #78350f;
+}
+.gift3d-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    width: 6.5rem;
+    height: 1.4rem;
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.35), transparent);
+    transform: translateX(-50%);
+    filter: blur(2px);
+}
+.gift3d-floor {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(58deg) rotateZ(45deg);
+}
+.gift3d-box {
+    position: absolute;
+    left: -3em;
+    top: -3em;
+    width: 6em;
+    height: 6em;
+    transform-style: preserve-3d;
+    transform: translateZ(3em);
+}
+.gift3d-face {
+    position: absolute;
+    inset: 0;
+    width: 6em;
+    height: 6em;
+    box-shadow: inset 0 0 0.6em rgba(0, 0, 0, 0.25);
+    backface-visibility: hidden;
+}
+.gift3d-top {
+    transform: translateZ(3em);
+    background: radial-gradient(circle, var(--g-inside) 40%, #000 100%);
+}
+.gift3d-right {
+    transform: rotateY(90deg) translateZ(3em);
+    background: linear-gradient(to top, transparent 40%, var(--g-ribbon) 40% 60%, transparent 60%), linear-gradient(160deg, rgba(255, 255, 255, 0.15), transparent 60%), var(--g-right);
+}
+.gift3d-left {
+    transform: rotateX(-90deg) translateZ(3em);
+    background: linear-gradient(to right, transparent 40%, var(--g-ribbon-dark) 40% 60%, transparent 60%), var(--g-left);
+}
+.gift3d-lid {
+    position: absolute;
+    left: -0.4em;
+    top: -0.4em;
+    width: 6.8em;
+    height: 6.8em;
+    transform-style: preserve-3d;
+    transform: translateZ(3.1em);
+}
+.gift3d-lid > .gift3d-lid-top { width: 6.8em; height: 6.8em; }
+.gift3d-lid-top {
+    transform: translateZ(1.6em);
+    background:
+        linear-gradient(to right, transparent 40%, var(--g-ribbon) 40% 60%, transparent 60%),
+        linear-gradient(to top, transparent 40%, var(--g-ribbon) 40% 60%, transparent 60%),
+        radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.35), transparent 55%),
+        var(--g-lid);
+}
+.gift3d-lid > .gift3d-lid-right {
+    left: 2.6em;
+    width: 1.6em;
+    height: 6.8em;
+    transform: translateZ(0.8em) rotateY(90deg) translateZ(3.4em);
+    background: linear-gradient(to top, transparent 40%, var(--g-ribbon) 40% 60%, transparent 60%), var(--g-lid-right);
+}
+.gift3d-lid > .gift3d-lid-left {
+    top: 2.6em;
+    width: 6.8em;
+    height: 1.6em;
+    transform: translateZ(0.8em) rotateX(-90deg) translateZ(3.4em);
+    background: linear-gradient(to right, transparent 40%, var(--g-ribbon-dark) 40% 60%, transparent 60%), var(--g-lid-left);
+}
+.gift3d-bow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-style: preserve-3d;
+    transform: translateZ(1.6em) rotateZ(-45deg) rotateX(-90deg);
+}
+.gift3d-bow span {
+    position: absolute;
+    width: 2.6em;
+    height: 1.9em;
+    top: -1.9em;
+    border: 0.6em solid var(--g-ribbon);
+    border-radius: 50%;
+    box-shadow: inset 0 -0.2em 0.3em rgba(0, 0, 0, 0.25);
+}
+.gift3d-bow span:nth-child(1) { left: -2.5em; transform: rotateZ(-22deg); transform-origin: 100% 100%; }
+.gift3d-bow span:nth-child(2) { left: -0.1em; transform: rotateZ(22deg); transform-origin: 0 100%; }
+.gift3d-bow i {
+    position: absolute;
+    left: -0.6em;
+    top: -1.1em;
+    width: 1.2em;
+    height: 1.2em;
+    border-radius: 0.35em;
+    background: var(--g-ribbon-dark);
+}
+
+/* durumlar */
+.gift3d[data-state='ready'] .gift3d-lid { animation: gift3d-wiggle 1.6s infinite cubic-bezier(0.2, 1.2, 0.6, 1.1); }
+.gift3d[data-state='ready'] .gift3d-floor { animation: gift3d-hover 2.6s ease-in-out infinite; }
+.gift3d[data-state='shaking'] .gift3d-floor { animation: gift3d-shake 0.32s ease-in-out infinite; }
+.gift3d[data-state='shaking'] .gift3d-lid { animation: gift3d-rattle 0.16s linear infinite; }
+.gift3d[data-state='opening'] .gift3d-lid,
+.gift3d[data-state='opened'] .gift3d-lid { animation: gift3d-lid-up 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards, gift3d-lid-float 2.4s 0.9s ease-in-out infinite; }
+
+@keyframes gift3d-hover {
+    0%, 100% { transform: rotateX(58deg) rotateZ(45deg) translateZ(0); }
+    50% { transform: rotateX(58deg) rotateZ(45deg) translateZ(0.8em); }
+}
+@keyframes gift3d-wiggle {
+    0%, 100% { transform: translateZ(3.1em) rotateX(0) rotateY(0); }
+    15% { transform: translateZ(3.5em) rotateX(3deg) rotateY(-3deg); }
+    30% { transform: translateZ(3.1em) rotateX(-2deg) rotateY(2deg); }
+    45% { transform: translateZ(3.4em) rotateX(2deg) rotateY(2deg); }
+    60% { transform: translateZ(3.1em) rotateX(0) rotateY(0); }
+}
+@keyframes gift3d-shake {
+    0%, 100% { transform: rotateX(58deg) rotateZ(45deg); }
+    25% { transform: rotateX(58deg) rotateZ(38deg) translateZ(0.4em); }
+    75% { transform: rotateX(58deg) rotateZ(52deg) translateZ(0.4em); }
+}
+@keyframes gift3d-rattle {
+    0%, 100% { transform: translateZ(3.1em); }
+    50% { transform: translateZ(3.9em) rotateX(4deg); }
+}
+@keyframes gift3d-lid-up {
+    0% { transform: translateZ(3.1em) rotateX(0) rotateY(0); }
+    60% { transform: translateZ(8em) rotateX(-18deg) rotateY(12deg); }
+    100% { transform: translateZ(6.5em) rotateX(-12deg) rotateY(8deg); }
+}
+@keyframes gift3d-lid-float {
+    0%, 100% { transform: translateZ(6.5em) rotateX(-12deg) rotateY(8deg); }
+    50% { transform: translateZ(7.2em) rotateX(-8deg) rotateY(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gift3d * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* ---------- Sayfa yükleniyor animasyonu (3D kayan noktalar) ---------- */
+.loader-3d,
+.loader-3d::before,
+.loader-3d::after {
+    --loader-color: #003366;
+    width: 200px;
+    height: 40px;
+    background: no-repeat;
+    background-image: radial-gradient(closest-side, var(--loader-color) 100%, transparent), radial-gradient(closest-side, var(--loader-color) 100%, transparent);
+    background-size: 20px 20px, 20px 20px;
+    background-position: 0% center, 100% center;
+    position: absolute;
+    transform: translateZ(0);
+    animation: loader-3d-slide 1.5s cubic-bezier(0.5, 0, 0.5, 1) infinite, loader-3d-zoom ease-out 0.75s infinite alternate;
+    content: '';
+}
+.loader-3d {
+    position: relative;
+    animation-delay: 0.5s;
+}
+.loader-3d::before {
+    left: 0;
+    top: 0;
+    --loader-color: #0b4f8a;
+}
+.loader-3d::after {
+    left: 0;
+    top: 0;
+    --loader-color: #ffcc00;
+    animation-delay: 1s;
+}
+.dark .loader-3d {
+    --loader-color: #ffcc00;
+}
+.dark .loader-3d::before {
+    --loader-color: #7dd3fc;
+}
+.dark .loader-3d::after {
+    --loader-color: #ffffff;
+}
+@keyframes loader-3d-slide {
+    to { background-position: 100%, 0; }
+}
+@keyframes loader-3d-zoom {
+    to { background-size: 40px 40px, 10px 10px; }
+}
+
+/* ---------- Pixel art: yumuşatma kapalı (sıra önemli, pixelated en sonda) ---------- */
+
+.pixel-art {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
 }

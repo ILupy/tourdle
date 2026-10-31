@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * The daily gift box Tordi brings: a few shells, more on every 7th day in a row.
+ * The daily gift box Tordi brings. Boxes come in three tiers along the 7 day
+ * streak: a silver box on the 3rd day and a golden one (with points) on the 7th.
  */
 class GiftBox extends Model
 {
@@ -17,6 +18,13 @@ class GiftBox extends Model
      * Every n-th day in a row the box is golden.
      */
     public const GOLDEN_EVERY = 7;
+
+    /**
+     * The day of every 7 day streak that brings a silver box.
+     */
+    public const SILVER_DAY = 3;
+
+    public const TIERS = ['normal', 'silver', 'gold'];
 
     /**
      * Possible rewards of a normal box with their chance in percent.
@@ -32,7 +40,14 @@ class GiftBox extends Model
      */
     public const GOLDEN_REWARDS = [60 => 40, 80 => 35, 100 => 20, 150 => 5];
 
-    protected $fillable = ['user_id', 'opened_on', 'shells', 'is_golden', 'streak'];
+    /**
+     * Possible rewards of a silver box with their chance in percent.
+     *
+     * @var array<int, int>
+     */
+    public const SILVER_REWARDS = [25 => 40, 30 => 30, 40 => 20, 60 => 10];
+
+    protected $fillable = ['user_id', 'opened_on', 'shells', 'is_golden', 'tier', 'streak'];
 
     /**
      * Get the attributes that should be cast.
@@ -50,13 +65,19 @@ class GiftBox extends Model
     }
 
     /**
-     * Pick the reward for a roll between 1 and 100.
+     * Pick the reward of a box tier for a roll between 1 and 100.
      */
-    public static function rewardFor(int $roll, bool $golden = false): int
+    public static function rewardFor(int $roll, string $tier = 'normal'): int
     {
+        $rewards = match ($tier) {
+            'gold' => self::GOLDEN_REWARDS,
+            'silver' => self::SILVER_REWARDS,
+            default => self::REWARDS,
+        };
+
         $limit = 0;
 
-        foreach ($golden ? self::GOLDEN_REWARDS : self::REWARDS as $shells => $chance) {
+        foreach ($rewards as $shells => $chance) {
             $limit += $chance;
 
             if ($roll <= $limit) {
@@ -64,12 +85,24 @@ class GiftBox extends Model
             }
         }
 
-        return array_key_first($golden ? self::GOLDEN_REWARDS : self::REWARDS);
+        return array_key_first($rewards);
+    }
+
+    /**
+     * Get the tier of the box opened on the given day of the streak.
+     */
+    public static function tierForStreak(int $streak): string
+    {
+        return match ((($streak - 1) % self::GOLDEN_EVERY) + 1) {
+            self::GOLDEN_EVERY => 'gold',
+            self::SILVER_DAY => 'silver',
+            default => 'normal',
+        };
     }
 
     public static function isGoldenStreak(int $streak): bool
     {
-        return $streak % self::GOLDEN_EVERY === 0;
+        return self::tierForStreak($streak) === 'gold';
     }
 
     /**

@@ -59,7 +59,7 @@
                                 <flux:table.cell>
                                     <a href="{{ route('teacher.students.show', $student) }}" wire:navigate class="flex items-center gap-3">
                                         <div class="rounded-lg bg-gradient-to-b {{ $student->character()->backgroundClasses() }} p-1">
-                                            <x-tourdle.pixel-avatar :character="$student->character()" class="size-7" />
+                                            <x-tourdle.pixel-avatar :character="$student->character()" :size="32" />
                                         </div>
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5 truncate font-semibold text-zinc-900 hover:underline dark:text-white">
