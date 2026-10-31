@@ -98,7 +98,8 @@ class GiftBox extends Model
             }
         }
 
-        return array_key_first($rewards);
+        // Unreachable while every reward table adds up to 100 (tested).
+        return array_key_first($rewards); // @codeCoverageIgnore
     }
 
     /**

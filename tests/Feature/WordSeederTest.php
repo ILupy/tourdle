@@ -96,3 +96,12 @@ it('seeds the sentences once for the scheduled words', function () {
 
     expect(Sentence::count())->toBe(count(WordSeeder::WORDS) * 2);
 });
+
+it('moves a bank word scheduled far ahead into the first empty day', function () {
+    $farAway = Word::create(['word' => 'HOTEL', 'publish_date' => today()->addDays(400)]);
+
+    $this->seed(WordSeeder::class);
+
+    expect($farAway->fresh()->publish_date->toDateString())->toBe(today()->addDays(count(WordSeeder::WORDS) - 1)->toDateString())
+        ->and(Word::max('publish_date'))->toStartWith(today()->addDays(count(WordSeeder::WORDS) - 1)->toDateString());
+});

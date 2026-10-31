@@ -153,7 +153,8 @@ class SimulateDemoPlayer
             }
         }
 
-        return null;
+        // Unreachable while every row of ATTEMPT_CHANCES adds up to 100 (tested).
+        return null; // @codeCoverageIgnore
     }
 
     /**

@@ -596,3 +596,66 @@ it('frames the tiles on all four sides while they wait to turn over', function (
     expect($cover)->toContain('box-shadow: inset 0 0 0 2px var(--tile-cover-border)')
         ->toContain('border-color: transparent');
 });
+
+it('gives every number of attempts its own result title', function (int $attempts, string $title) {
+    $guesses = [...array_slice(WRONG_GUESSES, 0, $attempts - 1), 'PIZZA'];
+    GameLog::factory()->for($this->user)->for($this->word)->won(today())->create(['guesses' => $guesses, 'attempts' => $attempts]);
+
+    expect(Livewire::test(TourdleGame::class)->instance()->resultTitle)->toBe($title);
+})->with([
+    [1, 'Tek seferde, efsane!'],
+    [2, 'Muhteşem!'],
+    [3, 'Harika iş!'],
+    [4, 'Çok iyi!'],
+    [5, 'Fena değil!'],
+    [6, 'Kıl payı!'],
+]);
+
+it('has no rows and no share card before there is a finished game', function () {
+    $component = Livewire::test(TourdleGame::class);
+
+    expect($component->instance()->shareCardData)->toBeNull();
+
+    $this->word->delete();
+
+    expect(Livewire::test(TourdleGame::class)->instance()->rows)->toBe([]);
+});
+
+it('lets tordi say so (for free) when every letter is already found somewhere', function () {
+    $this->user->forceFill(['total_shells' => 50, 'total_points' => 50])->save();
+    $component = Livewire::test(TourdleGame::class);
+
+    // P, I, Z, Z are right in the first guess and A in the second: nothing left to whisper.
+    foreach (['PIZZO', 'XXXXA', 'QQQQQ'] as $guess) {
+        $this->travel(5)->seconds();
+        guess($component, $guess);
+    }
+
+    $component->call('useTordiHint')->assertSet('tordiUsed', false);
+
+    expect(GameLog::sole())->tordi_used->toBeFalse()->revealed_positions->toBeNull()
+        ->and($this->user->fresh()->total_shells)->toBe(50);
+});
+
+it('does not charge twice when tordi was already used on another device', function () {
+    $this->user->forceFill(['total_shells' => 50, 'total_points' => 50])->save();
+    $component = Livewire::test(TourdleGame::class);
+
+    foreach (array_slice(WRONG_GUESSES, 0, 3) as $guess) {
+        $this->travel(5)->seconds();
+        guess($component, $guess);
+    }
+
+    // The phone used Tordi meanwhile; this page still shows the old state.
+    GameLog::sole()->forceFill(['tordi_used' => true, 'revealed_positions' => [0 => 'P']])->save();
+
+    $component->call('useTordiHint')->assertSet('tordiUsed', true)->assertSet('revealedPositions', [0 => 'P']);
+
+    expect($this->user->fresh()->total_shells)->toBe(50);
+});
+
+it('stops waiting to reveal the sentence once shells were updated elsewhere', function () {
+    $component = guess(Livewire::test(TourdleGame::class), 'pizza')->assertSet('revealSentenceAfterWin', true);
+
+    $component->dispatch('shells-updated')->assertSet('revealSentenceAfterWin', false);
+});
