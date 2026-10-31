@@ -29,6 +29,9 @@ const COLORS = {
     muted: 'rgba(219,234,254,0.75)',
 };
 
+// Colour blind mode (Settings → Appearance): orange and blue instead of green and yellow.
+const COLORBLIND = { correct: '#f5793a', present: '#3d8fe0' };
+
 // Older phones (iOS < 16) have no roundRect on the canvas: draw the rounded corners by hand.
 if (typeof CanvasRenderingContext2D !== 'undefined' && ! CanvasRenderingContext2D.prototype.roundRect) {
     CanvasRenderingContext2D.prototype.roundRect = function (x, y, width, height, radius) {
@@ -197,12 +200,13 @@ export async function renderResultCard(data) {
     y += chipLines.length > 0 ? 24 - 8 : 0;
 
     // Result grid (letters hidden)
+    const colorblind = typeof document !== 'undefined' && document.documentElement.classList.contains('colorblind');
     const tile = 16;
     const gap = 4;
     for (const row of data.rows) {
         let tileX = (WIDTH - (row.length * tile + (row.length - 1) * gap)) / 2;
         for (const status of row) {
-            ctx.fillStyle = COLORS[status] ?? COLORS.absent;
+            ctx.fillStyle = (colorblind ? COLORBLIND[status] : null) ?? COLORS[status] ?? COLORS.absent;
             ctx.beginPath();
             ctx.roundRect(tileX, y, tile, tile, 4);
             ctx.fill();

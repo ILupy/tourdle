@@ -474,3 +474,28 @@ svg {
         transition-delay: 0s;
     }
 }
+
+/* ---------- Renk körü modu (Ayarlar → Görünüm): yeşil/sarı yerine turuncu/mavi ---------- */
+.colorblind [data-tile="correct"] {
+    background-color: #f5793a;
+    border-color: #c95c20;
+    color: #ffffff;
+}
+
+.colorblind [data-tile="present"] {
+    background-color: #3d8fe0;
+    border-color: #2a6db3;
+    color: #ffffff;
+}
+
+.colorblind-only {
+    display: none;
+}
+
+.colorblind .colorblind-only {
+    display: inline;
+}
+
+.colorblind .colorblind-hide {
+    display: none;
+}

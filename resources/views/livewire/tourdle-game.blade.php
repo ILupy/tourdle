@@ -178,6 +178,7 @@
                     @foreach ($row as $cell)
                         <div
                             @class([$tileClasses, 'border-b-4', $tileStatusClasses[$cell['status']->value], 'tile-reveal' => $revealing, 'tile-win' => $winningRow])
+                            data-tile="{{ $cell['status']->value }}"
                             @if ($revealing) style="--reveal-delay: {{ $loop->index * $revealStepMs }}ms; --win-delay: {{ $revealMs + 250 + $loop->index * 100 }}ms" @endif
                         >
                             <span class="{{ $letterClasses }}">{{ $cell['letter'] }}</span>
@@ -346,6 +347,7 @@
                                     'key-after-reveal' => $revealRowIndex !== null,
                                 ])
                                 style="--key-delay: {{ $revealMs }}ms"
+                                @if ($keyStatus) data-tile="{{ $keyStatus->value }}" @endif
                             >
                                 {{ $key }}
                             </button>
@@ -415,7 +417,7 @@
                         @foreach ($this->rows as $row)
                             <div class="flex gap-1">
                                 @foreach ($row as $cell)
-                                    <span class="size-4 rounded-[4px] {{ $tileColors[$cell['status']->value] }}"></span>
+                                    <span class="size-4 rounded-[4px] {{ $tileColors[$cell['status']->value] }}" data-tile="{{ $cell['status']->value }}"></span>
                                 @endforeach
                             </div>
                         @endforeach
@@ -483,7 +485,8 @@
                             copied: false,
                             saving: false,
                             saved: false,
-                            text: @js($this->shareText),
+                            // Renk körü modunda paylaşılan kareler de turuncu/mavi olur.
+                            text: window.tourdleShareText(@js($this->shareText)),
                             card: @js($this->shareCardData),
                             async shareText() {
                                 this.open = false;

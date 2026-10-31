@@ -51,13 +51,13 @@
             <div class="mt-6 rounded-2xl bg-zinc-50 p-5 dark:bg-zinc-800/60">
                 <div class="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200">Örnek: Cevap <strong>HOTEL</strong>, tahmin <strong>HOUSE</strong></div>
                 <div class="flex gap-1.5">
-                    @foreach ([['H', 'bg-emerald-500 border-emerald-600'], ['O', 'bg-emerald-500 border-emerald-600'], ['U', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700'], ['S', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700'], ['E', 'bg-amber-500 border-amber-600']] as [$letter, $classes])
-                        <div class="flex size-11 items-center justify-center rounded-lg border-b-4 text-xl font-black text-white {{ $classes }}">{{ $letter }}</div>
+                    @foreach ([['H', 'bg-emerald-500 border-emerald-600', 'correct'], ['O', 'bg-emerald-500 border-emerald-600', 'correct'], ['U', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700', 'absent'], ['S', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700', 'absent'], ['E', 'bg-amber-500 border-amber-600', 'present']] as [$letter, $classes, $tile])
+                        <div class="flex size-11 items-center justify-center rounded-lg border-b-4 text-xl font-black text-white {{ $classes }}" data-tile="{{ $tile }}">{{ $letter }}</div>
                     @endforeach
                 </div>
                 <div class="mt-4 grid gap-2 text-sm sm:grid-cols-3">
-                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-emerald-500"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Yeşil:</strong> harf doğru yerde</span></div>
-                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-amber-500"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Sarı:</strong> harf var, yeri yanlış</span></div>
+                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-emerald-500" data-tile="correct"></span><span class="text-zinc-600 dark:text-zinc-300"><strong><span class="colorblind-hide">Yeşil</span><span class="colorblind-only">Turuncu</span>:</strong> harf doğru yerde</span></div>
+                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-amber-500" data-tile="present"></span><span class="text-zinc-600 dark:text-zinc-300"><strong><span class="colorblind-hide">Sarı</span><span class="colorblind-only">Mavi</span>:</strong> harf var, yeri yanlış</span></div>
                     <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-zinc-400 dark:bg-zinc-600"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Gri:</strong> harf kelimede yok</span></div>
                 </div>
             </div>

@@ -62,3 +62,34 @@ window.addEventListener('beforeinstallprompt', (event) => {
     window.tourdleInstallPrompt = event;
     window.dispatchEvent(new CustomEvent('tourdle-installable'));
 });
+
+/**
+ * Colour blind mode lives on the device (Settings → Appearance). Page swaps
+ * from wire:navigate keep it on the <html> element.
+ */
+const COLORBLIND_KEY = 'tourdle.colorblind';
+
+const applyColorblind = () => {
+    try {
+        document.documentElement.classList.toggle('colorblind', localStorage.getItem(COLORBLIND_KEY) === '1');
+    } catch (error) {
+        // Private mode without storage: keep the normal colours.
+    }
+};
+
+window.tourdleSetColorblind = (enabled) => {
+    try {
+        localStorage.setItem(COLORBLIND_KEY, enabled ? '1' : '0');
+    } catch (error) {
+        // Still switch for this page.
+    }
+
+    document.documentElement.classList.toggle('colorblind', enabled);
+};
+
+document.addEventListener('livewire:navigated', applyColorblind);
+
+/** The shared squares follow colour blind mode too: orange and blue. */
+window.tourdleShareText = (text) => document.documentElement.classList.contains('colorblind')
+    ? text.replaceAll('🟩', '🟧').replaceAll('🟨', '🟦')
+    : text;

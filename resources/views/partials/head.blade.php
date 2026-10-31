@@ -31,6 +31,11 @@
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
 
+{{-- Renk körü modu cihazda saklanır; sayfa çizilmeden uygulanır ki renkler bir an bile yanlış görünmesin --}}
+<script>
+    try { document.documentElement.classList.toggle('colorblind', localStorage.getItem('tourdle.colorblind') === '1'); } catch (error) {}
+</script>
+
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @livewireStyles
 @fluxAppearance
