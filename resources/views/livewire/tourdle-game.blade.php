@@ -217,7 +217,7 @@
                         >
                             <span wire:loading.remove wire:target="useTordiHint" class="flex flex-col items-center leading-tight">
                                 <span class="inline-flex items-center gap-1"><x-tourdle.pixel-icon name="bulb" /> Harf iste</span>
-                                <span class="mt-0.5 rounded-full bg-[#002447]/10 px-1.5 text-[10px] font-bold">-{{ $this::TORDI_COST }} Shells</span>
+                                <span class="mt-0.5 whitespace-nowrap rounded-full bg-[#002447]/10 px-1.5 text-[10px] font-bold">-{{ $this::TORDI_COST }} Shells &amp; Puan</span>
                             </span>
                             <span wire:loading wire:target="useTordiHint">Fısıldıyor…</span>
                         </button>

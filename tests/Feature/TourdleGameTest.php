@@ -111,6 +111,16 @@ it('fills the Tordi progress dots in green', function () {
         ->assertSeeHtml('size-2.5 rounded-full bg-emerald-500');
 });
 
+it('shows that asking Tordi costs both shells and points', function () {
+    $component = Livewire::test(TourdleGame::class);
+
+    foreach (array_slice(WRONG_GUESSES, 0, TourdleGame::TORDI_UNLOCK_ATTEMPTS) as $wrongGuess) {
+        $component = guess($component, $wrongGuess);
+    }
+
+    $component->assertSeeHtml('-'.TourdleGame::TORDI_COST.' Shells &amp; Puan');
+});
+
 it('records an incorrect guess', function () {
     guess(Livewire::test(TourdleGame::class), 'HOTEL')
         ->assertHasNoErrors()
