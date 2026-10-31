@@ -36,3 +36,17 @@ document.addEventListener('submit', (event) => {
 
     showPageLoader();
 });
+
+/**
+ * Images can't be dragged out or saved from the right-click menu. This only
+ * discourages copying: anything shown on screen can still be screenshotted.
+ */
+const isProtectedImage = (target) => target instanceof Element && target.closest('img, svg, picture');
+
+['contextmenu', 'dragstart'].forEach((type) => {
+    document.addEventListener(type, (event) => {
+        if (isProtectedImage(event.target)) {
+            event.preventDefault();
+        }
+    });
+});

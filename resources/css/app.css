@@ -402,3 +402,12 @@ html {
 .backface-hidden {
     -webkit-backface-visibility: hidden;
 }
+
+/* Görseller (piksel çizimler, logolar) sürüklenemez, seçilemez; telefonda basılı tutunca "Kaydet" menüsü çıkmaz. */
+img,
+svg {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}

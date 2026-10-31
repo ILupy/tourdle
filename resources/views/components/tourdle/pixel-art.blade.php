@@ -24,6 +24,7 @@
 @endphp
 
 <img
+    draggable="false"
     src="{{ $url('', $scale) }}"
     srcset="{{ $srcset('') }}"
     width="{{ $size }}"
@@ -34,6 +35,7 @@
     data-pixel-art="{{ $path }}"
     {{ $attributes->class($classes.' inline-block shrink-0 dark:hidden')->merge(['style' => $box]) }}
 ><img
+    draggable="false"
     src="{{ $url('.dark', $scale) }}"
     srcset="{{ $srcset('.dark') }}"
     width="{{ $size }}"

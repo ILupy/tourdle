@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Character;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Process;
 use Illuminate\View\ViewException;
 
@@ -102,4 +103,12 @@ it('puts the leaderboard crown on every character\'s head on the pixel grid', fu
             ->and(9 + intdiv($y, 3))->toBeGreaterThanOrEqual(0)->toBeLessThan(32)
             ->and(abs($x))->toBeLessThanOrEqual(48);
     }
+});
+
+it('keeps images from being dragged, selected or saved with a long press', function () {
+    $html = Blade::render('<x-tourdle.pixel-icon name="star" />');
+
+    expect(substr_count($html, 'draggable="false"'))->toBe(substr_count($html, '<img'))
+        ->and(file_get_contents(resource_path('css/app.css')))->toContain('-webkit-touch-callout: none')
+        ->and(file_get_contents(resource_path('js/app.js')))->toContain("['contextmenu', 'dragstart']");
 });
