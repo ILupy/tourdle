@@ -541,16 +541,33 @@
 
     {{-- Cümle Tamamlama (tekrar oyunu) --}}
     @if ($isFinished && $wordOfTheDay && ! $isCatchUp)
-        {{-- Kelime yeni bilindiyse 1,5 sn sonra belirir ve sayfa ona kayar --}}
+        {{-- Kelime yeni bilindiyse: 0,8 sn sonra sonuç kartına kayar, kartta 0,8 sn durur, sonra cümle belirir ve ona kayar --}}
         <div
             class="w-full max-w-md scroll-mt-24"
+            data-result-pause="800"
             x-data="{ visible: {{ $revealSentenceAfterWin ? 'false' : 'true' }} }"
             x-init="
                 if (! visible) {
-                    setTimeout(() => {
+                    const pause = Number($el.dataset.resultPause);
+                    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+                    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+                    const scrollTo = (element) => new Promise((resolve) => {
+                        if (! element) return resolve();
+                        let done = false;
+                        const finish = () => { if (done) return; done = true; window.removeEventListener('scrollend', finish); resolve(); };
+                        window.addEventListener('scrollend', finish);
+                        element.scrollIntoView({ behavior, block: 'center' });
+                        setTimeout(finish, 900);
+                    });
+
+                    (async () => {
+                        await wait(pause);
+                        await scrollTo(document.querySelector('[data-result-card]'));
+                        await wait(pause);
                         visible = true;
-                        $nextTick(() => $el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-                    }, 1500);
+                        await $nextTick();
+                        scrollTo($el);
+                    })();
                 }
             "
             x-show="visible"

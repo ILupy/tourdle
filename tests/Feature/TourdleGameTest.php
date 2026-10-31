@@ -367,7 +367,8 @@ it('reveals the sentence completion after a short pause when the word was just g
     guess(Livewire::test(TourdleGame::class), 'PIZZA')
         ->assertSet('revealSentenceAfterWin', true)
         ->assertSeeHtml('data-sentence-reveal="delayed"')
-        ->assertSeeHtml('}, 1500);');
+        ->assertSeeHtml('data-result-pause="800"')
+        ->assertSeeHtml("scrollTo(document.querySelector('[data-result-card]'))");
 });
 
 it('shows the sentence completion right away after a reload or a lost game', function () {
