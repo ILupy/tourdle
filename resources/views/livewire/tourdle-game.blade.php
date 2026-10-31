@@ -273,7 +273,7 @@
             {{-- Yeni satır açılınca (satır animasyonu bitince) sayfa klavyeyi ekranın alt ortasına getirir;
                  telefonun kendi klavyesi açıksa yazılan satırı ortalar. --}}
             <div
-                class="mt-6 flex w-full max-w-lg scroll-mb-[calc(1rem+env(safe-area-inset-bottom))] flex-col gap-1.5 select-none"
+                class="mt-6 flex w-full max-w-lg scroll-mb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:scroll-mb-4 flex-col gap-1.5 select-none"
                 data-game-keyboard
                 x-data="{
                     follow() {

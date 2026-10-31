@@ -3,7 +3,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
+    <body class="min-h-screen bg-white pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0 dark:bg-zinc-800">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
@@ -106,9 +106,11 @@
 
         {{ $slot }}
 
+        <x-tourdle.bottom-nav />
+
         @persist('toast')
             <flux:toast.group>
-                <flux:toast />
+                <flux:toast position="top end" />
             </flux:toast.group>
         @endpersist
 

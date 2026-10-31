@@ -1,4 +1,8 @@
-<div class="flex justify-end lg:block">
+<div
+    class="flex justify-end lg:block"
+    x-data
+    x-init="if (new URLSearchParams(location.search).has('siralama')) { history.replaceState(history.state, '', location.pathname); $nextTick(() => $flux.modal('leaderboard-modal').show()); }"
+>
     <flux:modal.trigger name="leaderboard-modal">
         <flux:button variant="ghost" size="sm" icon="trophy" class="lg:fixed lg:right-4 lg:top-4 lg:z-50">Liderlik Tablosu</flux:button>
     </flux:modal.trigger>

@@ -26,3 +26,19 @@ test('the sidebar shows the player\'s own character and links to the game', func
         ->assertSee('href="'.route('dashboard').'"', false)
         ->assertDontSee('images/logo-light.png');
 });
+
+test('phones get a bottom tab bar to play, the word book, the market and the leaderboard', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('market'))
+        ->assertOk()
+        ->assertSee('data-bottom-nav', false)
+        ->assertSeeInOrder(['Oyna', 'Defter', 'Market', 'Sıralama'])
+        ->assertSee('href="'.route('dashboard', ['siralama' => 1]).'"', false);
+
+    // On the game page the leaderboard opens in place, also when arriving from another tab.
+    $this->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee("\$flux.modal('leaderboard-modal').show()", false)
+        ->assertSee("has('siralama')", false);
+});
