@@ -48,3 +48,23 @@ it('reads the support address from the config', function () {
 
     $this->get(route('home'))->assertSee('destek@tourdle.com.tr')->assertDontSee('sametkahramanbusiness@gmail.com');
 });
+
+it('can be added to the home screen like an app', function () {
+    $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($manifest)->toMatchArray(['short_name' => 'Tourdle', 'display' => 'standalone', 'start_url' => '/dashboard']);
+
+    foreach ($manifest['icons'] as $icon) {
+        [$width, $height] = getimagesize(public_path(ltrim($icon['src'], '/')));
+        expect("{$width}x{$height}")->toBe($icon['sizes']);
+    }
+
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('help'))
+        ->assertOk()
+        ->assertSee('rel="manifest"', false)
+        ->assertSee('apple-mobile-web-app-capable', false)
+        ->assertSee('data-install-app', false)
+        ->assertSee('Ana Ekrana Ekle');
+});

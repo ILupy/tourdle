@@ -52,3 +52,13 @@ const isProtectedImage = (target) => target instanceof Element && target.closest
         }
     });
 });
+
+/**
+ * Android/Chrome offers to install the site as an app; keep the offer so the
+ * help page can show its own "Ana ekrana ekle" button.
+ */
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    window.tourdleInstallPrompt = event;
+    window.dispatchEvent(new CustomEvent('tourdle-installable'));
+});

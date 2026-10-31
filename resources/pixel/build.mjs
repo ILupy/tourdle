@@ -7,7 +7,7 @@
  * Output:  public/images/pixel/<category>/<name>{,@2x,@3x,@4x,@6x,@8x}.png, <name>.svg
  *          and a dark-theme twin <name>.dark{,@Nx}.png whose dark outer outline becomes a light rim.
  *          Also resources/css/pixel-palette.css (--px-0 ... --px-f) and the Tordi favicons
- *          (favicon.svg, favicon-32.png, favicon.ico, apple-touch-icon.png).
+ *          (favicon.svg, favicon-32.png, favicon.ico, apple-touch-icon.png, app-icon-192/512.png).
  *
  * Zero dependencies (node:zlib). Upscaling is pure integer pixel replication
  * (nearest neighbour), so no resampling or anti-aliasing can sneak in.
@@ -264,6 +264,16 @@ for (const file of sources(root)) {
         writeFileSync(join(publicDir, 'favicon.svg'), svg(rows, 'Tourdle'));
         writeFileSync(join(publicDir, 'apple-touch-icon.png'), png(padded, 5, 'c'));
         writeFileSync(join(publicDir, 'favicon.ico'), ico([png(rows, 1), png(rows, 2)], [SIZE, SIZE * 2]));
+
+        // Home screen app icons (manifest.webmanifest): Tordi in the safe middle of a light tile.
+        const padTo = (grid) => {
+            const side = (grid - SIZE) / 2;
+            const blank = '.'.repeat(grid);
+
+            return [...Array(side).fill(blank), ...rows.map((row) => '.'.repeat(side) + row + '.'.repeat(side)), ...Array(side).fill(blank)];
+        };
+        writeFileSync(join(publicDir, 'app-icon-192.png'), png(padTo(48), 4, 'c'));
+        writeFileSync(join(publicDir, 'app-icon-512.png'), png(padTo(64), 8, 'c'));
     }
 }
 

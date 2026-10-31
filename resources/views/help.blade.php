@@ -132,6 +132,59 @@
             </div>
         </section>
 
+        {{-- Uygulama gibi kullan --}}
+        <section
+            id="uygulama"
+            class="scroll-mt-6 rounded-3xl bg-gradient-to-br from-[#002447] to-[#0b4f8a] p-6 text-white shadow-lg shadow-blue-950/20"
+            x-data="{
+                canInstall: !! window.tourdleInstallPrompt,
+                installed: window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+                async install() {
+                    const prompt = window.tourdleInstallPrompt;
+                    if (! prompt) return;
+                    prompt.prompt();
+                    const { outcome } = await prompt.userChoice;
+                    window.tourdleInstallPrompt = null;
+                    this.canInstall = false;
+                    this.installed = outcome === 'accepted';
+                },
+            }"
+            x-on:tourdle-installable.window="canInstall = true"
+            data-install-app
+        >
+            <div class="flex items-start gap-4">
+                <img src="{{ asset('app-icon-192.png') }}" alt="" class="size-14 shrink-0 rounded-2xl shadow-md" style="image-rendering: pixelated">
+                <div class="min-w-0">
+                    <h2 class="text-xl font-black">Telefonuna uygulama gibi ekle</h2>
+                    <p class="mt-1 text-sm text-blue-100/85">Tordi ikonuyla ana ekranında durur, adres çubuğu olmadan tam ekran açılır.</p>
+                </div>
+            </div>
+
+            <p x-show="installed" x-cloak class="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold"><x-tourdle.pixel-icon name="check" /> Tourdle zaten ana ekranında, harika!</p>
+
+            <div x-show="! installed" class="mt-5 grid gap-3 sm:grid-cols-2">
+                <button x-show="canInstall" x-cloak type="button" x-on:click="install()" class="rounded-2xl bg-[#FFCC00] px-5 py-3 text-sm font-black text-[#002447] shadow-md transition hover:-translate-y-0.5 hover:bg-yellow-300 sm:col-span-2">
+                    Ana ekrana ekle
+                </button>
+                <div class="rounded-2xl bg-white/10 p-4 text-sm">
+                    <div class="font-bold">iPhone (Safari)</div>
+                    <ol class="mt-1 list-decimal space-y-0.5 ps-5 text-blue-100/85">
+                        <li>Alttaki <strong class="text-white">Paylaş</strong> düğmesine dokun.</li>
+                        <li><strong class="text-white">Ana Ekrana Ekle</strong>'yi seç.</li>
+                        <li>Sağ üstten <strong class="text-white">Ekle</strong>'ye bas.</li>
+                    </ol>
+                </div>
+                <div class="rounded-2xl bg-white/10 p-4 text-sm">
+                    <div class="font-bold">Android (Chrome)</div>
+                    <ol class="mt-1 list-decimal space-y-0.5 ps-5 text-blue-100/85">
+                        <li>Sağ üstteki <strong class="text-white">⋮</strong> menüsünü aç.</li>
+                        <li><strong class="text-white">Ana ekrana ekle</strong>'yi seç.</li>
+                        <li><strong class="text-white">Yükle</strong>'ye bas.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
         {{-- SSS --}}
         <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
             <h2 class="text-xl font-black text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="speech" /> Sık sorulan sorular</h2>
