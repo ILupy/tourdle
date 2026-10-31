@@ -5,7 +5,6 @@ use App\Livewire\TeacherPanel;
 use App\Models\Sentence;
 use App\Models\User;
 use App\Models\Word;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -84,11 +83,12 @@ it('edits and deletes sentences of the selected word only', function () {
 
     expect($sentence->fresh()->text)->toBe('The towel is dry now.');
 
-    expect(fn () => $component->call('deleteSentence', $otherSentence->id))->toThrow(ModelNotFoundException::class)
-        ->and($otherSentence->fresh())->not->toBeNull();
-
     $component->call('deleteSentence', $sentence->id);
     expect($sentence->fresh())->toBeNull();
+
+    // Another word's sentence is not found (Livewire answers 404) and stays.
+    $component->call('deleteSentence', $otherSentence->id)->assertNotFound();
+    expect($otherSentence->fresh())->not->toBeNull();
 });
 
 it('searches words', function () {
