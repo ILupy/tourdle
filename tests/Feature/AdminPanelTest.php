@@ -118,7 +118,7 @@ it('stops demo players: they do not play and leave the leaderboard', function ()
     expect($player->fresh()->isDisabled())->toBeTrue()
         ->and(app(SimulateDemoPlayer::class)->handle($player->fresh(), force: true))->toBeNull();
 
-    Livewire::actingAs($this->admin)->test(Leaderboard::class)->assertDontSee($player->name_surname);
+    Livewire::actingAs($this->admin)->test(Leaderboard::class, ['isOpen' => true])->assertDontSee($player->name_surname);
 
     Livewire::actingAs($this->admin)->test(AdminPanel::class)->call('disableAll');
     expect(User::demo()->whereNull('disabled_at')->count())->toBe(0);
@@ -157,14 +157,14 @@ it('only lets demo players upgrade to a more valuable character', function () {
 it('lets the admin show up on the leaderboard and leave it again', function () {
     $this->admin->forceFill(['name_surname' => 'Hüseyin Samet Kahraman', 'total_points' => 5000])->save();
 
-    Livewire::actingAs($this->admin)->test(Leaderboard::class)
+    Livewire::actingAs($this->admin)->test(Leaderboard::class, ['isOpen' => true])
         ->assertDontSeeHtml('Hüseyin Samet Kahraman</div>')
         ->assertSee('Sıralamada görünmüyorsun');
 
     Livewire::actingAs($this->admin)->test(AdminPanel::class)->call('toggleLeaderboard');
 
     expect($this->admin->fresh()->isRanked())->toBeTrue();
-    Livewire::actingAs($this->admin->fresh())->test(Leaderboard::class)->assertSee('Hüseyin Samet Kahraman')->assertDontSee('Sıralamada görünmüyorsun');
+    Livewire::actingAs($this->admin->fresh())->test(Leaderboard::class, ['isOpen' => true])->assertSee('Hüseyin Samet Kahraman')->assertDontSee('Sıralamada görünmüyorsun');
 
     Livewire::actingAs($this->admin->fresh())->test(AdminPanel::class)->call('toggleLeaderboard');
     expect($this->admin->fresh()->isRanked())->toBeFalse();
@@ -174,7 +174,7 @@ it('still keeps teachers off the leaderboard', function () {
     $teacher = User::factory()->create(['name_surname' => 'Öğretmen Hoca', 'total_points' => 9999]);
     $teacher->forceFill(['is_teacher' => true])->save();
 
-    Livewire::actingAs($teacher)->test(Leaderboard::class)
+    Livewire::actingAs($teacher)->test(Leaderboard::class, ['isOpen' => true])
         ->assertSee('Öğretmen hesapları sıralamaya dahil değildir')
         ->assertDontSeeHtml('Öğretmen Hoca</div>');
 });

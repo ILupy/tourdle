@@ -2,12 +2,19 @@
     class="flex justify-end lg:block"
     x-data
     x-init="if (new URLSearchParams(location.search).has('siralama')) { history.replaceState(history.state, '', location.pathname); $nextTick(() => $flux.modal('leaderboard-modal').show()); }"
+    {{-- Sıralama ilk kez (ve her açılışta) burada yüklenir; kapalıyken sayfaya hiç çizilmez --}}
+    x-on:modal-show.document="if ($event.detail.name === 'leaderboard-modal') $wire.open()"
 >
     <flux:modal.trigger name="leaderboard-modal">
         <flux:button variant="ghost" size="sm" icon="trophy" class="lg:fixed lg:right-4 lg:top-4 lg:z-50">Liderlik Tablosu</flux:button>
     </flux:modal.trigger>
 
     <flux:modal name="leaderboard-modal" variant="flyout" class="w-[min(24rem,94vw)]">
+        @if (! $isOpen)
+            <div class="flex min-h-64 items-center justify-center" data-leaderboard-loading>
+                <x-tourdle.pixel-icon name="trophy" :size="32" :inline="false" class="animate-pulse" />
+            </div>
+        @else
         @php
             $podium = $this->topUsers->take(3);
             $others = $this->topUsers->slice(3);
@@ -123,5 +130,6 @@
                 </div>
             </div>
         </div>
+        @endif
     </flux:modal>
 </div>

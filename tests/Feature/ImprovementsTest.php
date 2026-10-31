@@ -50,7 +50,7 @@ it('keeps teachers out of the leaderboard and class standings', function () {
     User::factory()->create(['name_surname' => 'Ayşe Yılmaz', 'total_points' => 50]);
 
     $this->actingAs($teacher);
-    $component = Livewire::test(Leaderboard::class)
+    $component = Livewire::test(Leaderboard::class, ['isOpen' => true])
         ->assertSee('Ayşe Yılmaz')
         ->assertSee('Öğretmen hesapları sıralamaya dahil değildir');
 

@@ -8,7 +8,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
-use Livewire\Attributes\On;
 use Livewire\Component;
 
 class Leaderboard extends Component
@@ -16,13 +15,17 @@ class Leaderboard extends Component
     public const LIMIT = 10;
 
     /**
-     * Refresh the standings when the player finishes today's game.
+     * The standings are only built once the leaderboard is opened: every
+     * game page view used to render (and query) a table nobody looked at.
      */
-    #[On('game-finished')]
-    #[On('shells-updated')]
-    #[On('character-changed')]
-    public function refreshStandings(): void
+    public bool $isOpen = false;
+
+    /**
+     * Load fresh standings each time the leaderboard opens.
+     */
+    public function open(): void
     {
+        $this->isOpen = true;
         unset($this->topUsers, $this->currentUserRank, $this->departmentStandings);
     }
 
