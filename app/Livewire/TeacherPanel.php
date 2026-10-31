@@ -74,7 +74,7 @@ class TeacherPanel extends Component
     public function calendar(): LengthAwarePaginator
     {
         return Word::query()
-            ->withCount(['gameLogs as plays_count' => fn (Builder $query) => $this->finished($query)])
+            ->withCount(['gameLogs as plays_count' => $this->finished(...)])
             ->when(
                 $this->showPast,
                 fn (Builder $query) => $query->whereDate('publish_date', '<', today())->orderByDesc('publish_date'),
@@ -164,7 +164,7 @@ class TeacherPanel extends Component
     {
         return Word::query()
             ->withCount([
-                'gameLogs as plays_count' => fn (Builder $query) => $this->finished($query),
+                'gameLogs as plays_count' => $this->finished(...),
                 'gameLogs as wins_count' => fn (Builder $query) => $query->where('status', GameStatus::Won),
                 'gameLogs as tordi_count' => fn (Builder $query) => $query->where('tordi_used', true),
             ])

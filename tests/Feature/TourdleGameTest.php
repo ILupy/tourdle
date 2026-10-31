@@ -407,7 +407,7 @@ it('finds hyphenated forms of the word in the example sentence', function () {
 
     expect($word->exampleContainsWord())->toBeTrue()
         ->and(preg_replace($word->sentencePattern(), '_____', $word->example))->toBe('_____ is at two.')
-        ->and((new Word(['word' => 'TOWEL', 'example' => 'Two towels, please.']))->exampleContainsWord())->toBeFalse();
+        ->and(new Word(['word' => 'TOWEL', 'example' => 'Two towels, please.'])->exampleContainsWord())->toBeFalse();
 });
 
 it('shows tordi\'s help card under the board in three states', function () {

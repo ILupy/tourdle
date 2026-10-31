@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\GameLog;
+use App\Models\Sentence;
 use App\Models\Word;
+use Database\Seeders\SentenceSeeder;
 use Database\Seeders\WordSeeder;
 
 it('has valid words with a simple hint that never gives the answer away', function (string $word, array $details) {
@@ -12,7 +14,7 @@ it('has valid words with a simple hint that never gives the answer away', functi
         ->and(str_word_count($details['hint']))->toBeLessThanOrEqual(12)
         ->and($details['translation'])->not->toBeEmpty()
         ->and($details['example'])->not->toBeEmpty()
-        ->and((new Word(['word' => $word, 'example' => $details['example']]))->exampleContainsWord())
+        ->and(new Word(['word' => $word, 'example' => $details['example']])->exampleContainsWord())
         ->toBeTrue("{$word} örnek cümlede geçmiyor.");
 
     expect(str_contains(Word::normalize($details['hint']), $word))
@@ -76,9 +78,9 @@ it('removes upcoming duplicates of the same word', function () {
 });
 
 it('has two extra sentences containing the word for every word of the bank', function () {
-    expect(array_keys(\Database\Seeders\SentenceSeeder::SENTENCES))->toEqualCanonicalizing(array_keys(WordSeeder::WORDS));
+    expect(array_keys(SentenceSeeder::SENTENCES))->toEqualCanonicalizing(array_keys(WordSeeder::WORDS));
 
-    foreach (\Database\Seeders\SentenceSeeder::SENTENCES as $word => $sentences) {
+    foreach (SentenceSeeder::SENTENCES as $word => $sentences) {
         $model = new Word(['word' => $word]);
 
         expect($sentences)->toHaveCount(2);
@@ -90,7 +92,7 @@ it('has two extra sentences containing the word for every word of the bank', fun
 });
 
 it('seeds the sentences once for the scheduled words', function () {
-    $this->seed([WordSeeder::class, \Database\Seeders\SentenceSeeder::class, \Database\Seeders\SentenceSeeder::class]);
+    $this->seed([WordSeeder::class, SentenceSeeder::class, SentenceSeeder::class]);
 
-    expect(\App\Models\Sentence::count())->toBe(count(WordSeeder::WORDS) * 2);
+    expect(Sentence::count())->toBe(count(WordSeeder::WORDS) * 2);
 });
