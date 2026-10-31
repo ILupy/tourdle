@@ -3,6 +3,17 @@
     x-data="{
         maxLength: {{ $wordOfTheDay?->length ?? 0 }},
         pressedKey: null,
+        shaking: false,
+        rejection: '',
+        rejectionTimer: null,
+        reject(message, sticky = false) {
+            this.shaking = false;
+            requestAnimationFrame(() => this.shaking = true);
+            setTimeout(() => this.shaking = false, 500);
+            this.rejection = message;
+            clearTimeout(this.rejectionTimer);
+            if (! sticky) this.rejectionTimer = setTimeout(() => this.rejection = '', 2400);
+        },
         pressedTimer: null,
         flash(key) {
             this.pressedKey = null;
@@ -69,6 +80,7 @@
         },
     }"
     x-on:keydown.window="handleKey($event)"
+    x-on:guess-rejected.window="reject($event.detail.message, $event.detail.sticky)"
 >
     @php
         $tileStatusClasses = [
@@ -84,6 +96,10 @@
         $rowClasses = 'grid '.($wordLength >= 8 ? 'gap-1 sm:gap-2' : 'gap-1.5 sm:gap-2');
         $tileClasses = '@container relative flex aspect-square items-center justify-center rounded-lg font-black';
         $letterClasses = 'text-[clamp(0.9rem,58cqw,2rem)] leading-none';
+        // The guessed row turns over tile by tile; a won row then jumps in a wave.
+        $revealStepMs = 250;
+        $revealMs = $wordLength * $revealStepMs + 250;
+        $winWaveMs = $revealMs + 250 + $wordLength * 100 + 600;
     @endphp
 
     <div class="mb-8 text-center">
@@ -154,9 +170,16 @@
 
             {{-- Önceki Tahminler --}}
             @foreach ($this->rows as $rowIndex => $row)
-                <div class="{{ $rowClasses }}" style="{{ $rowStyle }}" wire:key="guess-row-{{ $rowIndex }}">
+                @php
+                    $revealing = $rowIndex === $revealRowIndex;
+                    $winningRow = $revealing && $status === 'won';
+                @endphp
+                <div class="{{ $rowClasses }}" style="{{ $rowStyle }}" wire:key="guess-row-{{ $rowIndex }}" @if ($revealing) data-revealing-row @endif>
                     @foreach ($row as $cell)
-                        <div class="{{ $tileClasses }} border-b-4 {{ $tileStatusClasses[$cell['status']->value] }} transition-all duration-500">
+                        <div
+                            @class([$tileClasses, 'border-b-4', $tileStatusClasses[$cell['status']->value], 'tile-reveal' => $revealing, 'tile-win' => $winningRow])
+                            @if ($revealing) style="--reveal-delay: {{ $loop->index * $revealStepMs }}ms; --win-delay: {{ $revealMs + 250 + $loop->index * 100 }}ms" @endif
+                        >
                             <span class="{{ $letterClasses }}">{{ $cell['letter'] }}</span>
                         </div>
                     @endforeach
@@ -165,7 +188,20 @@
 
             {{-- Mevcut Tahmin (Harf Girişi) --}}
             @if (! $isFinished)
-                <div class="{{ $rowClasses }}" style="{{ $rowStyle }}" wire:key="current-row" data-current-row>
+                <div class="{{ $rowClasses }} relative" style="{{ $rowStyle }}" wire:key="current-row" data-current-row x-bind:class="shaking && 'animate-shake'">
+                    {{-- Geçersiz tahmin: satır sallanır, uyarı kutucukların hemen üstünde belirir --}}
+                    <div
+                        x-show="rejection"
+                        x-cloak
+                        x-transition:enter="transition duration-200 ease-out"
+                        x-transition:enter-start="opacity-0 translate-y-1"
+                        x-transition:leave="transition duration-300 ease-in"
+                        x-transition:leave-end="opacity-0"
+                        class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-max max-w-[min(18rem,90vw)] -translate-x-1/2 rounded-xl bg-zinc-900 px-3 py-2 text-center text-sm font-bold text-white shadow-lg dark:bg-white dark:text-zinc-900"
+                        role="alert"
+                        x-text="rejection"
+                        data-guess-rejection
+                    ></div>
                     @for ($i = 0; $i < $wordOfTheDay->length; $i++)
                         @php
                             $revealedLetter = $revealedPositions[$i] ?? '';
@@ -262,7 +298,6 @@
 
         @if (! $isFinished)
             <div class="w-full max-w-sm">
-                <flux:error name="currentGuess" class="mb-2 text-center" />
 
                 <flux:button variant="primary" x-on:click="$wire.submitGuess()" class="h-12 w-full text-lg font-bold uppercase tracking-widest">
                     Yola Çık!
@@ -305,7 +340,12 @@
                                 data-key="{{ $key }}"
                                 x-on:click="press(@js($key))"
                                 x-bind:class="pressedKey === @js($key) && 'scale-90 brightness-90 ring-2 ring-[#FFCC00] dark:ring-[#FFCC00]'"
-                                class="h-12 min-w-0 flex-1 max-w-10 rounded-md text-sm font-bold transition duration-100 ease-out active:scale-90 active:brightness-90 {{ $keyStatus ? $tileStatusClasses[$keyStatus->value] : 'bg-zinc-200 dark:bg-zinc-700 dark:text-white' }}"
+                                @class([
+                                    'h-12 min-w-0 flex-1 max-w-10 rounded-md text-sm font-bold transition duration-100 ease-out active:scale-90 active:brightness-90',
+                                    $keyStatus ? $tileStatusClasses[$keyStatus->value] : 'bg-zinc-200 dark:bg-zinc-700 dark:text-white',
+                                    'key-after-reveal' => $revealRowIndex !== null,
+                                ])
+                                style="--key-delay: {{ $revealMs }}ms"
                             >
                                 {{ $key }}
                             </button>
@@ -585,10 +625,11 @@
 
     {{-- Cümle Tamamlama (tekrar oyunu) --}}
     @if ($isFinished && $wordOfTheDay && ! $isCatchUp)
-        {{-- Kelime yeni bilindiyse: 0,8 sn sonra sonuç kartına kayar, kartta 0,8 sn durur, sonra cümle belirir ve ona kayar --}}
+        {{-- Kelime yeni bilindiyse: kutucuklar dönüp zıpladıktan 0,8 sn sonra sonuç kartına kayar, kartta 0,8 sn durur, sonra cümle belirir ve ona kayar --}}
         <div
             class="w-full max-w-md scroll-mt-24"
             data-result-pause="800"
+            data-result-wait="{{ $winWaveMs + 800 }}"
             x-data="{ visible: {{ $revealSentenceAfterWin ? 'false' : 'true' }} }"
             x-init="
                 if (! visible) {
@@ -605,7 +646,7 @@
                     });
 
                     (async () => {
-                        await wait(pause);
+                        await wait(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? pause : Number($el.dataset.resultWait));
                         await scrollTo(document.querySelector('[data-result-card]'));
                         await wait(pause);
                         visible = true;

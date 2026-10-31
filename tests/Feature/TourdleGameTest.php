@@ -66,7 +66,7 @@ it('wins with a lowercase guess and earns shells', function () {
 it('validates the guess', function (string $input, string $error) {
     guess(Livewire::test(TourdleGame::class), $input)
         ->assertHasErrors('currentGuess')
-        ->assertSee($error)
+        ->assertDispatched('guess-rejected', fn (string $event, array $params): bool => str_contains($params['message'], $error))
         ->assertCount('guesses', 0);
 })->with([
     'wrong length' => ['PIZZAS', 'Kelime 5 harfli olmalı'],
@@ -135,6 +135,37 @@ it('lets the page follow the keyboard after each guess until the game is over', 
         ->assertSeeHtml('x-on:guess-added.window="follow()"');
 
     guess($component, 'pizza')->assertNotDispatched('guess-added');
+});
+
+it('turns the guessed row over tile by tile and keeps the keyboard colours for after the reveal', function () {
+    $component = Livewire::test(TourdleGame::class)->assertDontSeeHtml('tile-reveal');
+
+    $html = guess($component, 'HOTEL')->assertSet('revealRowIndex', 0)->html();
+
+    expect(substr_count($html, 'tile-reveal'))->toBe(5)
+        ->and($html)->toContain('--reveal-delay: 0ms')
+        ->toContain('--reveal-delay: 1000ms')
+        ->toContain('key-after-reveal')
+        ->not->toContain('tile-win');
+
+    // A fresh page shows the old rows without turning them over again.
+    expect(Livewire::test(TourdleGame::class)->html())->not->toContain('tile-reveal');
+});
+
+it('makes the winning row jump in a wave and waits for it before scrolling to the result', function () {
+    $html = guess(Livewire::test(TourdleGame::class), 'pizza')->html();
+
+    expect(substr_count($html, 'tile-win'))->toBe(5)
+        ->and($html)->toContain('--win-delay: 1750ms')
+        ->toContain('data-result-wait="'.(5 * 250 + 250 + 250 + 5 * 100 + 600 + 800).'"');
+});
+
+it('shakes the row and shows the problem right above the tiles', function () {
+    guess(Livewire::test(TourdleGame::class), 'PIZ')
+        ->assertHasErrors('currentGuess')
+        ->assertDispatched('guess-rejected', message: 'Kelime 5 harfli olmalı!')
+        ->assertSeeHtml('data-guess-rejection')
+        ->assertSeeHtml('x-on:guess-rejected.window="reject($event.detail.message, $event.detail.sticky)"');
 });
 
 it('records an incorrect guess', function () {
@@ -453,7 +484,7 @@ it('makes players wait a few seconds between two guesses', function () {
     guess($component, 'HOTEL')->assertHasNoErrors();
     guess($component, 'PLANE')
         ->assertHasErrors('currentGuess')
-        ->assertSee('Biraz yavaş!')
+        ->assertDispatched('guess-rejected', fn (string $event, array $params): bool => str_starts_with($params['message'], 'Biraz yavaş!'))
         ->assertSet('guesses', ['HOTEL'])
         ->assertSet('currentGuess', 'PLANE');
 

@@ -411,3 +411,66 @@ svg {
     -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
+
+/* ---------- Tahmin edilen satır: kutucuklar sırayla döner, rengi dönüşün ortasında belirir ---------- */
+:root {
+    --tile-cover-border: #71717a;
+    --tile-cover-text: #18181b;
+}
+
+.dark {
+    --tile-cover-border: #a1a1aa;
+    --tile-cover-text: #ffffff;
+}
+
+.tile-reveal {
+    animation:
+        tile-flip 500ms ease-in-out var(--reveal-delay, 0ms) backwards,
+        tile-cover 250ms linear var(--reveal-delay, 0ms) backwards;
+}
+
+/* Bilinen kelime: dönüşlerden sonra kutucuklar dalga gibi zıplar. */
+.tile-reveal.tile-win {
+    animation:
+        tile-flip 500ms ease-in-out var(--reveal-delay, 0ms) backwards,
+        tile-cover 250ms linear var(--reveal-delay, 0ms) backwards,
+        tile-jump 600ms ease-out var(--win-delay, 0ms);
+}
+
+@keyframes tile-flip {
+    0% { transform: rotateX(0deg); }
+    50% { transform: rotateX(90deg); }
+    100% { transform: rotateX(0deg); }
+}
+
+@keyframes tile-cover {
+    from, to {
+        background-color: transparent;
+        border-color: var(--tile-cover-border);
+        color: var(--tile-cover-text);
+    }
+}
+
+@keyframes tile-jump {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-28%); }
+    55% { transform: translateY(0); }
+    75% { transform: translateY(-8%); }
+}
+
+/* Klavye renkleri de kutucuklar açılınca değişir, cevabı önceden ele vermez. */
+.key-after-reveal {
+    transition-property: transform, scale, filter, box-shadow, background-color, border-color, color;
+    transition-delay: 0s, 0s, 0s, 0s, var(--key-delay), var(--key-delay), var(--key-delay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tile-reveal,
+    .tile-reveal.tile-win {
+        animation: none;
+    }
+
+    .key-after-reveal {
+        transition-delay: 0s;
+    }
+}

@@ -22,7 +22,7 @@ it('does not let a page left open over midnight play yesterday\'s word as the da
     $component->set('currentGuess', 'HOTEL')
         ->call('submitGuess')
         ->assertHasErrors('currentGuess')
-        ->assertSee('Gün değişti!')
+        ->assertDispatched('guess-rejected', message: 'Gün değişti! Yeni kelime için sayfayı yenile.', sticky: true)
         ->call('useTordiHint');
 
     expect(GameLog::count())->toBe(0)

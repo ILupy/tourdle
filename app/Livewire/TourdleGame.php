@@ -86,6 +86,12 @@ class TourdleGame extends Component
     #[Locked]
     public bool $revealSentenceAfterWin = false;
 
+    /**
+     * The row that was just guessed: its tiles turn over one by one.
+     */
+    #[Locked]
+    public ?int $revealRowIndex = null;
+
     /** @var array<int, string> Letter positions revealed by Tordi. */
     #[Locked]
     public array $revealedPositions = [];
@@ -131,19 +137,19 @@ class TourdleGame extends Component
         $guess = Word::normalize($this->currentGuess);
 
         if (mb_strlen($guess) !== $this->wordOfTheDay->length) {
-            $this->addError('currentGuess', "Kelime {$this->wordOfTheDay->length} harfli olmalı!");
+            $this->rejectGuess("Kelime {$this->wordOfTheDay->length} harfli olmalı!");
 
             return;
         }
 
         if (! Word::isAlphabetic($guess)) {
-            $this->addError('currentGuess', 'Sadece İngilizce harfler (A-Z) kullanabilirsin!');
+            $this->rejectGuess('Sadece İngilizce harfler (A-Z) kullanabilirsin!');
 
             return;
         }
 
         if (in_array($guess, $this->guesses, true)) {
-            $this->addError('currentGuess', 'Bu kelimeyi zaten denedin!');
+            $this->rejectGuess('Bu kelimeyi zaten denedin!');
 
             return;
         }
@@ -179,6 +185,7 @@ class TourdleGame extends Component
         $this->currentGuess = '';
         $this->resetErrorBag();
         $this->syncFromGameLog($gameLog);
+        $this->revealRowIndex = count($this->guesses) - 1;
 
         if ($this->isFinished) {
             unset($this->stats, $this->missedDays);
@@ -547,6 +554,15 @@ class TourdleGame extends Component
      * Enforce a short pause between two guesses of the same word so scripts
      * cannot flood the server (see tourdle.guess_cooldown_seconds).
      */
+    /**
+     * Refuse the guess: the row shakes and the message pops up above the tiles.
+     */
+    protected function rejectGuess(string $message, bool $sticky = false): void
+    {
+        $this->addError('currentGuess', $message);
+        $this->dispatch('guess-rejected', message: $message, sticky: $sticky);
+    }
+
     protected function isGuessingTooFast(): bool
     {
         $cooldown = (int) config('tourdle.guess_cooldown_seconds');
@@ -558,7 +574,7 @@ class TourdleGame extends Component
         $throttleKey = 'guess:'.Auth::id().':'.$this->wordOfTheDay->id;
 
         if (RateLimiter::tooManyAttempts($throttleKey, 1)) {
-            $this->addError('currentGuess', 'Biraz yavaş! '.max(1, RateLimiter::availableIn($throttleKey)).' sn sonra tekrar dene.');
+            $this->rejectGuess('Biraz yavaş! '.max(1, RateLimiter::availableIn($throttleKey)).' sn sonra tekrar dene.');
 
             return true;
         }
@@ -652,7 +668,8 @@ class TourdleGame extends Component
             return false;
         }
 
-        $this->addError('currentGuess', 'Gün değişti! Yeni kelime için sayfayı yenile.');
+        // Stays on screen: the player has to reload the page.
+        $this->rejectGuess('Gün değişti! Yeni kelime için sayfayı yenile.', sticky: true);
 
         return true;
     }
