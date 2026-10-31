@@ -443,10 +443,13 @@ svg {
     100% { transform: rotateX(0deg); }
 }
 
+/* Dönmeden önce kutucuk, yazarken görünen hali gibi dört kenarı çerçeveli durur
+   (renkli kutucukların kenarlığı yalnızca altta olduğu için çerçeve iç gölgeyle çizilir). */
 @keyframes tile-cover {
     from, to {
         background-color: transparent;
-        border-color: var(--tile-cover-border);
+        border-color: transparent;
+        box-shadow: inset 0 0 0 2px var(--tile-cover-border);
         color: var(--tile-cover-text);
     }
 }

@@ -588,3 +588,11 @@ it('does not warn players without a streak', function () {
 
     Livewire::test(TourdleGame::class)->assertDontSeeHtml('data-streak-warning');
 });
+
+it('frames the tiles on all four sides while they wait to turn over', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+    $cover = substr($css, strpos($css, '@keyframes tile-cover'), 400);
+
+    expect($cover)->toContain('box-shadow: inset 0 0 0 2px var(--tile-cover-border)')
+        ->toContain('border-color: transparent');
+});
