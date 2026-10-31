@@ -18,6 +18,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
+        "larastan/larastan": "^3.13",
         "laravel/boost": "^2.2",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",
@@ -25,7 +26,9 @@
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9",
         "pestphp/pest": "^4.6",
-        "pestphp/pest-plugin-laravel": "^4.1"
+        "pestphp/pest-plugin-laravel": "^4.1",
+        "phpcompatibility/php-compatibility": "^10.0@alpha",
+        "rector/rector": "^2.8"
     },
     "autoload": {
         "psr-4": {
@@ -58,8 +61,23 @@
         "lint:check": [
             "pint --parallel --test"
         ],
+        "lint:php": [
+            "@php -r \"foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator('.', FilesystemIterator::SKIP_DOTS)) as \\$f) { \\$p = \\$f->getPathname(); if (str_ends_with(\\$p, '.php') && ! preg_match('#^\\./(vendor|node_modules|storage)/#', \\$p)) { exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg(\\$p).' 2>&1', \\$out, \\$code); if (\\$code) { echo implode(PHP_EOL, \\$out), PHP_EOL; exit(1); } } } echo 'PHP lint OK', PHP_EOL;\""
+        ],
+        "analyse": [
+            "phpstan analyse --memory-limit=1G --no-progress"
+        ],
+        "compat": [
+            "phpcs"
+        ],
+        "rector": [
+            "rector process"
+        ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
+            "@lint:php",
+            "@compat",
+            "@analyse",
             "@test"
         ],
         "test": [
@@ -98,7 +116,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
         },
         "platform": {
             "php": "8.4.0"

@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - bootstrap/app.php
+        - config
+        - database
+        - routes
+
+    level: 6
+
+    # composer.json: php ^8.4, tested on 8.4 and 8.5.
+    phpVersion:
+        min: 80400
+        max: 80599
