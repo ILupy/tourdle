@@ -152,9 +152,9 @@
                 </div>
             @endif
 
-            {{-- Kalan Boş Satırlar --}}
-            @for ($i = count($guesses) + ($isFinished ? 0 : 1); $i < $maxAttempts; $i++)
-                <div class="{{ $rowClasses }}" style="{{ $rowStyle }}" wire:key="empty-row-{{ $i }}">
+            {{-- Sıradaki boş satır: tahta tahmin ettikçe büyür, klavye de yavaşça aşağı iner --}}
+            @for ($i = count($guesses) + 1; ! $isFinished && $i < min(count($guesses) + 2, $maxAttempts); $i++)
+                <div class="{{ $rowClasses }} overflow-hidden motion-safe:animate-row-in" style="{{ $rowStyle }}" wire:key="empty-row-{{ $i }}" data-empty-row>
                     @for ($j = 0; $j < $wordOfTheDay->length; $j++)
                         <div class="aspect-square rounded-lg border-2 border-zinc-100 dark:border-zinc-800"></div>
                     @endfor

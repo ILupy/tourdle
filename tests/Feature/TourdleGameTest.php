@@ -82,6 +82,23 @@ it('rejects a repeated guess', function () {
         ->assertCount('guesses', 1);
 });
 
+it('grows the board one row at a time so the keyboard moves down gently', function () {
+    $component = Livewire::test(TourdleGame::class);
+
+    expect(substr_count($component->html(), 'data-empty-row'))->toBe(1);
+
+    $component = guess($component, 'HOTEL');
+    expect(substr_count($component->html(), 'data-empty-row'))->toBe(1)
+        ->and(substr_count($component->html(), 'wire:key="guess-row-'))->toBe(1);
+
+    foreach (array_slice(WRONG_GUESSES, 1, 4) as $wrongGuess) {
+        $component = guess($component, $wrongGuess);
+    }
+
+    // The sixth (last) attempt has no empty row left below it.
+    expect(substr_count($component->html(), 'data-empty-row'))->toBe(0);
+});
+
 it('records an incorrect guess', function () {
     guess(Livewire::test(TourdleGame::class), 'HOTEL')
         ->assertHasNoErrors()
