@@ -25,7 +25,7 @@
             {{-- Üst menü --}}
             <header class="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
                 <a href="{{ route('home') }}" class="flex items-center">
-                    <img src="{{ asset('images/wordmark-dark.png') }}" alt="Tourdle" class="h-9 w-auto sm:h-10">
+                    <img src="{{ asset('images/wordmark-dark.webp') }}" alt="Tourdle" class="h-9 w-auto sm:h-10">
                 </a>
                 <nav class="flex items-center gap-2">
                     <a href="#iletisim" class="hidden rounded-xl px-4 py-2 text-sm font-semibold text-blue-100 transition hover:bg-white/10 hover:text-white sm:inline-block">İletişim</a>
@@ -76,7 +76,7 @@
                 <div class="relative mx-auto w-full max-w-md">
                     <div class="absolute inset-x-6 top-10 bottom-0 rounded-[2.5rem] bg-white/5 ring-1 ring-white/10 backdrop-blur-sm"></div>
 
-                    <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi, Tourdle'ın kaplumbağa maskotu" class="relative z-10 mx-auto -mb-6 h-44 w-auto drop-shadow-2xl sm:h-52">
+                    <img src="{{ asset('images/tordi.webp') }}" alt="Tordi, Tourdle'ın kaplumbağa maskotu" class="relative z-10 mx-auto -mb-6 h-44 w-auto drop-shadow-2xl sm:h-52">
 
                     <div class="relative z-20 mx-6 rounded-3xl bg-[#002447]/90 p-5 shadow-2xl ring-1 ring-white/10 sm:p-6">
                         <div class="mb-4 flex items-center justify-between">
@@ -125,7 +125,7 @@
                             <div class="absolute right-5 top-5 text-5xl font-black text-zinc-200/80">{{ $index + 1 }}</div>
                             <div class="relative flex size-12 items-center justify-center rounded-2xl bg-[#003366] shadow-lg shadow-blue-900/20">
                                 @if ($icon === 'tordi')
-                                    <img src="{{ asset('images/tordi-800.png') }}" alt="" class="size-8 object-contain">
+                                    <img src="{{ asset('images/tordi.webp') }}" alt="" class="size-8 object-contain">
                                 @else
                                     <x-tourdle.pixel-icon :name="$icon" :inline="false" />
                                 @endif
@@ -137,7 +137,7 @@
                 </div>
 
                 <div class="mt-14 flex flex-col items-center gap-6 rounded-3xl bg-gradient-to-br from-[#002447] to-[#0b4f8a] px-6 py-10 text-center text-white sm:flex-row sm:px-10 sm:text-left">
-                    <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-24 w-auto drop-shadow-xl">
+                    <img src="{{ asset('images/tordi.webp') }}" alt="" class="h-24 w-auto drop-shadow-xl">
                     <div class="flex-1">
                         <h3 class="text-2xl font-black">Bugünün kelimesi seni bekliyor!</h3>
                         <p class="mt-1 text-blue-100/80">Öğrenci numaranla kayıt ol, ilk kelimeni hemen çöz.</p>
@@ -160,7 +160,7 @@
             <div class="relative mx-auto max-w-3xl px-5 sm:px-8">
                 <div class="mb-8 flex flex-col items-center text-center">
                     <div class="relative">
-                        <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-24 w-auto animate-tordi-wiggle drop-shadow-xl">
+                        <img src="{{ asset('images/tordi.webp') }}" alt="" class="h-24 w-auto animate-tordi-wiggle drop-shadow-xl">
                         <span class="absolute -right-24 top-0 hidden rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-bold text-[#002447] shadow-lg sm:block">Sorun mu var? <x-tourdle.pixel-icon name="wave" /></span>
                     </div>
                     <h2 class="mt-4 text-3xl font-black tracking-tight text-[#002447] sm:text-4xl">Bize yaz, Tordi iletsin!</h2>

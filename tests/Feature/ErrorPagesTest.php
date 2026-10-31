@@ -7,7 +7,7 @@ it('shows a friendly turkish 404 page with tordi', function () {
     $this->get('/bu-sayfa-yok')
         ->assertNotFound()
         ->assertSee('Bu sayfayı bulamadım')
-        ->assertSee('images/tordi-800.png')
+        ->assertSee('images/tordi.webp')
         ->assertDontSee('Not Found');
 });
 

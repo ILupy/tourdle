@@ -8,7 +8,7 @@
 
         <main class="relative flex min-h-screen flex-col items-center justify-center px-6 py-12 text-center">
             <div class="relative">
-                <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-40 w-auto animate-tordi-wiggle drop-shadow-2xl">
+                <img src="{{ asset('images/tordi.webp') }}" alt="Tordi" class="h-40 w-auto animate-tordi-wiggle drop-shadow-2xl">
                 <span class="absolute -right-6 -top-2 rounded-2xl rounded-bl-sm bg-white p-1.5 shadow-xl"><x-tourdle.pixel-icon :name="$icon ?? 'question'" :inline="false" /></span>
             </div>
 

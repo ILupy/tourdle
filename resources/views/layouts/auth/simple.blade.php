@@ -10,11 +10,11 @@
                 <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(29,111,184,0.5),transparent_60%),radial-gradient(ellipse_at_bottom_left,rgba(255,204,0,0.15),transparent_55%)]"></div>
 
                 <a href="{{ route('home') }}" class="relative">
-                    <img src="{{ asset('images/wordmark-dark.png') }}" alt="Tourdle" class="h-10 w-auto">
+                    <img src="{{ asset('images/wordmark-dark.webp') }}" alt="Tourdle" class="h-10 w-auto">
                 </a>
 
                 <div class="relative my-auto">
-                    <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-56 w-auto drop-shadow-2xl">
+                    <img src="{{ asset('images/tordi.webp') }}" alt="Tordi" class="h-56 w-auto drop-shadow-2xl">
                     <h2 class="mt-8 max-w-md text-4xl font-black leading-tight tracking-tight">
                         Her gün bir <span class="text-[#FFCC00]">turizm kelimesi.</span>
                     </h2>
@@ -29,9 +29,9 @@
             {{-- Form --}}
             <main class="flex flex-col items-center justify-center px-5 py-10 sm:px-10">
                 <a href="{{ route('home') }}" class="mb-8 flex flex-col items-center gap-2 lg:hidden">
-                    <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-20 w-auto">
-                    <img src="{{ asset('images/wordmark-light.png') }}" alt="Tourdle" class="block h-8 w-auto dark:hidden">
-                    <img src="{{ asset('images/wordmark-dark.png') }}" alt="Tourdle" class="hidden h-8 w-auto dark:block">
+                    <img src="{{ asset('images/tordi.webp') }}" alt="" class="h-20 w-auto">
+                    <img src="{{ asset('images/wordmark-light.webp') }}" alt="Tourdle" class="block h-8 w-auto dark:hidden">
+                    <img src="{{ asset('images/wordmark-dark.webp') }}" alt="Tourdle" class="hidden h-8 w-auto dark:block">
                 </a>
 
                 <div class="w-full max-w-sm">

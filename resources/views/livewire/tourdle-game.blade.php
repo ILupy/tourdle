@@ -105,8 +105,8 @@
     <div class="mb-8 text-center">
         <h1 class="flex justify-center">
             <span class="sr-only">Tourdle</span>
-            <img src="{{ asset('images/wordmark-light.png') }}" alt="" class="block h-14 w-auto sm:h-16 dark:hidden">
-            <img src="{{ asset('images/wordmark-dark.png') }}" alt="" class="hidden h-14 w-auto sm:h-16 dark:block">
+            <img src="{{ asset('images/wordmark-light.webp') }}" alt="" class="block h-14 w-auto sm:h-16 dark:hidden">
+            <img src="{{ asset('images/wordmark-dark.webp') }}" alt="" class="hidden h-14 w-auto sm:h-16 dark:block">
         </h1>
         <p class="text-zinc-500 dark:text-zinc-400 font-medium">ÇOMÜ Ayvacık MYO · Turizm İngilizcesi</p>
         <p class="mt-1 text-xs text-zinc-400">Günün turizm kelimesini İngilizce ipuçlarıyla bul!</p>
@@ -266,7 +266,7 @@
             <div class="-mt-3 mb-5 w-full max-w-md" data-tordi-state="{{ $tordiUsed ? 'used' : ($tordiUnlocksIn > 0 ? 'locked' : 'ready') }}">
                 @if ($tordiUsed)
                     <div class="flex items-center gap-3 rounded-3xl bg-blue-50 py-2 pe-4 ps-2 ring-1 ring-blue-200 dark:bg-blue-950/40 dark:ring-blue-900">
-                        <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-12 w-auto shrink-0 drop-shadow">
+                        <img src="{{ asset('images/tordi.webp') }}" alt="" class="h-12 w-auto shrink-0 drop-shadow">
                         <p class="text-sm text-blue-900 dark:text-blue-100">
                             <span class="font-bold">Bir harfi fısıldadım!</span> Mavi çerçeveli kutuya bak <x-tourdle.pixel-icon name="sparkle" />
                             <span class="block text-xs text-blue-700/80 dark:text-blue-300/80">Bilirsen kazancından {{ $this::TORDI_COST }} Shells ve {{ $this::TORDI_COST }} puan düşülecek.</span>
@@ -274,7 +274,7 @@
                     </div>
                 @elseif ($tordiUnlocksIn > 0)
                     <div class="flex items-center gap-3 rounded-3xl bg-white py-2 pe-4 ps-2 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
-                        <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-12 w-auto shrink-0 opacity-80 saturate-50">
+                        <img src="{{ asset('images/tordi.webp') }}" alt="" class="h-12 w-auto shrink-0 opacity-80 saturate-50">
                         <p class="min-w-0 flex-1 text-sm text-zinc-600 dark:text-zinc-300">
                             <span class="font-bold text-zinc-800 dark:text-zinc-100">Tordi burada!</span>
                             {{ $tordiUnlocksIn }} tahmin sonra sana bir harf fısıldayabilirim.
@@ -292,7 +292,7 @@
                         <div class="pointer-events-none absolute -bottom-10 left-16 size-20 rounded-full bg-[#FFCC00]/20"></div>
 
                         <div class="relative shrink-0">
-                            <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-16 w-auto drop-shadow-lg animate-tordi-wiggle">
+                            <img src="{{ asset('images/tordi.webp') }}" alt="Tordi" class="h-16 w-auto drop-shadow-lg animate-tordi-wiggle">
                             <span class="absolute -right-1 -top-1 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-black text-white shadow ring-2 ring-white">-{{ $this::TORDI_COST }}</span>
                         </div>
 

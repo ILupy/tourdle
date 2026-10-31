@@ -21,7 +21,7 @@
                 </p>
             </div>
             <div class="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-blue-50 to-blue-100 p-6 text-center ring-1 ring-blue-200 dark:from-blue-950 dark:to-blue-950 dark:ring-blue-900">
-                <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-28 w-auto drop-shadow-lg">
+                <img src="{{ asset('images/tordi.webp') }}" alt="Tordi" class="h-28 w-auto drop-shadow-lg">
                 <p class="mt-3 text-sm font-semibold text-blue-900 dark:text-blue-100">"Merhaba! Ben Tordi, yolculuğunda sana eşlik edeceğim." <x-tourdle.pixel-icon name="tordi" /></p>
             </div>
         </section>
@@ -117,7 +117,7 @@
                     <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
                         <div class="flex size-11 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
                             @if ($icon === 'tordi')
-                                <img src="{{ asset('images/tordi-800.png') }}" alt="" class="size-8 object-contain">
+                                <img src="{{ asset('images/tordi.webp') }}" alt="" class="size-8 object-contain">
                             @else
                                 <x-tourdle.pixel-icon :name="$icon" :inline="false" />
                             @endif

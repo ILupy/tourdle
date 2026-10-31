@@ -502,7 +502,7 @@ class TourdleGame extends Component
                     ->all(),
                 'topText' => $results['topPercent'] ? "Bugün oynayanlar arasında ilk %{$results['topPercent']}'lik dilimdesin!" : null,
             ] : null,
-            'wordmark' => asset('images/wordmark-dark.png'),
+            'wordmark' => asset('images/wordmark-dark.webp'),
             'signature' => 'Günün turizm kelimesi · '.parse_url((string) config('app.url'), PHP_URL_HOST),
             'fileName' => 'tourdle-'.$this->wordOfTheDay->publish_date->toDateString().'.png',
         ];

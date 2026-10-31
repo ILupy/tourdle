@@ -398,8 +398,8 @@ it('shows typed letters only in the letter boxes without a text input', function
 
 it('shows the tourdle logo with tordi instead of plain text', function () {
     Livewire::test(TourdleGame::class)
-        ->assertSeeHtml('images/wordmark-light.png')
-        ->assertSeeHtml('images/wordmark-dark.png');
+        ->assertSeeHtml('images/wordmark-light.webp')
+        ->assertSeeHtml('images/wordmark-dark.webp');
 });
 
 it('finds hyphenated forms of the word in the example sentence', function () {

@@ -139,7 +139,7 @@
     {{-- Kelimeler --}}
     @if ($this->allEntries->isEmpty())
         <div class="flex flex-col items-center rounded-3xl border-2 border-dashed border-zinc-200 px-6 py-12 text-center dark:border-zinc-700">
-            <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-24 w-auto">
+            <img src="{{ asset('images/tordi.webp') }}" alt="" class="h-24 w-auto">
             <p class="mt-3 text-lg font-bold text-zinc-800 dark:text-white">Defterin henüz boş</p>
             <p class="text-sm text-zinc-500">Günün kelimesini oyna, kelimeler buraya eklensin!</p>
             <flux:button class="mt-5" variant="primary" icon="puzzle-piece" :href="route('dashboard')" wire:navigate>Günün kelimesine git</flux:button>

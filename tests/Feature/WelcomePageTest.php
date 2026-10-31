@@ -6,7 +6,7 @@ it('shows the tourdle landing page to guests', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('turizm kelimesi')
-        ->assertSee('images/tordi-800.png')
+        ->assertSee('images/tordi.webp')
         ->assertSee(route('login'))
         ->assertSee(route('register'))
         ->assertDontSee('Laravel');
@@ -19,7 +19,7 @@ it('sends signed in players straight to the game', function () {
 });
 
 it('shows the branded login and register screens', function () {
-    $this->get(route('login'))->assertOk()->assertSee('Tekrar hoş geldin')->assertSee('images/tordi-800.png');
+    $this->get(route('login'))->assertOk()->assertSee('Tekrar hoş geldin')->assertSee('images/tordi.webp');
     $this->get(route('register'))->assertOk()->assertSee('Yolculuğa başla')->assertSee('Bölümün ve Sınıfın');
 });
 

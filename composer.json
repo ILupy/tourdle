@@ -103,6 +103,9 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "images": [
+            "@php resources/images/make-webp.php"
         ]
     },
     "extra": {
