@@ -2,16 +2,29 @@
 
 namespace App\Models;
 
+use Database\Factories\GiftBoxFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * The daily gift box Tordi brings. Boxes come in three tiers along the 7 day
  * streak: a silver box on the 3rd day and a golden one (with points) on the 7th.
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property Carbon $opened_on
+ * @property int $shells
+ * @property bool $is_golden
+ * @property string $tier
+ * @property int $streak
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class GiftBox extends Model
 {
+    /** @use HasFactory<GiftBoxFactory> */
     use HasFactory;
 
     /**
@@ -107,6 +120,8 @@ class GiftBox extends Model
 
     /**
      * Get the player.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\PickSentenceReview;
 use App\Models\GameLog;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
@@ -133,7 +134,7 @@ class SentenceChallenge extends Component
         ];
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.sentence-challenge');
     }

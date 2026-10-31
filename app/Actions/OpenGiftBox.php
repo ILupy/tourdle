@@ -27,7 +27,7 @@ class OpenGiftBox
             }
 
             $yesterdayBox = GiftBox::where('user_id', $user->id)->whereDate('opened_on', today()->subDay())->first();
-            $streak = ($yesterdayBox?->streak ?? 0) + 1;
+            $streak = ($yesterdayBox->streak ?? 0) + 1;
             $tier = GiftBox::tierForStreak($streak);
             $golden = $tier === 'gold';
             $shells = GiftBox::rewardFor($roll ?? random_int(1, 100), $tier);

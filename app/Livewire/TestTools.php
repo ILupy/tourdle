@@ -9,6 +9,7 @@ use App\Models\GameLog;
 use App\Models\GiftBox;
 use App\Models\Word;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -227,7 +228,7 @@ class TestTools extends Component
         Gate::authorize('admin');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.test-tools');
     }

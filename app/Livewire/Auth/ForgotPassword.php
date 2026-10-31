@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -77,7 +78,7 @@ class ForgotPassword extends Component
         return $normalize($expected) === $normalize($given);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.auth.forgot-password');
     }

@@ -3,9 +3,9 @@
 namespace App\Livewire;
 
 use App\Enums\GameStatus;
-use App\Enums\WordCategory;
 use App\Models\GameLog;
 use App\Models\Word;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -13,6 +13,10 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
+/**
+ * @property-read Collection<int, array<string, mixed>> $allEntries
+ * @property-read Collection<int, array<string, mixed>> $entries
+ */
 #[Title('Kelime Defterim')]
 class WordBook extends Component
 {
@@ -30,7 +34,7 @@ class WordBook extends Component
      * finished and the review words they missed in the sentence completion.
      * Lost words and missed review words are marked to be reviewed.
      *
-     * @return Collection<int, array{id: int, word: string, translation: ?string, hint: ?string, example: ?string, exampleHtml: ?string, category: ?WordCategory, source: string, won: bool, needsReview: bool, attempts: int, date: string}>
+     * @return Collection<int, array<string, mixed>>
      */
     #[Computed]
     public function allEntries(): Collection
@@ -95,16 +99,11 @@ class WordBook extends Component
         $search = mb_strtolower(trim($this->search));
 
         return $this->allEntries
-            ->when($search !== '', fn (Collection $entries) => $entries->filter(
-                fn (array $entry): bool => str_contains(mb_strtolower($entry['word']), $search)
-                    || str_contains(mb_strtolower((string) $entry['translation']), $search),
-            ))
-            ->when($this->category !== '', fn (Collection $entries) => $entries->filter(
-                fn (array $entry): bool => $entry['category']?->value === $this->category,
-            ))
-            ->when($this->result !== '', fn (Collection $entries) => $entries->filter(
-                fn (array $entry): bool => $entry['needsReview'] === ($this->result === 'review'),
-            ))
+            ->filter(fn (array $entry): bool => ($search === ''
+                    || str_contains(mb_strtolower($entry['word']), $search)
+                    || str_contains(mb_strtolower((string) $entry['translation']), $search))
+                && ($this->category === '' || $entry['category']?->value === $this->category)
+                && ($this->result === '' || $entry['needsReview'] === ($this->result === 'review')))
             ->values();
     }
 
@@ -131,7 +130,7 @@ class WordBook extends Component
         $this->reset('search', 'category', 'result');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.word-book');
     }

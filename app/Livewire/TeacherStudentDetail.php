@@ -4,8 +4,10 @@ namespace App\Livewire;
 
 use App\Enums\GameStatus;
 use App\Models\GameLog;
+use App\Models\LoginActivity;
 use App\Models\PasswordResetCode;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -72,7 +74,7 @@ class TeacherStudentDetail extends Component
     }
 
     /**
-     * @return Collection<int, \App\Models\LoginActivity>
+     * @return Collection<int, LoginActivity>
      */
     #[Computed]
     public function logins(): Collection
@@ -104,7 +106,7 @@ class TeacherStudentDetail extends Component
         $this->issuedCode = PasswordResetCode::issueFor($this->student, Auth::user());
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.teacher-student-detail')->title($this->student->name_surname);
     }

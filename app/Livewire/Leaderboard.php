@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Enums\Department;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -74,7 +75,7 @@ class Leaderboard extends Component
             ->all();
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.leaderboard');
     }

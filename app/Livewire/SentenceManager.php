@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Sentence;
 use App\Models\Word;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
@@ -172,7 +173,7 @@ class SentenceManager extends Component
         return Sentence::where('word_id', $this->selectedWordId)->findOrFail($sentenceId);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.sentence-manager');
     }

@@ -8,6 +8,7 @@ use App\Models\GameLog;
 use App\Models\User;
 use App\Models\Word;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
@@ -16,6 +17,9 @@ use Livewire\Component;
 
 /**
  * Admin only: control the self-playing demo players and use the test tools.
+ *
+ * @property-read Collection<int, User> $demoPlayers
+ * @property-read array<int, bool> $playedToday
  */
 #[Title('Admin Paneli')]
 class AdminPanel extends Component
@@ -37,7 +41,7 @@ class AdminPanel extends Component
     /**
      * Get the ids of the demo players who already played today's word.
      *
-     * @return array<int, true>
+     * @return array<int, bool>
      */
     #[Computed]
     public function playedToday(): array
@@ -134,7 +138,7 @@ class AdminPanel extends Component
         Flux::toast(variant: 'danger', text: "{$count} demo oyuncu ve oyunları silindi.");
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.admin-panel');
     }

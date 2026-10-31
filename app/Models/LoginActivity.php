@@ -2,14 +2,27 @@
 
 namespace App\Models;
 
+use Database\Factories\LoginActivityFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string|null $ip_address
+ * @property string|null $user_agent
+ * @property bool $remembered
+ * @property Carbon $logged_in_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class LoginActivity extends Model
 {
+    /** @use HasFactory<LoginActivityFactory> */
     use HasFactory, MassPrunable;
 
     /**
@@ -81,6 +94,8 @@ class LoginActivity extends Model
 
     /**
      * Get the user who logged in.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\PasswordResetCode;
 use App\Models\User;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -131,7 +132,7 @@ class PasswordRequests extends Component
         Flux::toast(variant: 'success', text: "{$user->name_surname} için kod oluşturuldu.");
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.password-requests');
     }

@@ -30,7 +30,7 @@ class Profile extends Component
         $user = Auth::user();
         $this->name_surname = $user->name_surname;
         $this->student_no = $user->student_no;
-        $this->department = $user->department?->value ?? '';
+        $this->department = $user->department->value ?? '';
     }
 
     /**

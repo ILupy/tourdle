@@ -3,14 +3,36 @@
 namespace App\Models;
 
 use App\Enums\GameStatus;
+use Database\Factories\GameLogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int $word_id
+ * @property Carbon $game_date
+ * @property int $attempts
+ * @property list<string>|null $guesses
+ * @property GameStatus $status
+ * @property bool $is_catch_up
+ * @property bool $tordi_used
+ * @property array<int, string>|null $revealed_positions
+ * @property int $shells_earned
+ * @property int|null $sentence_word_id
+ * @property int|null $sentence_id
+ * @property bool|null $sentence_correct
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 #[Fillable(['user_id', 'word_id', 'game_date', 'attempts', 'guesses', 'status', 'is_catch_up', 'tordi_used', 'revealed_positions', 'shells_earned', 'sentence_word_id', 'sentence_id', 'sentence_correct'])]
 class GameLog extends Model
 {
+    /** @use HasFactory<GameLogFactory> */
     use HasFactory;
 
     /**
@@ -52,9 +74,9 @@ class GameLog extends Model
     /**
      * Scope a query to the games played on their own day (not caught up later).
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<GameLog>  $query
+     * @param  Builder<GameLog>  $query
      */
-    public function scopeDaily(\Illuminate\Database\Eloquent\Builder $query): void
+    public function scopeDaily(Builder $query): void
     {
         $query->where('is_catch_up', false);
     }
@@ -77,6 +99,8 @@ class GameLog extends Model
 
     /**
      * Get the word asked in the sentence completion review.
+     *
+     * @return BelongsTo<Word, $this>
      */
     public function sentenceWord(): BelongsTo
     {
@@ -85,6 +109,8 @@ class GameLog extends Model
 
     /**
      * Get the sentence asked in the review (null means the word's example).
+     *
+     * @return BelongsTo<Sentence, $this>
      */
     public function sentence(): BelongsTo
     {
@@ -93,6 +119,8 @@ class GameLog extends Model
 
     /**
      * Get the user that owns the game log.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -101,6 +129,8 @@ class GameLog extends Model
 
     /**
      * Get the word that was played in the game log.
+     *
+     * @return BelongsTo<Word, $this>
      */
     public function word(): BelongsTo
     {

@@ -3,8 +3,8 @@
 namespace App\Livewire\Auth;
 
 use App\Concerns\PasswordValidationRules;
-use App\Models\PasswordResetCode;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
@@ -73,7 +73,7 @@ class ResetPasswordWithCode extends Component
         $this->redirectRoute('login');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.auth.reset-password-with-code');
     }

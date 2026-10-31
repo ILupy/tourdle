@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Actions\BuyCharacter;
 use App\Enums\Character;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -16,7 +17,7 @@ class Market extends Component
     /**
      * Get the characters the user owns, keyed by their value.
      *
-     * @return array<string, true>
+     * @return array<string, bool>
      */
     #[Computed]
     public function ownedCharacters(): array
@@ -54,7 +55,7 @@ class Market extends Component
         Flux::toast(text: "{$character->label()} kuşanıldı.");
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.market');
     }

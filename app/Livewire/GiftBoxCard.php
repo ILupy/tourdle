@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\OpenGiftBox;
 use App\Models\GiftBox;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Renderless;
@@ -12,6 +13,10 @@ use Livewire\Component;
 /**
  * Tordi's daily gift box on the game page. The opening animation runs in the
  * browser, so opening the box does not re-render the component.
+ *
+ * @property-read GiftBox|null $todayBox
+ * @property-read int $streak
+ * @property-read string $tier
  */
 class GiftBoxCard extends Component
 {
@@ -32,7 +37,7 @@ class GiftBoxCard extends Component
             ->latest('opened_on')
             ->first();
 
-        return $lastBox?->streak ?? 0;
+        return $lastBox->streak ?? 0;
     }
 
     /**
@@ -41,7 +46,7 @@ class GiftBoxCard extends Component
     #[Computed]
     public function tier(): string
     {
-        return $this->todayBox?->tier ?? GiftBox::tierForStreak($this->streak + 1);
+        return $this->todayBox->tier ?? GiftBox::tierForStreak($this->streak + 1);
     }
 
     /**
@@ -66,7 +71,7 @@ class GiftBoxCard extends Component
         return ['shells' => $box->shells, 'golden' => $box->is_golden, 'tier' => $box->tier, 'streak' => $box->streak];
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.gift-box-card');
     }

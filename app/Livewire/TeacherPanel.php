@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\Word;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -185,7 +186,7 @@ class TeacherPanel extends Component
         $totals = User::students()->selectRaw('department, COUNT(*) as students, SUM(total_points) as shells')
             ->groupBy('department')
             ->get()
-            ->keyBy(fn (User $user): string => $user->department?->value ?? '');
+            ->keyBy(fn (User $user): string => $user->department->value ?? '');
 
         return collect(Department::cases())->map(function (Department $department) use ($totals): array {
             $students = (int) ($totals[$department->value]->students ?? 0);
@@ -217,7 +218,7 @@ class TeacherPanel extends Component
         $this->editingPlayedWord = $word->game_logs_count > 0;
         $this->word = $word->word;
         $this->publishDate = $word->publish_date->toDateString();
-        $this->category = $word->category?->value ?? '';
+        $this->category = $word->category->value ?? '';
         $this->hint = (string) $word->hint;
         $this->translation = (string) $word->translation;
         $this->example = (string) $word->example;
@@ -247,7 +248,7 @@ class TeacherPanel extends Component
         ]);
 
         $word = $this->editingWordId ? Word::findOrFail($this->editingWordId) : new Word;
-        $previousDate = $word->publish_date;
+        $previousDate = $word->exists ? $word->publish_date : null;
 
         if ($this->editingPlayedWord) {
             $validated['word'] = $word->word;
@@ -338,7 +339,7 @@ class TeacherPanel extends Component
         return $query->where('status', '!=', GameStatus::InProgress);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.teacher-panel');
     }

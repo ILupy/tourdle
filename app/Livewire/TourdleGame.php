@@ -9,6 +9,7 @@ use App\Enums\WordCategory;
 use App\Models\GameLog;
 use App\Models\Word;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,13 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+/**
+ * @property-read list<list<array{letter: string, status: LetterStatus}>> $rows
+ * @property-read string $resultGrid
+ * @property-read array{played: int, wins: int, winRate: int, streak: int} $stats
+ * @property-read array<string, mixed>|null $classResults
+ * @property-read string $resultTitle
+ */
 class TourdleGame extends Component
 {
     public const MAX_ATTEMPTS = 6;
@@ -425,8 +433,8 @@ class TourdleGame extends Component
         $winners = $logs->where('status', GameStatus::Won);
         $distribution = collect(range(1, self::MAX_ATTEMPTS))
             ->mapWithKeys(fn (int $attempt): array => [$attempt => $winners->where('attempts', $attempt)->count()])
-            ->put('X', $logs->where('status', GameStatus::Lost)->count())
             ->all();
+        $distribution['X'] = $logs->where('status', GameStatus::Lost)->count();
 
         $won = $this->status === GameStatus::Won->value;
         $attempts = count($this->guesses);
@@ -488,7 +496,7 @@ class TourdleGame extends Component
                     ['%'.(int) round($results['won'] / $results['played'] * 100), 'başarı'],
                     [$results['won'] > 0 ? (string) $results['average'] : '—', 'ort. deneme'],
                 ],
-                'distribution' => collect($results['distribution'])
+                'distribution' => collect((array) $results['distribution'])
                     ->map(fn (int $count, int|string $attempt): array => [$attempt, $count, (string) $results['mine'] === (string) $attempt])
                     ->values()
                     ->all(),
@@ -707,7 +715,7 @@ class TourdleGame extends Component
         return $isRecentPastWord && (! $gameLog || $gameLog->is_catch_up);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.tourdle-game')
             ->title($this->isCatchUp ? 'Kaçırılan gün · '.$this->wordOfTheDay->publish_date->translatedFormat('j F') : 'Günün Kelimesi');

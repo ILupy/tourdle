@@ -44,7 +44,7 @@ enum Character: string
      * its eyes (row 3), the sleepy guest's drooping nightcap must not pull the
      * crown sideways.
      *
-     * @var array<string, array{int, float}>
+     * @var array<string, array{int, int}>
      */
     public const CROWN_ANCHORS = [
         'crab' => [-2, 16],

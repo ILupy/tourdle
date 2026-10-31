@@ -4,16 +4,41 @@ namespace App\Models;
 
 use App\Enums\Character;
 use App\Enums\Department;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
+/**
+ * @property int $id
+ * @property string $student_no
+ * @property string $name_surname
+ * @property string $password
+ * @property string|null $two_factor_secret
+ * @property string|null $two_factor_recovery_codes
+ * @property Carbon|null $two_factor_confirmed_at
+ * @property Department|null $department
+ * @property int $total_shells
+ * @property int $total_points
+ * @property Character $selected_character
+ * @property bool $is_teacher
+ * @property bool $is_admin
+ * @property bool $is_demo
+ * @property bool $admin_on_leaderboard
+ * @property Carbon|null $disabled_at
+ * @property Carbon|null $last_login_at
+ * @property string|null $remember_token
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class User extends Authenticatable
 {
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     protected $fillable = [
@@ -170,26 +195,41 @@ class User extends Authenticatable
             || $this->characterPurchases()->where('character', $character->value)->exists();
     }
 
+    /**
+     * @return HasMany<GiftBox, $this>
+     */
     public function giftBoxes(): HasMany
     {
         return $this->hasMany(GiftBox::class);
     }
 
+    /**
+     * @return HasMany<CharacterPurchase, $this>
+     */
     public function characterPurchases(): HasMany
     {
         return $this->hasMany(CharacterPurchase::class);
     }
 
+    /**
+     * @return HasMany<LoginActivity, $this>
+     */
     public function loginActivities(): HasMany
     {
         return $this->hasMany(LoginActivity::class);
     }
 
+    /**
+     * @return HasMany<PasswordResetCode, $this>
+     */
     public function passwordResetCodes(): HasMany
     {
         return $this->hasMany(PasswordResetCode::class);
     }
 
+    /**
+     * @return HasMany<GameLog, $this>
+     */
     public function gameLogs(): HasMany
     {
         return $this->hasMany(GameLog::class);

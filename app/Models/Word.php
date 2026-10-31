@@ -3,12 +3,33 @@
 namespace App\Models;
 
 use App\Enums\WordCategory;
+use Database\Factories\WordFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $word
+ * @property int $length
+ * @property WordCategory|null $category
+ * @property string|null $hint
+ * @property string|null $translation
+ * @property string|null $example
+ * @property Carbon $publish_date
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read int|null $game_logs_count
+ * @property int|null $plays_count Only with the teacher statistics (withCount).
+ * @property int|null $wins_count Only with the teacher statistics (withCount).
+ * @property int|null $tordi_count Only with the teacher statistics (withCount).
+ * @property float|null $average_attempts Only with the teacher statistics (withAvg).
+ * @property int|null $win_rate Only with the teacher statistics.
+ */
 class Word extends Model
 {
+    /** @use HasFactory<WordFactory> */
     use HasFactory;
 
     protected $fillable = ['word', 'length', 'category', 'hint', 'translation', 'example', 'publish_date'];
@@ -113,6 +134,8 @@ class Word extends Model
 
     /**
      * Get the extra fill-in-the-blank sentences of the word.
+     *
+     * @return HasMany<Sentence, $this>
      */
     public function sentences(): HasMany
     {
@@ -129,6 +152,8 @@ class Word extends Model
 
     /**
      * Get the game logs played for this word.
+     *
+     * @return HasMany<GameLog, $this>
      */
     public function gameLogs(): HasMany
     {

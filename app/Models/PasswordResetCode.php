@@ -2,15 +2,31 @@
 
 namespace App\Models;
 
+use Database\Factories\PasswordResetCodeFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string|null $code_hash
+ * @property string|null $code
+ * @property int|null $issued_by
+ * @property Carbon|null $issued_at
+ * @property Carbon|null $expires_at
+ * @property int $failed_attempts
+ * @property Carbon|null $used_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class PasswordResetCode extends Model
 {
+    /** @use HasFactory<PasswordResetCodeFactory> */
     use HasFactory, MassPrunable;
 
     public const VALID_FOR_HOURS = 24;
@@ -128,6 +144,8 @@ class PasswordResetCode extends Model
 
     /**
      * Get the student the code belongs to.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -136,6 +154,8 @@ class PasswordResetCode extends Model
 
     /**
      * Get the teacher who issued the code.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function issuer(): BelongsTo
     {
