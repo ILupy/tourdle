@@ -99,6 +99,13 @@ it('grows the board one row at a time so the keyboard moves down gently', functi
     expect(substr_count($component->html(), 'data-empty-row'))->toBe(0);
 });
 
+it('marks the box for the next letter in green and stops double-tap zoom', function () {
+    Livewire::test(TourdleGame::class)
+        ->assertSeeHtml("'border-emerald-500! ring-2 ring-emerald-200 dark:ring-emerald-900': letters().length === 0");
+
+    expect(file_get_contents(resource_path('css/app.css')))->toContain('touch-action: manipulation');
+});
+
 it('records an incorrect guess', function () {
     guess(Livewire::test(TourdleGame::class), 'HOTEL')
         ->assertHasNoErrors()

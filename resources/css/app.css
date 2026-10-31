@@ -392,3 +392,8 @@ select:focus[data-flux-control] {
 .pixel-art-half {
     image-rendering: auto;
 }
+
+/* Hızlı yazarken çift dokunma ekranı yakınlaştırmasın (iki parmakla yakınlaştırma açık kalır). */
+html {
+    touch-action: manipulation;
+}

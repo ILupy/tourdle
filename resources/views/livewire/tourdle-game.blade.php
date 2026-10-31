@@ -140,7 +140,7 @@
                             class="{{ $tileClasses }} border-2 transition-transform duration-100 {{ $revealedLetter ? 'border-blue-500 text-blue-500' : 'border-zinc-300 dark:border-zinc-700 dark:text-white' }}"
                             x-bind:class="{
                                 'border-zinc-500 dark:border-zinc-400 text-zinc-900! dark:text-white! scale-105': letterAt({{ $i }}),
-                                'border-blue-500! ring-2 ring-blue-200 dark:ring-blue-900': letters().length === {{ $i }},
+                                'border-emerald-500! ring-2 ring-emerald-200 dark:ring-emerald-900': letters().length === {{ $i }},
                             }"
                         >
                             <span class="{{ $letterClasses }}" x-text="letterAt({{ $i }}) || @js($revealedLetter)">{{ $revealedLetter }}</span>
