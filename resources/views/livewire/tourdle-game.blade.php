@@ -187,7 +187,7 @@
                         </p>
                         <div class="flex shrink-0 gap-1" aria-label="{{ count($guesses) }} / {{ $this::TORDI_UNLOCK_ATTEMPTS }} tahmin">
                             @for ($i = 0; $i < $this::TORDI_UNLOCK_ATTEMPTS; $i++)
-                                <span @class(['size-2.5 rounded-full', 'bg-blue-500' => $i < count($guesses), 'bg-zinc-200 dark:bg-zinc-700' => $i >= count($guesses)])></span>
+                                <span @class(['size-2.5 rounded-full', 'bg-emerald-500' => $i < count($guesses), 'bg-zinc-200 dark:bg-zinc-700' => $i >= count($guesses)])></span>
                             @endfor
                         </div>
                     </div>

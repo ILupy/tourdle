@@ -106,6 +106,11 @@ it('marks the box for the next letter in green and stops double-tap zoom', funct
     expect(file_get_contents(resource_path('css/app.css')))->toContain('touch-action: manipulation');
 });
 
+it('fills the Tordi progress dots in green', function () {
+    guess(Livewire::test(TourdleGame::class), 'HOTEL')
+        ->assertSeeHtml('size-2.5 rounded-full bg-emerald-500');
+});
+
 it('records an incorrect guess', function () {
     guess(Livewire::test(TourdleGame::class), 'HOTEL')
         ->assertHasNoErrors()
