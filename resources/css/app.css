@@ -414,12 +414,12 @@ svg {
 
 /* ---------- Tahmin edilen satır: kutucuklar sırayla döner, rengi dönüşün ortasında belirir ---------- */
 :root {
-    --tile-cover-border: #71717a;
+    --tile-cover-border: #a1a1aa;
     --tile-cover-text: #18181b;
 }
 
 .dark {
-    --tile-cover-border: #a1a1aa;
+    --tile-cover-border: #52525b;
     --tile-cover-text: #ffffff;
 }
 
