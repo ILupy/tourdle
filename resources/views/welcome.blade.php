@@ -11,7 +11,7 @@
                 [['T', 'correct'], ['O', 'correct'], ['U', 'correct'], ['R', 'correct'], ['I', 'correct'], ['S', 'correct'], ['T', 'correct']],
             ];
             $tileColors = [
-                'correct' => 'bg-green-500 border-green-600',
+                'correct' => 'bg-emerald-500 border-emerald-600',
                 'present' => 'bg-amber-500 border-amber-600',
                 'absent' => 'bg-zinc-500/60 border-zinc-600/60',
             ];
@@ -81,7 +81,7 @@
                     <div class="relative z-20 mx-6 rounded-3xl bg-[#002447]/90 p-5 shadow-2xl ring-1 ring-white/10 sm:p-6">
                         <div class="mb-4 flex items-center justify-between">
                             <span class="rounded-full bg-[#FFCC00] px-2.5 py-1 text-[11px] font-bold text-[#002447]">7 HARF</span>
-                            <span class="rounded-full bg-violet-500/20 px-2.5 py-1 text-[11px] font-semibold text-violet-200"><x-tourdle.pixel-icon name="suitcase" /> Travel</span>
+                            <span class="rounded-full bg-blue-500/20 px-2.5 py-1 text-[11px] font-semibold text-blue-200"><x-tourdle.pixel-icon name="suitcase" /> Travel</span>
                         </div>
                         <p class="mb-4 text-sm text-blue-100/90"><x-tourdle.pixel-icon name="bulb" /> A person who visits other places on holiday.</p>
 
@@ -97,7 +97,7 @@
                     </div>
 
                     <div class="absolute -right-2 top-24 z-30 rotate-6 animate-float rounded-2xl bg-white px-3 py-2 text-sm font-black text-[#002447] shadow-xl sm:-right-6">+80 <x-tourdle.pixel-icon name="shell" /></div>
-                    <div class="absolute -left-3 top-36 z-30 -rotate-3 animate-float rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 px-3 py-2 text-sm font-black text-white shadow-xl shadow-fuchsia-900/30 ring-2 ring-white/30 [animation-delay:-1.1s] sm:-left-10">
+                    <div class="absolute -left-3 top-36 z-30 -rotate-3 animate-float rounded-2xl bg-gradient-to-br from-blue-700 to-blue-500 px-3 py-2 text-sm font-black text-white shadow-xl shadow-blue-900/30 ring-2 ring-white/30 [animation-delay:-1.1s] sm:-left-10">
                         +80 <x-tourdle.pixel-icon name="star" /> Puan
                         <span class="absolute -right-1.5 -top-2 text-xs"><x-tourdle.pixel-icon name="sparkle" /></span>
                     </div>
@@ -150,7 +150,7 @@
         </section>
 
         {{-- İletişim --}}
-        <section id="iletisim" class="relative overflow-hidden bg-gradient-to-b from-zinc-50 to-sky-50 py-16 text-zinc-800 sm:py-20">
+        <section id="iletisim" class="relative overflow-hidden bg-gradient-to-b from-zinc-50 to-blue-50 py-16 text-zinc-800 sm:py-20">
             {{-- Süzülen süsler --}}
             <span class="pointer-events-none absolute left-[8%] top-16 hidden animate-float text-4xl opacity-70 sm:block"><x-tourdle.pixel-icon name="shell" :size="64" /></span>
             <span class="pointer-events-none absolute right-[10%] top-24 hidden animate-float text-3xl opacity-70 [animation-delay:-1.4s] sm:block"><x-tourdle.pixel-icon name="mail" /></span>
@@ -166,7 +166,7 @@
                     <h2 class="mt-4 text-3xl font-black tracking-tight text-[#002447] sm:text-4xl">Bize yaz, Tordi iletsin!</h2>
                     <p class="mt-3 max-w-xl text-zinc-500">Şifreni mi unuttun, bir sorun mu var ya da bir önerin mi var? Konunu seç, mesajını yaz; e-postanı senin için hazırlayalım.</p>
                 </div>
-                <x-tourdle.contact-panel heading="İletişim" class="shadow-xl shadow-sky-900/5" />
+                <x-tourdle.contact-panel heading="İletişim" class="shadow-xl shadow-blue-900/5" />
             </div>
         </section>
 

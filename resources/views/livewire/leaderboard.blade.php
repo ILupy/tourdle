@@ -10,7 +10,7 @@
             $podiumStyles = [
                 ['order' => 'order-2', 'column' => 'h-28 from-[#FFCC00] to-amber-500 text-[#002447]', 'avatar' => 96, 'medal' => 'medal-gold'],
                 ['order' => 'order-1', 'column' => 'h-20 from-zinc-200 to-zinc-400 text-zinc-800', 'avatar' => 64, 'medal' => 'medal-silver'],
-                ['order' => 'order-3', 'column' => 'h-14 from-orange-200 to-orange-400 text-orange-950', 'avatar' => 64, 'medal' => 'medal-bronze'],
+                ['order' => 'order-3', 'column' => 'h-14 from-amber-200 to-amber-400 text-amber-950', 'avatar' => 64, 'medal' => 'medal-bronze'],
             ];
             $topDepartmentPoints = max(max($this->departmentStandings ?: [0]), 1);
         @endphp

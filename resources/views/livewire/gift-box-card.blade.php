@@ -8,23 +8,23 @@
     $barClasses = [
         'card' => [
             'normal' => ['done' => 'bg-white', 'waiting' => 'bg-white/25'],
-            'silver' => ['done' => 'bg-gradient-to-r from-slate-100 to-slate-300', 'waiting' => 'bg-slate-300/60'],
+            'silver' => ['done' => 'bg-gradient-to-r from-zinc-100 to-zinc-300', 'waiting' => 'bg-zinc-300/60'],
             'gold' => ['done' => 'bg-gradient-to-r from-yellow-200 to-amber-400', 'waiting' => 'bg-[#FFCC00]/60'],
         ],
         'plain' => [
             'normal' => ['done' => 'bg-zinc-700 dark:bg-zinc-300', 'waiting' => 'bg-zinc-200 dark:bg-zinc-700'],
-            'silver' => ['done' => 'bg-gradient-to-r from-slate-300 to-slate-500', 'waiting' => 'bg-slate-300/60 dark:bg-slate-500/40'],
+            'silver' => ['done' => 'bg-gradient-to-r from-zinc-300 to-zinc-500', 'waiting' => 'bg-zinc-300/60 dark:bg-zinc-500/40'],
             'gold' => ['done' => 'bg-gradient-to-r from-yellow-300 to-amber-500', 'waiting' => 'bg-amber-300/60 dark:bg-amber-500/40'],
         ],
     ];
     $cardClasses = [
-        'gold' => 'bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 shadow-amber-900/20 ring-white/30',
-        'silver' => 'bg-gradient-to-r from-slate-500 via-slate-400 to-zinc-500 shadow-slate-900/20 ring-white/40',
+        'gold' => 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 shadow-amber-900/20 ring-white/30',
+        'silver' => 'bg-gradient-to-r from-zinc-500 via-zinc-400 to-zinc-500 shadow-zinc-900/20 ring-white/40',
         'normal' => 'bg-gradient-to-r from-[#002447] via-[#0b4f8a] to-[#1d6fb8] shadow-blue-950/20 ring-white/10',
     ];
     $modalClasses = [
-        'gold' => 'bg-gradient-to-b from-amber-400 via-yellow-500 to-orange-500 ring-white/40',
-        'silver' => 'bg-gradient-to-b from-slate-400 via-slate-500 to-zinc-600 ring-white/40',
+        'gold' => 'bg-gradient-to-b from-amber-400 via-yellow-500 to-amber-500 ring-white/40',
+        'silver' => 'bg-gradient-to-b from-zinc-400 via-zinc-500 to-zinc-600 ring-white/40',
         'normal' => 'bg-gradient-to-b from-[#002447] via-[#0b4f8a] to-[#1d6fb8] ring-white/15',
     ];
     $streak = $todayBox ? $this->streak : $this->streak + 1;
@@ -294,7 +294,7 @@
         <div x-show="state === 'done'" x-cloak class="relative overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
             <div class="pointer-events-none absolute -right-8 -top-10 size-32 rounded-full bg-[#FFCC00]/15 blur-2xl"></div>
             <div class="relative flex items-center gap-4">
-                <div class="grid size-16 shrink-0 place-items-center rounded-2xl ring-1" x-bind:class="{ gold: 'bg-amber-100 ring-amber-200 dark:bg-amber-950 dark:ring-amber-900', silver: 'bg-slate-100 ring-slate-300 dark:bg-slate-800 dark:ring-slate-600', normal: 'bg-sky-50 ring-sky-200 dark:bg-sky-950 dark:ring-sky-900' }[tier]">
+                <div class="grid size-16 shrink-0 place-items-center rounded-2xl ring-1" x-bind:class="{ gold: 'bg-amber-100 ring-amber-200 dark:bg-amber-950 dark:ring-amber-900', silver: 'bg-zinc-100 ring-zinc-300 dark:bg-zinc-800 dark:ring-zinc-600', normal: 'bg-blue-50 ring-blue-200 dark:bg-blue-950 dark:ring-blue-900' }[tier]">
                     @foreach (['normal', 'silver', 'gold'] as $pixelTier)
                         <span x-show="tier === '{{ $pixelTier }}'" @if ($pixelTier !== $tier) x-cloak @endif>
                             <x-tourdle.pixel-gift :tier="$pixelTier" />

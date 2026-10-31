@@ -1,7 +1,7 @@
 <div class="w-full max-w-md">
     @if ($sentence)
         <div
-            class="mt-6 overflow-hidden rounded-[2rem] bg-white text-zinc-800 shadow-xl shadow-emerald-900/10 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-black/30 dark:ring-zinc-800"
+            class="mt-6 overflow-hidden rounded-[2rem] bg-white text-zinc-800 shadow-xl shadow-blue-900/10 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-black/30 dark:ring-zinc-800"
             x-data="{
                 showHint: false,
                 speak(text) {
@@ -15,12 +15,12 @@
             }"
         >
             {{-- Başlık --}}
-            <div class="relative overflow-hidden bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-4 text-white dark:from-emerald-700 dark:to-teal-700">
+            <div class="relative overflow-hidden bg-gradient-to-r from-blue-900 via-blue-800 to-blue-700 px-6 py-4 text-white">
                 <div class="pointer-events-none absolute -right-6 -top-10 size-28 rounded-full bg-white/15"></div>
                 <div class="relative flex items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2 text-lg font-black tracking-tight"><x-tourdle.pixel-icon name="speech" :inline="false" /> Fill in the blank</div>
-                        <div class="text-xs text-emerald-50">Cümle Tamamlama · Öğrendiğin bir kelimeyi hatırla</div>
+                        <div class="text-xs text-blue-100/80">Cümle Tamamlama · Öğrendiğin bir kelimeyi hatırla</div>
                     </div>
                     <span class="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold ring-1 ring-white/40">+{{ \App\Models\GameLog::SENTENCE_BONUS_SHELLS }} Shells</span>
                 </div>
@@ -28,11 +28,11 @@
 
             <div class="px-6 pb-6 pt-5">
                 {{-- Cümle --}}
-                <div class="rounded-2xl bg-emerald-50/60 px-4 py-5 text-center dark:bg-emerald-950/40">
+                <div class="rounded-2xl bg-blue-50/60 px-4 py-5 text-center dark:bg-blue-950/40">
                     <p class="text-xl leading-loose text-zinc-800 dark:text-zinc-100">
                         {{ $sentenceBefore }}<span @class([
                             'mx-1 inline-block rounded-lg px-2 align-baseline font-bold transition',
-                            'min-w-24 border-b-4 border-dashed border-emerald-400 bg-white text-transparent dark:bg-zinc-800' => ! $solution,
+                            'min-w-24 border-b-4 border-dashed border-blue-400 bg-white text-transparent dark:bg-zinc-800' => ! $solution,
                             'bg-emerald-500 text-white' => $solution && $answeredCorrectly,
                             'bg-amber-400 text-white' => $solution && ! $answeredCorrectly,
                         ])>{{ $solution ? $solution['match'] : '?' }}</span>{{ $sentenceAfter }}
@@ -42,7 +42,7 @@
                 {{-- İpucu --}}
                 @if ($hint && ! $solution)
                     <div class="mt-3 text-center">
-                        <button type="button" x-show="! showHint" x-on:click="showHint = true" class="text-sm font-semibold text-emerald-600 hover:underline dark:text-emerald-400"><x-tourdle.pixel-icon name="bulb" /> İpucu göster</button>
+                        <button type="button" x-show="! showHint" x-on:click="showHint = true" class="text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"><x-tourdle.pixel-icon name="bulb" /> İpucu göster</button>
                         <p x-show="showHint" x-cloak x-transition class="text-sm text-zinc-500 dark:text-zinc-400"><x-tourdle.pixel-icon name="bulb" /> {{ $hint }}</p>
                     </div>
                 @endif
@@ -63,7 +63,7 @@
                             @disabled($solution)
                             @class([
                                 'group flex items-center gap-3 rounded-2xl border-2 px-3 py-3 text-left text-zinc-800 transition dark:text-zinc-100',
-                                'border-zinc-200 bg-white hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-emerald-500' => ! $solution,
+                                'border-zinc-200 bg-white hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-blue-500' => ! $solution,
                                 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60' => $isAnswer,
                                 'border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/50' => $isWrongChoice,
                                 'border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/60' => $isMuted,
@@ -71,7 +71,7 @@
                         >
                             <span @class([
                                 'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-black',
-                                'bg-zinc-100 text-zinc-500 group-hover:bg-emerald-500 group-hover:text-white dark:bg-zinc-700 dark:text-zinc-300' => ! $solution,
+                                'bg-zinc-100 text-zinc-500 group-hover:bg-blue-500 group-hover:text-white dark:bg-zinc-700 dark:text-zinc-300' => ! $solution,
                                 'bg-emerald-500 text-white' => $isAnswer,
                                 'bg-red-400 text-white' => $isWrongChoice,
                                 'bg-zinc-200 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-300' => $isMuted,

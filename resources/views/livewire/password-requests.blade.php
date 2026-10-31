@@ -70,7 +70,7 @@
                         [$label, $classes] = match (true) {
                             $recentCode->wasUsedByStudent() => ['Kullanıldı', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'],
                             $recentCode->used_at !== null => ['Kapandı', 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'],
-                            $recentCode->failed_attempts >= \App\Models\PasswordResetCode::MAX_FAILED_ATTEMPTS => ['Kilitlendi', 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'],
+                            $recentCode->failed_attempts >= \App\Models\PasswordResetCode::MAX_FAILED_ATTEMPTS => ['Kilitlendi', 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'],
                             $recentCode->expires_at->isPast() => ['Süresi doldu', 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'],
                             default => ['Bekliyor', 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'],
                         };

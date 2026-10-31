@@ -236,7 +236,7 @@
                         <div class="mt-4 grid grid-cols-3 gap-2">
                             <button type="button" x-on:click="repeatLater()" class="rounded-xl bg-amber-500 py-3 font-bold text-white hover:bg-amber-600"><x-tourdle.pixel-icon name="refresh" /> Tekrar</button>
                             <button type="button" x-on:click="speak(card.word.toLowerCase())" class="rounded-xl bg-white/90 py-3 font-bold text-[#003366] hover:bg-white"><x-tourdle.pixel-icon name="speaker" /> Dinle</button>
-                            <button type="button" x-on:click="markKnown()" class="rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700"><x-tourdle.pixel-icon name="check" /> Biliyorum</button>
+                            <button type="button" x-on:click="markKnown()" class="rounded-xl bg-emerald-600 py-3 font-bold text-white hover:bg-emerald-700"><x-tourdle.pixel-icon name="check" /> Biliyorum</button>
                         </div>
                     </div>
                 </template>

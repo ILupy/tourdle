@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-8">
     @if ($submitted)
         <div class="text-center">
-            <div class="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-100 text-3xl dark:bg-emerald-950"><x-tourdle.pixel-icon name="mail" /></div>
+            <div class="mx-auto flex size-16 items-center justify-center rounded-2xl bg-blue-100 text-3xl dark:bg-blue-950"><x-tourdle.pixel-icon name="mail" /></div>
             <h1 class="mt-5 text-2xl font-black tracking-tight text-zinc-900 dark:text-white">Talebin alındı!</h1>
             <p class="mt-3 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
                 Bilgilerin doğruysa talebin öğretmenlerine iletildi. Öğretmenin sana <strong class="text-zinc-700 dark:text-zinc-200">6 haneli bir kod</strong> verecek.

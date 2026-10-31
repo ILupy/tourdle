@@ -25,6 +25,19 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
+    /* Marka skalası: uygulamadaki her "blue" tonu ÇOMÜ lacivertinden (#003366 = blue-800) türetilir. */
+    --color-blue-50: #eef5fc;
+    --color-blue-100: #d9e8f7;
+    --color-blue-200: #b6d2ef;
+    --color-blue-300: #86b4e2;
+    --color-blue-400: #4f8fd0;
+    --color-blue-500: #2f7cc6;
+    --color-blue-600: #1d64a8;
+    --color-blue-700: #0b4f8a;
+    --color-blue-800: #003366;
+    --color-blue-900: #002447;
+    --color-blue-950: #001a33;
+
     --color-accent: var(--color-neutral-800);
     --color-accent-content: var(--color-neutral-800);
     --color-accent-foreground: var(--color-white);

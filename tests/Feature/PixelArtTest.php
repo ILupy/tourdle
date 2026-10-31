@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\WordCategory;
 use Illuminate\Support\Facades\Process;
 use Illuminate\View\ViewException;
 
@@ -59,4 +60,19 @@ it('uses no emoji in the pages, only pixel art (the shared result grid stays pla
 
         expect(preg_match($emoji, $contents))->toBe(0, "Emoji found in {$file}");
     }
+});
+
+it('keeps the pages on one colour scale', function () {
+    $offScale = '/\b(?:bg|text|ring|border|from|via|to|shadow|decoration)-(?:violet|purple|indigo|sky|cyan|teal|fuchsia|pink|orange|rose|lime|green|stone|slate|neutral|gray)-\d{2,3}\b/';
+
+    $files = collect(new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))))
+        ->filter(fn (SplFileInfo $file): bool => str_ends_with($file->getFilename(), '.blade.php'))
+        ->merge(glob(app_path('Enums/*.php')));
+
+    foreach ($files as $file) {
+        expect(preg_match($offScale, file_get_contents((string) $file)))->toBe(0, "Off-scale colour in {$file}");
+    }
+
+    expect(WordCategory::cases())
+        ->each(fn ($category) => $category->badgeClasses()->toBe(WordCategory::FrontOffice->badgeClasses()));
 });

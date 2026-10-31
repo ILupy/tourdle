@@ -3,7 +3,7 @@
     <div class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-zinc-200/80 lg:col-span-2 dark:bg-zinc-900 dark:ring-zinc-800">
         <div class="mb-3 flex items-center justify-between gap-2 px-1">
             <h2 class="font-bold text-zinc-900 dark:text-white">Kelimeler</h2>
-            <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><x-tourdle.pixel-icon name="speech" /> {{ $this->totalSentences }} cümle</span>
+            <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300"><x-tourdle.pixel-icon name="speech" /> {{ $this->totalSentences }} cümle</span>
         </div>
 
         <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Kelime ara..." size="sm" clearable />

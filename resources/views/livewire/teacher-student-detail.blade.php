@@ -51,13 +51,13 @@
 
     {{-- İstatistikler --}}
     <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <x-tourdle.stat-card icon="gamepad" tone="violet" label="Oynanan" :value="$this->stats['played']" />
-        <x-tourdle.stat-card icon="trophy" tone="green" label="Başarı" :value="'%'.$this->stats['winRate'].' ('.$this->stats['wins'].')'" />
-        <x-tourdle.stat-card icon="target" tone="zinc" label="Ort. deneme" :value="$this->stats['averageAttempts'] ?: '—'" />
-        <x-tourdle.stat-card icon="fire" tone="amber" label="Güncel seri" :value="$this->stats['streak'].' gün'" />
-        <x-tourdle.stat-card icon="speech" tone="rose" label="Cümle başarısı" :value="'%'.$this->stats['sentenceRate'].' ('.$this->stats['sentences'].')'" />
-        <x-tourdle.stat-card icon="tordi" tone="green" label="Tordi kullanımı" :value="$this->stats['tordi']" />
-        <x-tourdle.stat-card icon="unlock" tone="blue" label="Giriş sayısı" :value="$student->loginActivities()->count()" />
+        <x-tourdle.stat-card icon="gamepad" label="Oynanan" :value="$this->stats['played']" />
+        <x-tourdle.stat-card icon="trophy" label="Başarı" :value="'%'.$this->stats['winRate'].' ('.$this->stats['wins'].')'" />
+        <x-tourdle.stat-card icon="target" label="Ort. deneme" :value="$this->stats['averageAttempts'] ?: '—'" />
+        <x-tourdle.stat-card icon="fire" label="Güncel seri" :value="$this->stats['streak'].' gün'" />
+        <x-tourdle.stat-card icon="speech" label="Cümle başarısı" :value="'%'.$this->stats['sentenceRate'].' ('.$this->stats['sentences'].')'" />
+        <x-tourdle.stat-card icon="tordi" label="Tordi kullanımı" :value="$this->stats['tordi']" />
+        <x-tourdle.stat-card icon="unlock" label="Giriş sayısı" :value="$student->loginActivities()->count()" />
         <div class="flex items-center justify-center rounded-2xl bg-white p-3 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
             @if ($issuedCode)
                 <div class="text-center">
@@ -81,14 +81,14 @@
                         <div @class([
                             'flex size-9 shrink-0 items-center justify-center rounded-xl text-sm',
                             'bg-emerald-100 dark:bg-emerald-950' => $game->status === \App\Enums\GameStatus::Won,
-                            'bg-rose-100 dark:bg-rose-950' => $game->status === \App\Enums\GameStatus::Lost,
+                            'bg-red-100 dark:bg-red-950' => $game->status === \App\Enums\GameStatus::Lost,
                             'bg-zinc-100 dark:bg-zinc-800' => $game->status === \App\Enums\GameStatus::InProgress,
                         ])><x-tourdle.pixel-icon :name="match ($game->status) { \App\Enums\GameStatus::Won => 'check', \App\Enums\GameStatus::Lost => 'cross', default => 'hourglass' }" :inline="false" /></div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 truncate font-bold tracking-wide text-zinc-900 dark:text-white">
                                 {{ $game->word?->word ?? '—' }}
                                 @if ($game->is_catch_up)
-                                    <span class="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold tracking-normal text-violet-700 dark:bg-violet-950 dark:text-violet-300"><x-tourdle.pixel-icon name="clock" /> telafi</span>
+                                    <span class="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold tracking-normal text-blue-700 dark:bg-blue-950 dark:text-blue-300"><x-tourdle.pixel-icon name="clock" /> telafi</span>
                                 @endif
                             </div>
                             <div class="truncate text-xs text-zinc-500">

@@ -88,7 +88,7 @@
     data-contact-email="{{ $email }}"
 >
     <div class="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-[#FFCC00]/15 blur-2xl"></div>
-    <div class="pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-sky-400/10 blur-2xl"></div>
+    <div class="pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-blue-400/10 blur-2xl"></div>
 
     {{-- Başlık --}}
     <div class="relative flex flex-wrap items-center justify-between gap-3">
@@ -154,10 +154,10 @@
                 rows="4"
                 placeholder="Sorunu ya da önerini buraya yaz..."
                 class="w-full rounded-xl border-0 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-900 ring-1 transition focus:bg-white focus:ring-2 dark:bg-zinc-800 dark:text-white"
-                x-bind:class="shaking ? 'ring-rose-400 focus:ring-rose-400' : 'ring-zinc-200 focus:ring-[#003366] dark:ring-zinc-700 dark:focus:ring-[#FFCC00]'"
+                x-bind:class="shaking ? 'ring-red-400 focus:ring-red-400' : 'ring-zinc-200 focus:ring-[#003366] dark:ring-zinc-700 dark:focus:ring-[#FFCC00]'"
             ></textarea>
         </label>
-        <p x-show="shaking" x-cloak x-transition class="mt-1 text-xs font-semibold text-rose-500">Adını ve en az <span x-text="minLength"></span> karakterlik bir mesaj yazmalısın.</p>
+        <p x-show="shaking" x-cloak x-transition class="mt-1 text-xs font-semibold text-red-500">Adını ve en az <span x-text="minLength"></span> karakterlik bir mesaj yazmalısın.</p>
 
         <div x-show="topic === 'password'" x-cloak x-transition class="mt-3 flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
             <span class="text-base"><x-tourdle.pixel-icon name="key" /></span>

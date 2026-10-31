@@ -20,9 +20,9 @@
                     ihtiyacın olacak yüzlerce kelimeyi öğrenmiş olursun. <x-tourdle.pixel-icon name="suitcase" />
                 </p>
             </div>
-            <div class="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-100 p-6 text-center ring-1 ring-emerald-200 dark:from-emerald-950 dark:to-teal-950 dark:ring-emerald-900">
+            <div class="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-blue-50 to-blue-100 p-6 text-center ring-1 ring-blue-200 dark:from-blue-950 dark:to-blue-950 dark:ring-blue-900">
                 <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-28 w-auto drop-shadow-lg">
-                <p class="mt-3 text-sm font-semibold text-emerald-900 dark:text-emerald-100">"Merhaba! Ben Tordi, yolculuğunda sana eşlik edeceğim." <x-tourdle.pixel-icon name="tordi" /></p>
+                <p class="mt-3 text-sm font-semibold text-blue-900 dark:text-blue-100">"Merhaba! Ben Tordi, yolculuğunda sana eşlik edeceğim." <x-tourdle.pixel-icon name="tordi" /></p>
             </div>
         </section>
 
@@ -51,12 +51,12 @@
             <div class="mt-6 rounded-2xl bg-zinc-50 p-5 dark:bg-zinc-800/60">
                 <div class="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200">Örnek: Cevap <strong>HOTEL</strong>, tahmin <strong>HOUSE</strong></div>
                 <div class="flex gap-1.5">
-                    @foreach ([['H', 'bg-green-500 border-green-600'], ['O', 'bg-green-500 border-green-600'], ['U', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700'], ['S', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700'], ['E', 'bg-amber-500 border-amber-600']] as [$letter, $classes])
+                    @foreach ([['H', 'bg-emerald-500 border-emerald-600'], ['O', 'bg-emerald-500 border-emerald-600'], ['U', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700'], ['S', 'bg-zinc-400 border-zinc-500 dark:bg-zinc-600 dark:border-zinc-700'], ['E', 'bg-amber-500 border-amber-600']] as [$letter, $classes])
                         <div class="flex size-11 items-center justify-center rounded-lg border-b-4 text-xl font-black text-white {{ $classes }}">{{ $letter }}</div>
                     @endforeach
                 </div>
                 <div class="mt-4 grid gap-2 text-sm sm:grid-cols-3">
-                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-green-500"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Yeşil:</strong> harf doğru yerde</span></div>
+                    <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-emerald-500"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Yeşil:</strong> harf doğru yerde</span></div>
                     <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-amber-500"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Sarı:</strong> harf var, yeri yanlış</span></div>
                     <div class="flex items-center gap-2"><span class="size-4 shrink-0 rounded bg-zinc-400 dark:bg-zinc-600"></span><span class="text-zinc-600 dark:text-zinc-300"><strong>Gri:</strong> harf kelimede yok</span></div>
                 </div>
@@ -80,7 +80,7 @@
                     @endforeach
                     <div class="flex items-center justify-between border-t border-zinc-100 pt-2 text-sm dark:border-zinc-800">
                         <span class="text-zinc-600 dark:text-zinc-300"><x-tourdle.pixel-icon name="tordi" /> Tordi'den harf alırsan</span>
-                        <span class="font-bold text-rose-600">-{{ \App\Livewire\TourdleGame::TORDI_COST }}</span>
+                        <span class="font-bold text-red-600">-{{ \App\Livewire\TourdleGame::TORDI_COST }}</span>
                     </div>
                     <div class="flex items-center justify-between text-sm">
                         <span class="text-zinc-600 dark:text-zinc-300"><x-tourdle.pixel-icon name="speech" /> Boşluk doldurmayı doğru yaparsan</span>

@@ -6,10 +6,10 @@
     </x-tourdle.page-header>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <x-tourdle.stat-card icon="people" tone="blue" label="Kayıtlı kullanıcı" :value="$this->summary['total']" />
-        <x-tourdle.stat-card icon="unlock" tone="green" label="Bugün giriş yapan" :value="$this->summary['loggedInToday']" />
-        <x-tourdle.stat-card icon="gamepad" tone="violet" label="Bu hafta oynayan" :value="$this->summary['playedThisWeek']" />
-        <x-tourdle.stat-card icon="moon" tone="amber" label="Hiç giriş kaydı yok" :value="$this->summary['neverLoggedIn']" />
+        <x-tourdle.stat-card icon="people" label="Kayıtlı kullanıcı" :value="$this->summary['total']" />
+        <x-tourdle.stat-card icon="unlock" label="Bugün giriş yapan" :value="$this->summary['loggedInToday']" />
+        <x-tourdle.stat-card icon="gamepad" label="Bu hafta oynayan" :value="$this->summary['playedThisWeek']" />
+        <x-tourdle.stat-card icon="moon" label="Hiç giriş kaydı yok" :value="$this->summary['neverLoggedIn']" />
     </div>
 
     {{-- Filtreler --}}

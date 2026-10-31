@@ -10,11 +10,11 @@
 
     {{-- Takvim uyarısı --}}
     @if (! $this->calendarStatus['hasToday'])
-        <div class="flex flex-wrap items-center gap-4 rounded-3xl bg-rose-50 p-5 ring-1 ring-rose-200 dark:bg-rose-950/50 dark:ring-rose-900">
+        <div class="flex flex-wrap items-center gap-4 rounded-3xl bg-red-50 p-5 ring-1 ring-red-200 dark:bg-red-950/50 dark:ring-red-900">
             <div class="text-3xl"><x-tourdle.pixel-icon name="alert" /></div>
             <div class="min-w-0 flex-1">
-                <div class="font-bold text-rose-900 dark:text-rose-100">Bugün için kelime yok!</div>
-                <div class="text-sm text-rose-800/80 dark:text-rose-200/80">Öğrenciler şu an oynayamıyor. Hemen bugüne bir kelime ekle.</div>
+                <div class="font-bold text-red-900 dark:text-red-100">Bugün için kelime yok!</div>
+                <div class="text-sm text-red-800/80 dark:text-red-200/80">Öğrenciler şu an oynayamıyor. Hemen bugüne bir kelime ekle.</div>
             </div>
             <flux:button variant="danger" icon="plus" wire:click="create">Kelime ekle</flux:button>
         </div>
@@ -31,12 +31,12 @@
 
     {{-- Genel Bakış --}}
     <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <x-tourdle.stat-card icon="cap" tone="blue" label="Öğrenci" :value="$this->overview['students']" />
-        <x-tourdle.stat-card icon="fire" tone="amber" label="Bugün oynayan" :value="$this->overview['activeToday']" />
-        <x-tourdle.stat-card icon="gamepad" tone="violet" label="Toplam oyun" :value="$this->overview['games']" />
-        <x-tourdle.stat-card icon="trophy" tone="green" label="Başarı oranı" :value="'%'.$this->overview['winRate']" />
-        <x-tourdle.stat-card icon="target" tone="zinc" label="Ort. deneme" :value="$this->overview['averageAttempts']" />
-        <x-tourdle.stat-card icon="speech" tone="rose" label="Cümle başarısı" :value="'%'.$this->overview['sentenceRate']" />
+        <x-tourdle.stat-card icon="cap" label="Öğrenci" :value="$this->overview['students']" />
+        <x-tourdle.stat-card icon="fire" label="Bugün oynayan" :value="$this->overview['activeToday']" />
+        <x-tourdle.stat-card icon="gamepad" label="Toplam oyun" :value="$this->overview['games']" />
+        <x-tourdle.stat-card icon="trophy" label="Başarı oranı" :value="'%'.$this->overview['winRate']" />
+        <x-tourdle.stat-card icon="target" label="Ort. deneme" :value="$this->overview['averageAttempts']" />
+        <x-tourdle.stat-card icon="speech" label="Cümle başarısı" :value="'%'.$this->overview['sentenceRate']" />
     </div>
 
     {{-- Sekmeler --}}
@@ -164,7 +164,7 @@
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                                        <div @class(['h-full rounded-full', 'bg-rose-500' => $hardWord->win_rate < 50, 'bg-amber-500' => $hardWord->win_rate >= 50 && $hardWord->win_rate < 80, 'bg-emerald-500' => $hardWord->win_rate >= 80]) style="width: {{ max($hardWord->win_rate, 3) }}%"></div>
+                                        <div @class(['h-full rounded-full', 'bg-red-500' => $hardWord->win_rate < 50, 'bg-amber-500' => $hardWord->win_rate >= 50 && $hardWord->win_rate < 80, 'bg-emerald-500' => $hardWord->win_rate >= 80]) style="width: {{ max($hardWord->win_rate, 3) }}%"></div>
                                     </div>
                                     <div class="mt-1 flex flex-wrap gap-x-3 text-[11px] text-zinc-500">
                                         <span>{{ $hardWord->plays_count }} oyun</span>

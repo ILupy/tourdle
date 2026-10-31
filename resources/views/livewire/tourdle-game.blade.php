@@ -58,7 +58,7 @@
 >
     @php
         $tileStatusClasses = [
-            'correct' => 'bg-green-500 border-green-600 text-white',
+            'correct' => 'bg-emerald-500 border-emerald-600 text-white',
             'present' => 'bg-amber-500 border-amber-600 text-white',
             'absent' => 'bg-zinc-400 border-zinc-500 text-white dark:bg-zinc-600 dark:border-zinc-700',
         ];
@@ -84,13 +84,13 @@
 
     {{-- Telafi bandı --}}
     @if ($isCatchUp)
-        <div class="mb-6 flex w-full max-w-md items-center gap-3 rounded-2xl bg-violet-50 px-4 py-3 ring-1 ring-violet-200 dark:bg-violet-950/50 dark:ring-violet-900">
+        <div class="mb-6 flex w-full max-w-md items-center gap-3 rounded-2xl bg-blue-50 px-4 py-3 ring-1 ring-blue-200 dark:bg-blue-950/50 dark:ring-blue-900">
             <div><x-tourdle.pixel-icon name="clock" :inline="false" /></div>
             <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-violet-900 dark:text-violet-100">Kaçırılan gün · {{ $wordOfTheDay->publish_date->translatedFormat('j F l') }}</div>
-                <div class="text-xs text-violet-800/80 dark:text-violet-200/80">Telafi oyunu: Shells kazanılmaz ve seriye sayılmaz, ama kelime defterine eklenir.</div>
+                <div class="text-sm font-bold text-blue-900 dark:text-blue-100">Kaçırılan gün · {{ $wordOfTheDay->publish_date->translatedFormat('j F l') }}</div>
+                <div class="text-xs text-blue-800/80 dark:text-blue-200/80">Telafi oyunu: Shells kazanılmaz ve seriye sayılmaz, ama kelime defterine eklenir.</div>
             </div>
-            <a href="{{ route('dashboard') }}" wire:navigate class="shrink-0 text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300">Bugüne dön</a>
+            <a href="{{ route('dashboard') }}" wire:navigate class="shrink-0 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300">Bugüne dön</a>
         </div>
     @endif
 
@@ -137,7 +137,7 @@
                             $revealedLetter = $revealedPositions[$i] ?? '';
                         @endphp
                         <div
-                            class="{{ $tileClasses }} border-2 transition-transform duration-100 {{ $revealedLetter ? 'border-green-500 text-green-500' : 'border-zinc-300 dark:border-zinc-700 dark:text-white' }}"
+                            class="{{ $tileClasses }} border-2 transition-transform duration-100 {{ $revealedLetter ? 'border-blue-500 text-blue-500' : 'border-zinc-300 dark:border-zinc-700 dark:text-white' }}"
                             x-bind:class="{
                                 'border-zinc-500 dark:border-zinc-400 text-zinc-900! dark:text-white! scale-105': letterAt({{ $i }}),
                                 'border-blue-500! ring-2 ring-blue-200 dark:ring-blue-900': letters().length === {{ $i }},
@@ -170,11 +170,11 @@
 
             <div class="-mt-3 mb-5 w-full max-w-md" data-tordi-state="{{ $tordiUsed ? 'used' : ($tordiUnlocksIn > 0 ? 'locked' : 'ready') }}">
                 @if ($tordiUsed)
-                    <div class="flex items-center gap-3 rounded-3xl bg-emerald-50 py-2 pe-4 ps-2 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:ring-emerald-900">
+                    <div class="flex items-center gap-3 rounded-3xl bg-blue-50 py-2 pe-4 ps-2 ring-1 ring-blue-200 dark:bg-blue-950/40 dark:ring-blue-900">
                         <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-12 w-auto shrink-0 drop-shadow">
-                        <p class="text-sm text-emerald-900 dark:text-emerald-100">
-                            <span class="font-bold">Bir harfi fısıldadım!</span> Yeşil çerçeveli kutuya bak <x-tourdle.pixel-icon name="sparkle" />
-                            <span class="block text-xs text-emerald-700/80 dark:text-emerald-300/80">Bilirsen kazancından {{ $this::TORDI_COST }} Shells ve {{ $this::TORDI_COST }} puan düşülecek.</span>
+                        <p class="text-sm text-blue-900 dark:text-blue-100">
+                            <span class="font-bold">Bir harfi fısıldadım!</span> Mavi çerçeveli kutuya bak <x-tourdle.pixel-icon name="sparkle" />
+                            <span class="block text-xs text-blue-700/80 dark:text-blue-300/80">Bilirsen kazancından {{ $this::TORDI_COST }} Shells ve {{ $this::TORDI_COST }} puan düşülecek.</span>
                         </p>
                     </div>
                 @elseif ($tordiUnlocksIn > 0)
@@ -187,22 +187,22 @@
                         </p>
                         <div class="flex shrink-0 gap-1" aria-label="{{ count($guesses) }} / {{ $this::TORDI_UNLOCK_ATTEMPTS }} tahmin">
                             @for ($i = 0; $i < $this::TORDI_UNLOCK_ATTEMPTS; $i++)
-                                <span @class(['size-2.5 rounded-full', 'bg-emerald-500' => $i < count($guesses), 'bg-zinc-200 dark:bg-zinc-700' => $i >= count($guesses)])></span>
+                                <span @class(['size-2.5 rounded-full', 'bg-blue-500' => $i < count($guesses), 'bg-zinc-200 dark:bg-zinc-700' => $i >= count($guesses)])></span>
                             @endfor
                         </div>
                     </div>
                 @else
-                    <div class="relative flex items-center gap-2 overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-500 via-emerald-500 to-teal-500 py-2 pe-2 ps-1 shadow-lg shadow-emerald-900/25 ring-1 ring-white/20 sm:gap-3">
+                    <div class="relative flex items-center gap-2 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-800 via-blue-700 to-blue-600 py-2 pe-2 ps-1 shadow-lg shadow-blue-900/25 ring-1 ring-white/20 sm:gap-3">
                         <div class="pointer-events-none absolute -right-6 -top-8 size-24 rounded-full bg-white/15"></div>
                         <div class="pointer-events-none absolute -bottom-10 left-16 size-20 rounded-full bg-[#FFCC00]/20"></div>
 
                         <div class="relative shrink-0">
                             <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-16 w-auto drop-shadow-lg animate-tordi-wiggle">
-                            <span class="absolute -right-1 -top-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-black text-white shadow ring-2 ring-white">-{{ $this::TORDI_COST }}</span>
+                            <span class="absolute -right-1 -top-1 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-black text-white shadow ring-2 ring-white">-{{ $this::TORDI_COST }}</span>
                         </div>
 
                         <div class="relative min-w-0 flex-1">
-                            <div class="relative rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 shadow-md sm:text-sm">
+                            <div class="relative rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-[13px] font-semibold leading-snug text-blue-900 shadow-md sm:text-sm">
                                 Takıldın mı? Sana bir harf fısıldayayım! <x-tourdle.pixel-icon name="speech" />
                             </div>
                         </div>
@@ -273,7 +273,7 @@
 
     {{-- Mesaj Paneli --}}
     @if ($message)
-        <div class="mt-8 p-6 rounded-2xl text-center shadow-lg border {{ $status === 'won' ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-950 dark:border-green-800 dark:text-green-200' : ($status === 'lost' ? 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950 dark:border-red-800 dark:text-red-200' : 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-950 dark:border-blue-800 dark:text-blue-200') }}">
+        <div class="mt-8 p-6 rounded-2xl text-center shadow-lg border {{ $status === 'won' ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950 dark:border-emerald-800 dark:text-emerald-200' : ($status === 'lost' ? 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950 dark:border-red-800 dark:text-red-200' : 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-950 dark:border-blue-800 dark:text-blue-200') }}">
             <div class="text-xl font-bold mb-1">{{ $message }}</div>
             <div class="text-sm opacity-75">Sıradaki tur için yarın gelmeyi unutma!</div>
 
@@ -371,7 +371,7 @@
                 </div>
             @endif
 
-            <a href="{{ route('word-book') }}" wire:navigate class="mt-5 inline-block text-xs font-semibold uppercase tracking-widest text-green-600 hover:underline">
+            <a href="{{ route('word-book') }}" wire:navigate class="mt-5 inline-block text-xs font-semibold uppercase tracking-widest text-blue-600 hover:underline">
                 <x-tourdle.pixel-icon name="check" /> Defterine eklendi
             </a>
         </div>
@@ -432,7 +432,7 @@
                         href="{{ route('catch-up', $missedWord) }}"
                         wire:navigate
                         wire:key="missed-{{ $missedWord->id }}"
-                        class="group flex items-center gap-3 rounded-2xl bg-zinc-50 px-4 py-3 transition hover:-translate-y-0.5 hover:bg-violet-50 hover:shadow-sm dark:bg-zinc-800/60 dark:hover:bg-violet-950/50"
+                        class="group flex items-center gap-3 rounded-2xl bg-zinc-50 px-4 py-3 transition hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-sm dark:bg-zinc-800/60 dark:hover:bg-blue-950/50"
                     >
                         <div class="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-white text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700">
                             <span class="text-base font-black leading-none text-zinc-900 dark:text-white">{{ $missedWord->publish_date->format('j') }}</span>
@@ -442,7 +442,7 @@
                             <div class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ $missedWord->publish_date->translatedFormat('l') }}</div>
                             <div class="text-xs text-zinc-500">{{ $missedWord->length }} harf @if ($missedWord->category) · <x-tourdle.pixel-icon :name="$missedWord->category->icon()" /> {{ $missedWord->category->value }} @endif</div>
                         </div>
-                        <span class="shrink-0 rounded-full bg-violet-600 px-3 py-1.5 text-xs font-bold text-white transition group-hover:bg-violet-700">Oyna →</span>
+                        <span class="shrink-0 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition group-hover:bg-blue-700">Oyna →</span>
                     </a>
                 @endforeach
             </div>
