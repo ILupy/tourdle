@@ -8,6 +8,12 @@
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-5">
             @csrf
 
+            {{-- Bal tuzağı: insanlar görmez, form dolduran botlar doldurur. --}}
+            <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                <label for="website">Web siteniz</label>
+                <input type="text" id="website" name="{{ \App\Actions\Fortify\CreateNewUser::HONEYPOT_FIELD }}" tabindex="-1" autocomplete="off">
+            </div>
+
             <flux:input name="name_surname" :label="__('Ad Soyad')" :value="old('name_surname')" placeholder="Ahmet Yılmaz" autocomplete="name" required autofocus />
 
             <flux:input name="student_no" :label="__('Öğrenci Numarası')" :value="old('student_no')" placeholder="202401001" inputmode="numeric" autocomplete="username" required />
