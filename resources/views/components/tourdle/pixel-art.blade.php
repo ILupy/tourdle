@@ -19,6 +19,8 @@
         default => $url($variant, $scale).' 1x',
     };
     $classes = $half ? 'pixel-art pixel-art-half' : 'pixel-art';
+    // Fixed box: Tailwind's img { height: auto } would otherwise let flex rows stretch the art.
+    $box = "width: {$size}px; height: {$size}px;";
 @endphp
 
 <img
@@ -30,7 +32,7 @@
     @if ($alt === '') aria-hidden="true" @endif
     decoding="async"
     data-pixel-art="{{ $path }}"
-    {{ $attributes->class($classes.' inline-block shrink-0 dark:hidden') }}
+    {{ $attributes->class($classes.' inline-block shrink-0 dark:hidden')->merge(['style' => $box]) }}
 ><img
     src="{{ $url('.dark', $scale) }}"
     srcset="{{ $srcset('.dark') }}"
@@ -39,5 +41,5 @@
     alt=""
     aria-hidden="true"
     decoding="async"
-    {{ $attributes->class($classes.' hidden shrink-0 dark:inline-block') }}
+    {{ $attributes->class($classes.' hidden shrink-0 dark:inline-block')->merge(['style' => $box]) }}
 >
