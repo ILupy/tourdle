@@ -1,8 +1,10 @@
 import { createLiquidTrail } from './liquid-trail';
 import { shareResultCard } from './result-card-image';
+import { speak } from './speech';
 
 window.createLiquidTrail = createLiquidTrail;
 window.shareResultCard = shareResultCard;
+window.tourdleSpeak = speak;
 
 /**
  * Full screen loader for page changes that take a moment (wire:navigate and

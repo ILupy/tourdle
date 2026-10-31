@@ -538,14 +538,7 @@
             x-data="{
                 speaking: null,
                 speak(text, key) {
-                    if (! ('speechSynthesis' in window)) return;
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'en-GB';
-                    utterance.rate = 0.85;
-                    utterance.onend = () => this.speaking = null;
-                    this.speaking = key;
-                    window.speechSynthesis.cancel();
-                    window.speechSynthesis.speak(utterance);
+                    if (window.tourdleSpeak(text, { onEnd: () => this.speaking = null })) this.speaking = key;
                 },
             }"
         >
