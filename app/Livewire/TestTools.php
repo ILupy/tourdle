@@ -7,18 +7,17 @@ use App\Actions\SwapTodayWord;
 use App\Enums\Character;
 use App\Models\GameLog;
 use App\Models\GiftBox;
-use App\Models\User;
 use App\Models\Word;
 use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /**
- * Temporary admin panel for the test phase. Remove it by setting
- * TOURDLE_TEST_TOOLS=false or deleting this component and its tag
- * in the dashboard view.
+ * Test tools on the admin panel (admin only): reset the own game, move a
+ * word to today, open gift boxes, add shells and unlock characters.
  */
 class TestTools extends Component
 {
@@ -30,16 +29,6 @@ class TestTools extends Component
     public const SHELL_AMOUNTS = [100, 500, 1000];
 
     public ?int $chosenWordId = null;
-
-    /**
-     * Determine if the given user may use the test tools.
-     */
-    public static function isAvailableFor(?User $user): bool
-    {
-        return $user !== null
-            && config('tourdle.test_tools.enabled')
-            && in_array($user->student_no, config('tourdle.test_tools.testers'), true);
-    }
 
     public function mount(): void
     {
@@ -83,7 +72,7 @@ class TestTools extends Component
 
         $resetTodayGame->handle(Auth::user());
 
-        $this->redirectRoute('dashboard');
+        $this->done('Bugünkü oyunun sıfırlandı.');
     }
 
     /**
@@ -102,7 +91,7 @@ class TestTools extends Component
             return;
         }
 
-        $this->redirectRoute('dashboard');
+        $this->done('Günün kelimesi rastgele değiştirildi.');
     }
 
     /**
@@ -117,7 +106,7 @@ class TestTools extends Component
         $this->forgetUnfinishedTodayGame($resetTodayGame);
         $swapTodayWord->handle($word);
 
-        $this->redirectRoute('dashboard');
+        $this->done('Seçilen kelime bugüne alındı.');
     }
 
     // ----- Hediye kutusu -----
@@ -128,7 +117,7 @@ class TestTools extends Component
 
         Auth::user()->giftBoxes()->whereDate('opened_on', today())->delete();
 
-        $this->redirectRoute('dashboard');
+        $this->done('Bugünkü hediye kutusu sıfırlandı.');
     }
 
     /**
@@ -157,7 +146,7 @@ class TestTools extends Component
             ]);
         }
 
-        $this->redirectRoute('dashboard');
+        $this->done('Sıradaki kutu hazırlandı.');
     }
 
     // ----- Shells -----
@@ -170,7 +159,7 @@ class TestTools extends Component
 
         Auth::user()->increment('total_shells', $amount);
 
-        $this->redirectRoute('dashboard');
+        $this->done('Shells eklendi.');
     }
 
     public function resetShells(): void
@@ -179,7 +168,7 @@ class TestTools extends Component
 
         Auth::user()->forceFill(['total_shells' => 0])->save();
 
-        $this->redirectRoute('dashboard');
+        $this->done('Shells sıfırlandı.');
     }
 
     // ----- Karakterler -----
@@ -196,7 +185,7 @@ class TestTools extends Component
             }
         }
 
-        $this->redirectRoute('dashboard');
+        $this->done('Bütün karakterler açıldı.');
     }
 
     public function resetCharacters(): void
@@ -207,7 +196,7 @@ class TestTools extends Component
         $user->characterPurchases()->delete();
         $user->forceFill(['selected_character' => Character::Tordi])->save();
 
-        $this->redirectRoute('dashboard');
+        $this->done("Karakterler sıfırlandı, Tordi'ye dönüldü.");
     }
 
     protected function forgetUnfinishedTodayGame(ResetTodayGame $resetTodayGame): void
@@ -221,9 +210,21 @@ class TestTools extends Component
         }
     }
 
+    /**
+     * Stay on the admin panel: refresh the panel and confirm with a toast.
+     */
+    protected function done(string $message): void
+    {
+        unset($this->todayWord, $this->swappableWords, $this->todayGiftBox);
+        $this->reset('chosenWordId');
+        $this->dispatch('shells-updated');
+
+        Flux::toast(variant: 'success', text: $message);
+    }
+
     protected function authorizeTester(): void
     {
-        abort_unless(static::isAvailableFor(Auth::user()), 403);
+        Gate::authorize('admin');
     }
 
     public function render()

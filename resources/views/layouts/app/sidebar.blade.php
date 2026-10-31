@@ -29,6 +29,11 @@
                             Öğrenciler
                         </flux:sidebar.item>
                     @endcan
+                    @can('admin')
+                        <flux:sidebar.item icon="wrench-screwdriver" :href="route('admin')" :current="request()->routeIs('admin')" wire:navigate>
+                            Admin Paneli
+                        </flux:sidebar.item>
+                    @endcan
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

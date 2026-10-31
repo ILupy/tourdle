@@ -10,8 +10,5 @@
         <livewire:tourdle-game />
 
         {{-- Test Araçları (sadece test aşaması, TOURDLE_TEST_TOOLS ile kapatılır) --}}
-        @if (\App\Livewire\TestTools::isAvailableFor(auth()->user()))
-            <livewire:test-tools />
-        @endif
     </div>
 </x-layouts::app>

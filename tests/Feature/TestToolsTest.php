@@ -11,12 +11,8 @@ use App\Models\Word;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    config([
-        'tourdle.test_tools.enabled' => true,
-        'tourdle.test_tools.testers' => ['251205021'],
-    ]);
-
     $this->tester = User::factory()->create(['student_no' => '251205021']);
+    $this->tester->forceFill(['is_admin' => true])->save();
     $this->todayWord = Word::factory()->today()->create(['word' => 'HOTEL']);
     $this->upcomingWord = Word::factory()->create(['word' => 'PILOT', 'publish_date' => today()->addDays(5)]);
 });
@@ -27,16 +23,9 @@ function winToday(User $user): void
     Livewire::test(TourdleGame::class)->set('currentGuess', 'HOTEL')->call('submitGuess');
 }
 
-it('shows the test panel only to testers', function () {
-    $this->actingAs($this->tester)->get(route('dashboard'))->assertSee('Admin Paneli');
-
-    $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertDontSee('Admin Paneli');
-});
-
-it('hides the test panel when the test tools are disabled', function () {
-    config(['tourdle.test_tools.enabled' => false]);
-
-    $this->actingAs($this->tester)->get(route('dashboard'))->assertDontSee('Admin Paneli');
+it('shows the test tools on the admin panel, not on the game page', function () {
+    $this->actingAs($this->tester)->get(route('admin'))->assertSee('Test araçları');
+    $this->actingAs($this->tester)->get(route('dashboard'))->assertDontSee('Test araçları');
 });
 
 it('resets the tester\'s game for the same word', function () {
@@ -45,7 +34,7 @@ it('resets the tester\'s game for the same word', function () {
 
     Livewire::test(TestTools::class)
         ->call('resetGame')
-        ->assertRedirect(route('dashboard'));
+        ->assertNoRedirect();
 
     expect($this->tester->fresh()->total_shells)->toBe(0)
         ->and(GameLog::count())->toBe(0)
@@ -58,7 +47,7 @@ it('switches today\'s word with an upcoming one and keeps the finished game', fu
 
     Livewire::test(TestTools::class)
         ->call('changeWord')
-        ->assertRedirect(route('dashboard'));
+        ->assertNoRedirect();
 
     expect($this->upcomingWord->fresh()->publish_date->isToday())->toBeTrue()
         ->and($this->todayWord->fresh()->publish_date->isSameDay($upcomingDate))->toBeTrue()
@@ -78,11 +67,11 @@ it('forbids other players from opening the admin panel', function () {
     expect($this->todayWord->fresh()->publish_date->isToday())->toBeTrue();
 });
 
-it('stops a tester who lost access from using the actions', function (string $action) {
+it('stops an admin who lost the role from using the actions', function (string $action) {
     $this->actingAs($this->tester);
     $component = Livewire::test(TestTools::class);
 
-    config(['tourdle.test_tools.enabled' => false]);
+    $this->tester->forceFill(['is_admin' => false])->save();
 
     $component->call($action)->assertForbidden();
 
@@ -105,7 +94,7 @@ it('moves a chosen word to today', function () {
         ->assertSee($this->todayWord->word)
         ->set('chosenWordId', $this->upcomingWord->id)
         ->call('setTodayWord')
-        ->assertRedirect(route('dashboard'));
+        ->assertNoRedirect();
 
     expect($this->upcomingWord->fresh()->publish_date->isToday())->toBeTrue();
 });
@@ -125,7 +114,7 @@ it('prepares the next gift box with the chosen tier', function (string $tier) {
 
     Livewire::test(TestTools::class)
         ->call('setNextGiftTier', $tier)
-        ->assertRedirect(route('dashboard'));
+        ->assertNoRedirect();
 
     $box = app(OpenGiftBox::class)->handle($this->tester->fresh());
 

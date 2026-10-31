@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Actions\CreateDemoPlayers;
+use App\Actions\SimulateDemoPlayer;
+use App\Models\GameLog;
+use App\Models\User;
+use App\Models\Word;
+use Flux\Flux;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+/**
+ * Admin only: control the self-playing demo players and use the test tools.
+ */
+#[Title('Admin Paneli')]
+class AdminPanel extends Component
+{
+    public function mount(): void
+    {
+        Gate::authorize('admin');
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    #[Computed]
+    public function demoPlayers(): Collection
+    {
+        return User::demo()->orderByDesc('total_points')->orderBy('id')->get();
+    }
+
+    /**
+     * Get the ids of the demo players who already played today's word.
+     *
+     * @return array<int, true>
+     */
+    #[Computed]
+    public function playedToday(): array
+    {
+        $word = Word::whereDate('publish_date', today())->first();
+
+        if (! $word) {
+            return [];
+        }
+
+        return GameLog::where('word_id', $word->id)
+            ->whereIn('user_id', $this->demoPlayers->modelKeys())
+            ->pluck('user_id')
+            ->flip()
+            ->map(fn (): bool => true)
+            ->all();
+    }
+
+    /**
+     * Show (or hide) the admin's own account on the leaderboard.
+     */
+    public function toggleLeaderboard(): void
+    {
+        Gate::authorize('admin');
+
+        $admin = auth()->user();
+        $admin->forceFill(['admin_on_leaderboard' => ! $admin->admin_on_leaderboard])->save();
+        $this->dispatch('shells-updated');
+
+        Flux::toast(variant: 'success', text: $admin->admin_on_leaderboard ? 'Artık liderlik tablosunda görünüyorsun.' : 'Liderlik tablosundan çıkarıldın.');
+    }
+
+    public function createDemoPlayers(CreateDemoPlayers $createDemoPlayers): void
+    {
+        Gate::authorize('admin');
+
+        $created = $createDemoPlayers->handle();
+        unset($this->demoPlayers);
+
+        Flux::toast(variant: 'success', text: $created > 0 ? "{$created} demo oyuncu eklendi." : 'Tüm demo oyuncular zaten var.');
+    }
+
+    public function playNow(SimulateDemoPlayer $simulateDemoPlayer): void
+    {
+        Gate::authorize('admin');
+
+        $played = User::demo()->whereNull('disabled_at')->get()
+            ->filter(fn (User $player): bool => $simulateDemoPlayer->handle($player, force: true) !== null)
+            ->count();
+
+        unset($this->demoPlayers, $this->playedToday);
+
+        Flux::toast(variant: 'success', text: "{$played} demo oyuncu bugünün kelimesini oynadı.");
+    }
+
+    public function toggle(int $playerId): void
+    {
+        Gate::authorize('admin');
+
+        $player = User::demo()->findOrFail($playerId);
+        $player->forceFill(['disabled_at' => $player->isDisabled() ? null : now()])->save();
+
+        unset($this->demoPlayers);
+        $this->dispatch('shells-updated');
+    }
+
+    public function disableAll(): void
+    {
+        Gate::authorize('admin');
+
+        $count = User::demo()->whereNull('disabled_at')->update(['disabled_at' => now()]);
+        unset($this->demoPlayers);
+
+        Flux::toast(text: "{$count} demo oyuncu durduruldu ve sıralamadan çıkarıldı.");
+    }
+
+    public function enableAll(): void
+    {
+        Gate::authorize('admin');
+
+        $count = User::demo()->whereNotNull('disabled_at')->update(['disabled_at' => null]);
+        unset($this->demoPlayers);
+
+        Flux::toast(variant: 'success', text: "{$count} demo oyuncu yeniden oynuyor.");
+    }
+
+    public function deleteAll(): void
+    {
+        Gate::authorize('admin');
+
+        $count = User::demo()->delete();
+        unset($this->demoPlayers, $this->playedToday);
+
+        Flux::toast(variant: 'danger', text: "{$count} demo oyuncu ve oyunları silindi.");
+    }
+
+    public function render()
+    {
+        return view('livewire.admin-panel');
+    }
+}

@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
-use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -27,7 +27,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        Gate::define('manage-words', fn (User $user): bool => $user->is_teacher);
+        Gate::define('manage-words', fn (User $user): bool => $user->is_teacher || $user->is_admin);
+        Gate::define('admin', fn (User $user): bool => $user->is_admin);
     }
 
     /**

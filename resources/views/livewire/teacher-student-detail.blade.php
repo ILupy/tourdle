@@ -11,8 +11,16 @@
             <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-2xl font-black tracking-tight sm:text-3xl">{{ $student->name_surname }}</h1>
-                    @if ($student->is_teacher)
+                    @if ($student->is_admin)
+                        <span class="rounded-full bg-[#FFCC00] px-2 py-0.5 text-xs font-bold text-[#002447]">Admin</span>
+                    @elseif ($student->is_teacher)
                         <span class="rounded-full bg-[#FFCC00] px-2 py-0.5 text-xs font-bold text-[#002447]">Öğretmen</span>
+                    @endif
+                    @if ($student->is_demo)
+                        <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs font-bold">Demo</span>
+                    @endif
+                    @if ($student->isDisabled())
+                        <span class="rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">Devre dışı</span>
                     @endif
                 </div>
                 <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-blue-100/80">

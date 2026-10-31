@@ -45,7 +45,7 @@ class Leaderboard extends Component
     {
         $user = Auth::user();
 
-        if ($user->is_teacher) {
+        if (! $user->isRanked()) {
             return null;
         }
 

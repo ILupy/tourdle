@@ -8,9 +8,9 @@
             $podium = $this->topUsers->take(3);
             $others = $this->topUsers->slice(3);
             $podiumStyles = [
-                ['order' => 'order-2', 'column' => 'h-28 from-[#FFCC00] to-amber-500 text-[#002447]', 'avatar' => 96, 'medal' => 'medal-gold'],
-                ['order' => 'order-1', 'column' => 'h-20 from-zinc-200 to-zinc-400 text-zinc-800', 'avatar' => 64, 'medal' => 'medal-silver'],
-                ['order' => 'order-3', 'column' => 'h-14 from-amber-200 to-amber-400 text-amber-950', 'avatar' => 64, 'medal' => 'medal-bronze'],
+                ['order' => 'order-2', 'column' => 'h-36 from-[#FFCC00] to-amber-500 text-[#002447]', 'avatar' => 96, 'medal' => 'medal-gold'],
+                ['order' => 'order-1', 'column' => 'h-28 from-zinc-200 to-zinc-400 text-zinc-800', 'avatar' => 64, 'medal' => 'medal-silver'],
+                ['order' => 'order-3', 'column' => 'h-24 from-amber-200 to-amber-400 text-amber-950', 'avatar' => 64, 'medal' => 'medal-bronze'],
             ];
             $topDepartmentPoints = max(max($this->departmentStandings ?: [0]), 1);
         @endphp
@@ -21,25 +21,31 @@
                 <flux:subheading>Sıralama <x-tourdle.pixel-icon name="star" /> puana göre. Karakterini Market'ten seçebilirsin!</flux:subheading>
                 @if (auth()->user()->is_teacher)
                     <p class="mt-1 text-xs text-zinc-400">Öğretmen hesapları sıralamaya dahil değildir.</p>
+                @elseif (! auth()->user()->isRanked())
+                    <p class="mt-1 text-xs text-zinc-400">Sıralamada görünmüyorsun. Admin Paneli'nden kendini ekleyebilirsin.</p>
                 @endif
             </div>
 
             {{-- Kürsü --}}
             @if ($podium->isNotEmpty())
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#002447] to-[#0b4f8a] px-3 pt-6">
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#002447] to-[#0b4f8a] px-3 pt-20">
                     <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(ellipse_at_top,rgba(255,204,0,0.25),transparent_70%)]"></div>
 
                     <div class="relative grid grid-cols-3 items-end gap-2">
                         @foreach ($podium as $index => $user)
                             <div wire:key="podium-{{ $user->id }}" class="{{ $podiumStyles[$index]['order'] }} flex min-w-0 flex-col items-center text-center">
                                 @if ($index === 0)
-                                    <div class="-mb-1 text-2xl drop-shadow"><x-tourdle.pixel-icon name="crown" /></div>
+                                    @php($crown = $user->character()->crownOffset($podiumStyles[0]['avatar']))
+                                    {{-- The crown sits on the head and bounces together with the character. --}}
+                                    <div class="relative animate-[bounce_2.5s_ease-in-out_infinite] drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)]">
+                                        <x-tourdle.pixel-avatar :character="$user->character()" :size="$podiumStyles[0]['avatar']" />
+                                        @if ($crown)
+                                            <x-tourdle.pixel-icon name="crown-hat" :size="$podiumStyles[0]['avatar']" :inline="false" class="pointer-events-none absolute left-0 top-0" style="transform: translate({{ $crown['x'] }}px, {{ $crown['y'] }}px)" />
+                                        @endif
+                                    </div>
+                                @else
+                                    <x-tourdle.pixel-avatar :character="$user->character()" :size="$podiumStyles[$index]['avatar']" class="drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)]" />
                                 @endif
-
-                                <x-tourdle.pixel-avatar :character="$user->character()" :size="$podiumStyles[$index]['avatar']" @class([
-                                    'drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)]',
-                                    'animate-[bounce_2.5s_ease-in-out_infinite]' => $index === 0,
-                                ]) />
 
                                 <div @class(['mt-1 w-full truncate text-xs font-bold', 'text-[#FFCC00]' => $user->id === auth()->id(), 'text-white' => $user->id !== auth()->id()])>{{ $user->name_surname }}</div>
                                 <div class="text-[11px] font-semibold text-blue-100/80 tabular-nums"><x-tourdle.pixel-icon name="star" /> {{ $user->total_points }}</div>

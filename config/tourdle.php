@@ -4,17 +4,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Test Tools
-    |--------------------------------------------------------------------------
-    |
-    | During the test phase, the listed student numbers see a small panel on
-    | the game screen to reset their game or switch today's word. Set
-    | TOURDLE_TEST_TOOLS=false (or remove the testers) to hide it.
-    |
-    */
-
-    /*
-    |--------------------------------------------------------------------------
     | Contact
     |--------------------------------------------------------------------------
     |
@@ -35,10 +24,5 @@ return [
     */
 
     'guess_cooldown_seconds' => (int) env('TOURDLE_GUESS_COOLDOWN', 3),
-
-    'test_tools' => [
-        'enabled' => (bool) env('TOURDLE_TEST_TOOLS', false),
-        'testers' => array_values(array_filter(array_map('trim', explode(',', (string) env('TOURDLE_TESTERS', ''))))),
-    ],
 
 ];

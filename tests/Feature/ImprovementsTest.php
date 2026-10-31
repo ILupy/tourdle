@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\Department;
 use App\Livewire\Leaderboard;
 use App\Livewire\TeacherPanel;
 use App\Livewire\TourdleGame;
 use App\Models\User;
 use App\Models\Word;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
 
 it('shows turkish validation and login messages', function () {
@@ -30,7 +32,7 @@ it('only accepts digits as student numbers', function (string $studentNo, bool $
     $response = $this->post(route('register.store'), [
         'name_surname' => 'Ayşe Yılmaz',
         'student_no' => $studentNo,
-        'department' => \App\Enums\Department::BusinessManagementFirstYear->value,
+        'department' => Department::BusinessManagementFirstYear->value,
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
@@ -108,7 +110,7 @@ it('does not offer sharing before the game is over', function () {
 it('uses a student friendly password rule in production', function () {
     app()->detectEnvironment(fn () => 'production');
 
-    $rule = fn (string $password) => validator(['password' => $password], ['password' => \Illuminate\Validation\Rules\Password::default()])->passes();
+    $rule = fn (string $password) => validator(['password' => $password], ['password' => Password::default()])->passes();
 
     expect($rule('ayvacik2026'))->toBeTrue()
         ->and($rule('ayvacik'))->toBeFalse()

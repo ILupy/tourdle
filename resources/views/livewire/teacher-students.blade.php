@@ -64,8 +64,16 @@
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5 truncate font-semibold text-zinc-900 hover:underline dark:text-white">
                                                 {{ $student->name_surname }}
-                                                @if ($student->is_teacher)
+                                                @if ($student->is_admin)
+                                                    <span class="rounded-full bg-[#003366] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#FFCC00] dark:text-[#002447]">Admin</span>
+                                                @elseif ($student->is_teacher)
                                                     <span class="rounded-full bg-[#003366] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#FFCC00] dark:text-[#002447]">Öğretmen</span>
+                                                @endif
+                                                @if ($student->is_demo)
+                                                    <span class="rounded-full bg-zinc-200 px-1.5 py-0.5 text-[10px] font-bold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">Demo</span>
+                                                @endif
+                                                @if ($student->isDisabled())
+                                                    <span class="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-950 dark:text-red-300">Devre dışı</span>
                                                 @endif
                                             </div>
                                             <div class="font-mono text-xs text-zinc-500">{{ $student->student_no }}</div>

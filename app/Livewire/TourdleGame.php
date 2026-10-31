@@ -162,7 +162,7 @@ class TourdleGame extends Component
 
             if ($guess === $this->wordOfTheDay->word) {
                 $gameLog->status = GameStatus::Won;
-                $gameLog->shells_earned = $this->isCatchUp ? 0 : $this->shellsFor(count($guesses), $gameLog->tordi_used);
+                $gameLog->shells_earned = $this->isCatchUp ? 0 : self::shellsFor(count($guesses), $gameLog->tordi_used);
                 Auth::user()->earnShells($gameLog->shells_earned);
             } elseif (count($guesses) >= self::MAX_ATTEMPTS) {
                 $gameLog->status = GameStatus::Lost;
@@ -395,12 +395,9 @@ class TourdleGame extends Component
     }
 
     /**
-     * Calculate the shells earned for winning on the given attempt.
-     */
-    /**
      * Calculate the reward of a won game; Tordi's help costs a few shells.
      */
-    protected function shellsFor(int $attempts, bool $tordiUsed = false): int
+    public static function shellsFor(int $attempts, bool $tordiUsed = false): int
     {
         $shells = self::SHELLS_BY_ATTEMPT[$attempts] ?? 0;
 

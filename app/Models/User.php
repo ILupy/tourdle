@@ -33,6 +33,9 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'is_teacher' => false,
+        'is_admin' => false,
+        'admin_on_leaderboard' => false,
+        'is_demo' => false,
         'total_shells' => 0,
         'total_points' => 0,
         'selected_character' => 'tordi',
@@ -54,6 +57,10 @@ class User extends Authenticatable
             'total_points' => 'integer',
             'selected_character' => Character::class,
             'is_teacher' => 'boolean',
+            'is_admin' => 'boolean',
+            'admin_on_leaderboard' => 'boolean',
+            'is_demo' => 'boolean',
+            'disabled_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];
     }
@@ -68,13 +75,51 @@ class User extends Authenticatable
     }
 
     /**
-     * Scope a query to students (teachers do not take part in rankings).
+     * Scope a query to the players taking part in rankings: no teachers, no
+     * disabled accounts (e.g. stopped demo players), and admins only when they
+     * chose to show up on the leaderboard.
      *
      * @param  Builder<User>  $query
      */
     public function scopeStudents(Builder $query): void
     {
-        $query->where('is_teacher', false);
+        $query->where('is_teacher', false)
+            ->whereNull('disabled_at')
+            ->where(fn (Builder $query) => $query->where('is_admin', false)->orWhere('admin_on_leaderboard', true));
+    }
+
+    /**
+     * Determine if the user appears in the rankings.
+     */
+    public function isRanked(): bool
+    {
+        return ! $this->is_teacher && ! $this->isDisabled() && (! $this->is_admin || $this->admin_on_leaderboard);
+    }
+
+    /**
+     * Scope a query to the simulated demo players.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeDemo(Builder $query): void
+    {
+        $query->where('is_demo', true);
+    }
+
+    /**
+     * Determine if the account is switched off (cannot log in, does not play, hidden from rankings).
+     */
+    public function isDisabled(): bool
+    {
+        return $this->disabled_at !== null;
+    }
+
+    /**
+     * Determine if the user may log in: demo players and disabled accounts never can.
+     */
+    public function canLogIn(): bool
+    {
+        return ! $this->is_demo && ! $this->isDisabled();
     }
 
     /**
