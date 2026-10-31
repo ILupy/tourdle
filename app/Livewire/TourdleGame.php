@@ -42,6 +42,12 @@ class TourdleGame extends Component
     public const CATCH_UP_DAYS = 3;
 
     /**
+     * From this hour on, a player who has not played today is reminded that
+     * their streak ends at midnight.
+     */
+    public const STREAK_WARNING_HOUR = 18;
+
+    /**
      * Q keyboard layout (English letters only) used by the on-screen keyboard.
      *
      * @var list<list<string>>
@@ -538,6 +544,20 @@ class TourdleGame extends Component
             'winRate' => $played > 0 ? (int) round($wins / $played * 100) : 0,
             'streak' => $streak,
         ];
+    }
+
+    /**
+     * The streak that ends at midnight unless today's word is played (0 when
+     * there is nothing to warn about).
+     */
+    #[Computed]
+    public function streakAtRisk(): int
+    {
+        if ($this->isCatchUp || $this->isFinished || ! $this->wordOfTheDay || now()->hour < self::STREAK_WARNING_HOUR) {
+            return 0;
+        }
+
+        return $this->stats['streak'];
     }
 
     /**

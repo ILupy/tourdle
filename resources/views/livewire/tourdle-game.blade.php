@@ -124,6 +124,30 @@
         </div>
     @endif
 
+    {{-- Seri uyarısı: akşam olmuş ve bugünün kelimesi henüz bitmemişse --}}
+    @if ($streakAtRisk = $this->streakAtRisk)
+        <div
+            class="mb-6 flex w-full max-w-md items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-100 to-[#FFCC00]/30 px-4 py-3 ring-1 ring-amber-300/70 dark:from-amber-950/60 dark:to-amber-900/30 dark:ring-amber-800"
+            x-data="{
+                left: '',
+                tick() {
+                    const midnight = new Date();
+                    midnight.setHours(24, 0, 0, 0);
+                    const minutes = Math.max(0, Math.floor((midnight - new Date()) / 60000));
+                    this.left = minutes >= 60 ? `${Math.floor(minutes / 60)} sa ${minutes % 60} dk` : `${minutes} dk`;
+                },
+            }"
+            x-init="tick(); setInterval(() => tick(), 30000)"
+            data-streak-warning
+        >
+            <x-tourdle.pixel-icon name="fire" :size="32" :inline="false" class="shrink-0" />
+            <div class="min-w-0 text-sm">
+                <div class="font-black text-amber-950 dark:text-amber-100">{{ $streakAtRisk }} günlük serin bitmek üzere!</div>
+                <div class="text-amber-900/80 dark:text-amber-200/80">Gece yarısına <strong x-text="left"></strong> kaldı. Bugünün kelimesini bul, serin devam etsin.</div>
+            </div>
+        </div>
+    @endif
+
     @if ($wordOfTheDay)
         {{-- İpucu Kartı --}}
         <div class="mb-6 w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">

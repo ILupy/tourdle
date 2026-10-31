@@ -567,3 +567,24 @@ it('offers the result as coloured squares or as a picture of the card', function
         ->and($card['fileName'])->toBe('tourdle-'.today()->toDateString().'.png')
         ->and(json_encode($card))->not->toContain('PIZZA');
 });
+
+it('warns in the evening that the streak ends at midnight until today is played', function () {
+    $yesterday = Word::factory()->create(['word' => 'TOWEL', 'publish_date' => today()->subDay()]);
+    GameLog::factory()->for($this->user)->for($yesterday)->won(today()->subDay())->create();
+
+    $this->travelTo(today()->setTime(12, 0));
+    Livewire::test(TourdleGame::class)->assertDontSeeHtml('data-streak-warning');
+
+    $this->travelTo(today()->setTime(TourdleGame::STREAK_WARNING_HOUR, 30));
+    $component = Livewire::test(TourdleGame::class)
+        ->assertSeeHtml('data-streak-warning')
+        ->assertSee('1 günlük serin bitmek üzere!');
+
+    guess($component, 'pizza')->assertDontSeeHtml('data-streak-warning');
+});
+
+it('does not warn players without a streak', function () {
+    $this->travelTo(today()->setTime(21, 0));
+
+    Livewire::test(TourdleGame::class)->assertDontSeeHtml('data-streak-warning');
+});
