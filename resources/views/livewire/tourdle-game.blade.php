@@ -271,50 +271,172 @@
         @endif
     @endif
 
-    {{-- Mesaj Paneli --}}
+    {{-- Sonuç Kartı --}}
     @if ($message)
-        <div class="mt-8 p-6 rounded-2xl text-center shadow-lg border {{ $status === 'won' ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950 dark:border-emerald-800 dark:text-emerald-200' : ($status === 'lost' ? 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950 dark:border-red-800 dark:text-red-200' : 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-950 dark:border-blue-800 dark:text-blue-200') }}">
-            <div class="text-xl font-bold mb-1">{{ $message }}</div>
-            <div class="text-sm opacity-75">Sıradaki tur için yarın gelmeyi unutma!</div>
+        @php
+            $won = $status === 'won';
+            $finishedGame = $isFinished && $wordOfTheDay && $guesses !== [];
+            $results = $this->classResults;
+            $tileColors = [
+                \App\Enums\LetterStatus::Correct->value => 'bg-emerald-500',
+                \App\Enums\LetterStatus::Present->value => 'bg-amber-400',
+                \App\Enums\LetterStatus::Absent->value => 'bg-white/25',
+            ];
+        @endphp
 
-            @if ($this->shareText)
-                <div
-                    class="mt-4"
-                    x-data="{
-                        copied: false,
-                        text: @js($this->shareText),
-                        async share() {
-                            if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
-                                try { await navigator.share({ text: this.text }); return; } catch (error) { if (error.name === 'AbortError') return; }
-                            }
+        <div class="mt-8 w-full max-w-md overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-900 via-blue-800 to-blue-700 text-white shadow-xl shadow-blue-950/20 ring-1 ring-white/10" data-result-card>
+            <div class="relative px-6 pb-5 pt-6 text-center">
+                <div class="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-white/5"></div>
+                <div class="pointer-events-none absolute -bottom-16 -left-8 size-36 rounded-full bg-[#FFCC00]/10"></div>
 
-                            if (navigator.clipboard && window.isSecureContext) {
-                                await navigator.clipboard.writeText(this.text);
-                            } else {
-                                const field = document.createElement('textarea');
-                                field.value = this.text;
-                                field.style.position = 'fixed';
-                                field.style.opacity = '0';
-                                document.body.appendChild(field);
-                                field.select();
-                                document.execCommand('copy');
-                                field.remove();
-                            }
-
-                            this.copied = true;
-                            setTimeout(() => this.copied = false, 2500);
-                        },
-                    }"
-                >
-                    <pre class="mx-auto mb-3 inline-block rounded-xl bg-white/60 px-4 py-2 text-left font-sans text-lg leading-tight dark:bg-black/20">{{ $this->resultGrid }}</pre>
-                    <div>
-                        <button type="button" x-on:click="share()" class="inline-flex items-center gap-2 rounded-full bg-[#003366] px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#0a4a8a] dark:bg-[#FFCC00] dark:text-[#002447]">
-                            <span x-show="! copied"><x-tourdle.pixel-icon name="share" /> Sonucu paylaş</span>
-                            <span x-show="copied" x-cloak><x-tourdle.pixel-icon name="check" /> Kopyalandı! WhatsApp'a yapıştır</span>
-                        </button>
+                @if ($finishedGame)
+                    <div class="relative mx-auto mb-3 w-fit">
+                        <x-tourdle.pixel-avatar :character="auth()->user()->character()" :size="64" @class(['drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)]', 'animate-pop-in' => $won]) />
+                        <x-tourdle.pixel-icon :name="$won ? 'sparkle' : 'heart'" :inline="false" class="absolute -right-4 -top-2 animate-float" />
                     </div>
+
+                    <div class="relative text-[11px] font-bold uppercase tracking-[0.25em] text-blue-200/80">
+                        {{ $won ? count($guesses) : 'X' }}/{{ $this::MAX_ATTEMPTS }} · {{ $wordOfTheDay->publish_date->translatedFormat('j F') }}{{ $isCatchUp ? ' · telafi' : '' }}
+                    </div>
+                    <h2 class="relative mt-1 text-2xl font-black tracking-tight">{{ $this->resultTitle }}</h2>
+                @endif
+
+                <p class="relative mt-1 text-sm text-blue-100/85">{{ $message }}</p>
+
+                @if ($finishedGame && ! $isCatchUp)
+                    <div class="relative mt-4 flex flex-wrap justify-center gap-2 text-xs font-bold">
+                        @if ($won)
+                            <span class="inline-flex items-center gap-1 rounded-full bg-[#FFCC00] px-3 py-1.5 text-[#002447]"><x-tourdle.pixel-icon name="shell" /> +{{ $shellsEarned }} Shells</span>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 ring-1 ring-white/20"><x-tourdle.pixel-icon name="star" /> +{{ $shellsEarned }} puan</span>
+                        @endif
+                        @if ($tordiUsed)
+                            <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 ring-1 ring-white/20"><x-tourdle.pixel-icon name="tordi" /> Tordi -{{ $this::TORDI_COST }}</span>
+                        @endif
+                        @if ($this->stats['streak'] > 0)
+                            <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 ring-1 ring-white/20"><x-tourdle.pixel-icon name="fire" /> {{ $this->stats['streak'] }} gün seri</span>
+                        @endif
+                    </div>
+                @endif
+
+                @if ($finishedGame)
+                    {{-- Renkli sonuç ızgarası (harfler gizli) --}}
+                    <div class="relative mx-auto mt-5 flex w-fit flex-col gap-1" aria-label="Sonuç ızgarası">
+                        @foreach ($this->rows as $row)
+                            <div class="flex gap-1">
+                                @foreach ($row as $cell)
+                                    <span class="size-4 rounded-[4px] {{ $tileColors[$cell['status']->value] }}"></span>
+                                @endforeach
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            {{-- Bugün sınıf nasıl yaptı? --}}
+            @if ($results && $results['played'] > 0)
+                @php($maxBar = max(1, max($results['distribution'])))
+                <div class="border-t border-white/10 bg-black/10 px-6 py-5" data-class-results>
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="flex items-center gap-2 text-sm font-black"><x-tourdle.pixel-icon name="chart" /> Bugün sınıf nasıl yaptı?</h3>
+                        <span class="text-[11px] text-blue-100/70">{{ $results['played'] }} kişi oynadı</span>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl bg-white/10 px-2 py-2">
+                            <div class="text-lg font-black tabular-nums">{{ $results['won'] }}</div>
+                            <div class="text-[10px] uppercase tracking-wider text-blue-100/70">buldu</div>
+                        </div>
+                        <div class="rounded-xl bg-white/10 px-2 py-2">
+                            <div class="text-lg font-black tabular-nums">%{{ (int) round($results['won'] / $results['played'] * 100) }}</div>
+                            <div class="text-[10px] uppercase tracking-wider text-blue-100/70">başarı</div>
+                        </div>
+                        <div class="rounded-xl bg-white/10 px-2 py-2">
+                            <div class="text-lg font-black tabular-nums">{{ $results['won'] > 0 ? $results['average'] : '—' }}</div>
+                            <div class="text-[10px] uppercase tracking-wider text-blue-100/70">ort. deneme</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 space-y-1.5">
+                        @foreach ($results['distribution'] as $attempt => $count)
+                            @php($isMine = (string) $results['mine'] === (string) $attempt)
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="w-3 text-right font-bold tabular-nums text-blue-100/80">{{ $attempt }}</span>
+                                <div class="h-5 flex-1 rounded-md bg-white/5">
+                                    <div
+                                        @class([
+                                            'flex h-5 min-w-6 items-center justify-end rounded-md px-1.5 text-[11px] font-black tabular-nums transition-all duration-700',
+                                            'bg-[#FFCC00] text-[#002447]' => $isMine,
+                                            'bg-white/25' => ! $isMine && $count > 0,
+                                            'bg-white/10 text-blue-100/60' => $count === 0,
+                                        ])
+                                        style="width: {{ max(8, (int) round($count / $maxBar * 100)) }}%"
+                                    >{{ $count }}</div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if ($results['topPercent'])
+                        <p class="mt-3 text-center text-xs font-semibold text-[#FFCC00]">Bugün oynayanlar arasında ilk %{{ $results['topPercent'] }}'lik dilimdesin!</p>
+                    @endif
                 </div>
             @endif
+
+            {{-- Paylaş + sonraki kelime --}}
+            <div class="flex flex-col items-center gap-3 border-t border-white/10 px-6 py-5">
+                @if ($this->shareText)
+                    <div
+                        x-data="{
+                            copied: false,
+                            text: @js($this->shareText),
+                            async share() {
+                                if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+                                    try { await navigator.share({ text: this.text }); return; } catch (error) { if (error.name === 'AbortError') return; }
+                                }
+
+                                if (navigator.clipboard && window.isSecureContext) {
+                                    await navigator.clipboard.writeText(this.text);
+                                } else {
+                                    const field = document.createElement('textarea');
+                                    field.value = this.text;
+                                    field.style.position = 'fixed';
+                                    field.style.opacity = '0';
+                                    document.body.appendChild(field);
+                                    field.select();
+                                    document.execCommand('copy');
+                                    field.remove();
+                                }
+
+                                this.copied = true;
+                                setTimeout(() => this.copied = false, 2500);
+                            },
+                        }"
+                    >
+                        <button type="button" x-on:click="share()" class="inline-flex items-center gap-2 rounded-2xl bg-[#FFCC00] px-6 py-3 text-sm font-black text-[#002447] shadow-lg transition hover:-translate-y-0.5 hover:bg-yellow-300">
+                            <span x-show="! copied" class="inline-flex items-center gap-2"><x-tourdle.pixel-icon name="share" /> Sonucu paylaş</span>
+                            <span x-show="copied" x-cloak class="inline-flex items-center gap-2"><x-tourdle.pixel-icon name="check" /> Kopyalandı! WhatsApp'a yapıştır</span>
+                        </button>
+                    </div>
+                @endif
+
+                @unless ($isCatchUp)
+                    <div
+                        class="flex items-center gap-2 text-xs text-blue-100/80"
+                        x-data="{
+                            secondsLeft: {{ $this->secondsUntilNextWord }},
+                            init() { setInterval(() => { if (this.secondsLeft > 0) this.secondsLeft--; }, 1000); },
+                            get countdown() {
+                                const pad = (value) => String(value).padStart(2, '0');
+
+                                return `${pad(Math.floor(this.secondsLeft / 3600))}:${pad(Math.floor(this.secondsLeft % 3600 / 60))}:${pad(this.secondsLeft % 60)}`;
+                            },
+                        }"
+                    >
+                        <x-tourdle.pixel-icon name="clock" />
+                        <span>Yeni kelime <span class="font-mono font-bold text-white" x-text="countdown">{{ gmdate('H:i:s', $this->secondsUntilNextWord) }}</span> sonra</span>
+                    </div>
+                @endunless
+            </div>
         </div>
     @endif
 

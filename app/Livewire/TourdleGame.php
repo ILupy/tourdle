@@ -76,6 +76,9 @@ class TourdleGame extends Component
     #[Locked]
     public bool $tordiUsed = false;
 
+    #[Locked]
+    public int $shellsEarned = 0;
+
     /**
      * True only in the request where the word was just guessed: the sentence
      * completion then appears after a short pause instead of immediately.
@@ -358,6 +361,76 @@ class TourdleGame extends Component
     }
 
     /**
+     * Get a short, cheerful title for the finished game.
+     */
+    #[Computed]
+    public function resultTitle(): string
+    {
+        if ($this->status !== GameStatus::Won->value) {
+            return 'Bu sefer olmadı';
+        }
+
+        return match (count($this->guesses)) {
+            1 => 'Tek seferde, efsane!',
+            2 => 'Muhteşem!',
+            3 => 'Harika iş!',
+            4 => 'Çok iyi!',
+            5 => 'Fena değil!',
+            default => 'Kıl payı!',
+        };
+    }
+
+    /**
+     * How the class did on today's word: players, winners, the spread of the
+     * winning attempts and where the current player stands.
+     *
+     * @return array{played: int, won: int, average: float, distribution: array<int|string, int>, mine: int|string|null, topPercent: int|null}|null
+     */
+    #[Computed]
+    public function classResults(): ?array
+    {
+        if (! $this->isFinished || $this->isCatchUp || ! $this->wordOfTheDay) {
+            return null;
+        }
+
+        $logs = GameLog::where('word_id', $this->wordOfTheDay->id)
+            ->where('is_catch_up', false)
+            ->where('status', '!=', GameStatus::InProgress)
+            ->where(fn ($query) => $query
+                ->where('user_id', Auth::id())
+                ->orWhereHas('user', fn ($query) => $query->students()))
+            ->get(['user_id', 'status', 'attempts']);
+
+        $winners = $logs->where('status', GameStatus::Won);
+        $distribution = collect(range(1, self::MAX_ATTEMPTS))
+            ->mapWithKeys(fn (int $attempt): array => [$attempt => $winners->where('attempts', $attempt)->count()])
+            ->put('X', $logs->where('status', GameStatus::Lost)->count())
+            ->all();
+
+        $won = $this->status === GameStatus::Won->value;
+        $attempts = count($this->guesses);
+        $better = $winners->where('attempts', '<', $attempts)->count();
+
+        return [
+            'played' => $logs->count(),
+            'won' => $winners->count(),
+            'average' => round((float) $winners->avg('attempts'), 1),
+            'distribution' => $distribution,
+            'mine' => $won ? $attempts : 'X',
+            'topPercent' => $won && $logs->count() > 1 ? max(1, (int) ceil(($better + 1) / $logs->count() * 100)) : null,
+        ];
+    }
+
+    /**
+     * Seconds until the next word comes out at midnight.
+     */
+    #[Computed]
+    public function secondsUntilNextWord(): int
+    {
+        return (int) now()->diffInSeconds(today()->addDay());
+    }
+
+    /**
      * Get the current user's game statistics.
      *
      * @return array{played: int, wins: int, winRate: int, streak: int}
@@ -470,9 +543,10 @@ class TourdleGame extends Component
         $this->status = $gameLog->status->value;
         $this->isFinished = $gameLog->isFinished();
         $this->tordiUsed = $gameLog->tordi_used;
+        $this->shellsEarned = $gameLog->shells_earned;
         $this->revealedPositions = $gameLog->revealed_positions ?? [];
 
-        unset($this->rows, $this->keyboardStatuses, $this->wordCard, $this->resultGrid, $this->shareText);
+        unset($this->rows, $this->keyboardStatuses, $this->wordCard, $this->resultGrid, $this->shareText, $this->resultTitle, $this->classResults);
 
         $this->message = match ($gameLog->status) {
             GameStatus::Won => $gameLog->is_catch_up

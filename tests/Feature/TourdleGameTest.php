@@ -415,3 +415,43 @@ it('does not hold invalid guesses back with the cooldown', function () {
     guess($component, 'ABC')->assertHasErrors(['currentGuess' => 'Kelime 5 harfli olmalı!']);
     guess($component, 'HOTEL')->assertHasErrors(['currentGuess' => 'Bu kelimeyi zaten denedin!']);
 });
+
+it('shows a result card with a title, the rewards and how the class did today', function () {
+    foreach ([2, 3, 3] as $index => $attempts) {
+        $classmate = User::factory()->create();
+        GameLog::factory()->for($classmate)->for($this->word)->create([
+            'game_date' => today(),
+            'status' => GameStatus::Won,
+            'attempts' => $attempts,
+            'guesses' => [...array_slice(WRONG_GUESSES, 0, $attempts - 1), 'PIZZA'],
+        ]);
+    }
+
+    $component = Livewire::test(TourdleGame::class);
+    guess($component, 'PIZZA');
+
+    $component->assertSeeHtml('data-result-card')
+        ->assertSee('Tek seferde, efsane!')
+        ->assertSee('+100 Shells')
+        ->assertSee('+100 puan')
+        ->assertSeeHtml('data-class-results')
+        ->assertSee('4 kişi oynadı')
+        ->assertSeeHtml("Bugün oynayanlar arasında ilk %25'lik dilimdesin!")
+        ->assertSee('Yeni kelime')
+        ->assertDontSee('PIZZA</h2>', false);
+
+    $results = $component->instance()->classResults;
+    expect($results['distribution'])->toBe([1 => 1, 2 => 1, 3 => 2, 4 => 0, 5 => 0, 6 => 0, 'X' => 0])
+        ->and($results['average'])->toBe(2.3);
+});
+
+it('titles a lost game kindly', function () {
+    $component = Livewire::test(TourdleGame::class);
+
+    foreach (WRONG_GUESSES as $wrongGuess) {
+        guess($component, $wrongGuess);
+    }
+
+    $component->assertSee('Bu sefer olmadı')->assertSee('Doğru kelime: PIZZA');
+    expect($component->instance()->classResults['mine'])->toBe('X');
+});
