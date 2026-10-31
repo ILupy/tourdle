@@ -40,7 +40,9 @@
                                     <div class="relative animate-[bounce_2.5s_ease-in-out_infinite] drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)]">
                                         <x-tourdle.pixel-avatar :character="$user->character()" :size="$podiumStyles[0]['avatar']" />
                                         @if ($crown)
-                                            <x-tourdle.pixel-icon name="crown-hat" :size="$podiumStyles[0]['avatar']" :inline="false" class="pointer-events-none absolute left-0 top-0" style="transform: translate({{ $crown['x'] }}px, {{ $crown['y'] }}px)" />
+                                            <div class="pointer-events-none absolute left-0 top-0 leading-none" style="transform: translate({{ $crown['x'] }}px, {{ $crown['y'] }}px)">
+                                                <x-tourdle.pixel-icon name="crown-hat" :size="$podiumStyles[0]['avatar']" :inline="false" @class(['animate-float' => $user->character()->crownFloats()]) />
+                                            </div>
                                         @endif
                                     </div>
                                 @else

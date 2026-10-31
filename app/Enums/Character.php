@@ -40,13 +40,14 @@ enum Character: string
 
     /**
      * Head tops (row, centre column) where the automatic detection is fooled
-     * by something touching the head: the crab's crown sits between its eyes,
-     * the sleepy guest's drooping nightcap must not pull the crown sideways.
+     * by something touching the head: the crab's crown floats two rows above
+     * its eyes (row 3), the sleepy guest's drooping nightcap must not pull the
+     * crown sideways.
      *
      * @var array<string, array{int, float}>
      */
     public const CROWN_ANCHORS = [
-        'crab' => [12, 16],
+        'crab' => [-2, 16],
         'sleepy-guest' => [2, 16],
     ];
 
@@ -188,6 +189,14 @@ enum Character: string
     public function pixelPath(): string
     {
         return "characters/{$this->value}";
+    }
+
+    /**
+     * Determine if the crown hovers above the head instead of being worn (the crab's eyes are on stalks).
+     */
+    public function crownFloats(): bool
+    {
+        return $this === self::Crab;
     }
 
     /**
