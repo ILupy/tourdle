@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Character;
 use Illuminate\Support\Facades\Process;
 use Illuminate\View\ViewException;
 
@@ -78,5 +79,22 @@ it('keeps the pages on one colour scale', function () {
     // Word categories and character rarities keep their own colours on purpose (app/Enums).
     foreach ($files as $file) {
         expect(preg_match($offScale, file_get_contents((string) $file)))->toBe(0, "Off-scale colour in {$file}");
+    }
+});
+
+it('puts the leaderboard crown on every character\'s head on the pixel grid', function () {
+    foreach (Character::cases() as $character) {
+        if ($character === Character::Poseidon) {
+            expect($character->crownOffset(96))->toBeNull('Poseidon wears his own crown');
+
+            continue;
+        }
+
+        ['x' => $x, 'y' => $y] = $character->crownOffset(96);
+
+        // Whole grid steps at 3x, and the crown's bottom row (9) lands inside the sprite.
+        expect($x % 3)->toBe(0)->and($y % 3)->toBe(0)
+            ->and(9 + intdiv($y, 3))->toBeGreaterThanOrEqual(0)->toBeLessThan(32)
+            ->and(abs($x))->toBeLessThanOrEqual(48);
     }
 });

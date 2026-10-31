@@ -38,6 +38,18 @@ enum Character: string
 
     public const GRID_SIZE = 32;
 
+    /**
+     * Head tops (row, centre column) where the automatic detection is fooled
+     * by something touching the head: the crab's crown sits between its eyes,
+     * the sleepy guest's drooping nightcap must not pull the crown sideways.
+     *
+     * @var array<string, array{int, float}>
+     */
+    public const CROWN_ANCHORS = [
+        'crab' => [12, 16],
+        'sleepy-guest' => [2, 16],
+    ];
+
     public function label(): string
     {
         return match ($this) {
@@ -176,5 +188,49 @@ enum Character: string
     public function pixelPath(): string
     {
         return "characters/{$this->value}";
+    }
+
+    /**
+     * Get where the crown sprite (resources/pixel/icons/crown-hat.txt) goes so
+     * it sits on top of this character's head, in CSS pixels for the given
+     * display size. The crown is drawn on the same 32x32 grid as the
+     * characters: its centre column is 16 and its bottom outline row is 9.
+     *
+     * @return array{x: int, y: int}|null Null when the character already wears a crown.
+     */
+    public function crownOffset(int $size): ?array
+    {
+        static $tops = [];
+
+        if ($this === self::Poseidon) {
+            return null;
+        }
+
+        $tops[$this->value] ??= self::CROWN_ANCHORS[$this->value] ?? (function (): array {
+            // Per row, the longest unbroken run of pixels: thin, separate props held
+            // up high (spear tips, tridents, flags, ear tips) never form such a run,
+            // so the head top is the first row with a run of at least 6 pixels and
+            // the crown is centred on the runs of the next rows.
+            $longestRuns = collect(file(resource_path("pixel/{$this->pixelPath()}.txt"), FILE_IGNORE_NEW_LINES) ?: [])
+                ->map(function (string $row): array {
+                    preg_match_all('/[^.]+/', $row, $matches, PREG_OFFSET_CAPTURE);
+
+                    return collect($matches[0])
+                        ->map(fn (array $run): array => ['length' => strlen($run[0]), 'centre' => $run[1] + strlen($run[0]) / 2])
+                        ->sortByDesc('length')
+                        ->first() ?? ['length' => 0, 'centre' => 16];
+                });
+
+            $top = $longestRuns->search(fn (array $run): bool => $run['length'] >= 6) ?: 0;
+
+            return [$top, $longestRuns->slice($top, 3)->avg('centre')];
+        })();
+
+        [$top, $centre] = $tops[$this->value];
+        $scale = intdiv($size, self::GRID_SIZE);
+
+        // The crown sinks two rows into the head so it looks worn, and moves by whole
+        // grid columns only so its pixels line up with the character's.
+        return ['x' => (int) round($centre - 16) * $scale, 'y' => ($top + 2 - 9) * $scale];
     }
 }

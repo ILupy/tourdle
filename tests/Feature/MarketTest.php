@@ -107,8 +107,13 @@ it('ranks the leaderboard by points and shows the characters', function () {
     $spender = User::factory()->create(['name_surname' => 'Harcayan', 'total_shells' => 0, 'total_points' => 900, 'selected_character' => Character::TrojanHorse]);
 
     $component = Livewire::test(Leaderboard::class)
-        ->assertSeeHtml('data-pixel-icon="crown"')
+        ->assertSeeHtml('data-pixel-icon="crown-hat"')
         ->assertSeeHtml('data-character="trojan-horse"');
+
+    // The crown is drawn on the same grid as the character and sits on its head.
+    $crown = Character::TrojanHorse->crownOffset(96);
+    $component->assertSeeHtml("translate({$crown['x']}px, {$crown['y']}px)");
+    expect($crown['x'] % 3)->toBe(0)->and($crown['y'] % 3)->toBe(0);
 
     expect($component->instance()->topUsers->pluck('name_surname')->take(2)->all())->toBe(['Harcayan', 'Harcamayan']);
 });
