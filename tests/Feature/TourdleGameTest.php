@@ -129,6 +129,14 @@ it('opens the device keyboard when the tiles are tapped until the game is over',
     guess($component, 'pizza')->assertDontSeeHtml('data-device-keyboard');
 });
 
+it('lets the page follow the keyboard after each guess until the game is over', function () {
+    $component = guess(Livewire::test(TourdleGame::class), 'HOTEL')
+        ->assertDispatched('guess-added')
+        ->assertSeeHtml('x-on:guess-added.window="follow()"');
+
+    guess($component, 'pizza')->assertNotDispatched('guess-added');
+});
+
 it('records an incorrect guess', function () {
     guess(Livewire::test(TourdleGame::class), 'HOTEL')
         ->assertHasNoErrors()

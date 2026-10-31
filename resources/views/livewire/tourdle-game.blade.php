@@ -165,7 +165,7 @@
 
             {{-- Mevcut Tahmin (Harf Girişi) --}}
             @if (! $isFinished)
-                <div class="{{ $rowClasses }}" style="{{ $rowStyle }}" wire:key="current-row">
+                <div class="{{ $rowClasses }}" style="{{ $rowStyle }}" wire:key="current-row" data-current-row>
                     @for ($i = 0; $i < $wordOfTheDay->length; $i++)
                         @php
                             $revealedLetter = $revealedPositions[$i] ?? '';
@@ -270,7 +270,24 @@
             </div>
 
             {{-- Ekran Klavyesi --}}
-            <div class="mt-6 flex w-full max-w-lg flex-col gap-1.5 select-none">
+            {{-- Yeni satır açılınca (satır animasyonu bitince) sayfa klavyeyi ekranın alt ortasına getirir;
+                 telefonun kendi klavyesi açıksa yazılan satırı ortalar. --}}
+            <div
+                class="mt-6 flex w-full max-w-lg scroll-mb-[calc(1rem+env(safe-area-inset-bottom))] flex-col gap-1.5 select-none"
+                data-game-keyboard
+                x-data="{
+                    follow() {
+                        setTimeout(() => {
+                            const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+                            const typingOnDevice = document.activeElement?.matches('[data-device-keyboard]');
+                            const target = typingOnDevice ? document.querySelector('[data-current-row]') : this.$el;
+
+                            target?.scrollIntoView({ behavior, block: typingOnDevice ? 'center' : 'end' });
+                        }, 650);
+                    },
+                }"
+                x-on:guess-added.window="follow()"
+            >
                 @foreach ($this::KEYBOARD_ROWS as $keyboardRow)
                     <div class="flex justify-center gap-1">
                         @if ($loop->last)

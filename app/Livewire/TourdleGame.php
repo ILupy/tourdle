@@ -189,6 +189,9 @@ class TourdleGame extends Component
             if ($this->isCatchUp) {
                 $this->dispatch('catch-up-finished');
             }
+        } else {
+            // A new row opened: the page follows the keyboard down.
+            $this->dispatch('guess-added');
         }
     }
 
