@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-8">
     <div>
-        <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Yeni şifre belirle 🔐</h1>
+        <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Yeni şifre belirle <x-tourdle.pixel-icon name="lock" /></h1>
         <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Öğretmeninden aldığın 6 haneli kodu ve yeni şifreni yaz.</p>
     </div>
 

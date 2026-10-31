@@ -4,10 +4,10 @@
     $email = config('tourdle.contact_email');
     $user = auth()->user();
     $topics = [
-        'password' => ['icon' => '🔑', 'label' => 'Şifre sıfırlama', 'subject' => 'Şifre sıfırlama talebi', 'message' => 'Şifremi unuttum, hesabıma girebilmem için bir sıfırlama kodu rica ediyorum.'],
-        'question' => ['icon' => '❓', 'label' => 'Soru', 'subject' => 'Soru', 'message' => ''],
-        'idea' => ['icon' => '💡', 'label' => 'Öneri', 'subject' => 'Öneri', 'message' => ''],
-        'bug' => ['icon' => '🐞', 'label' => 'Hata bildirimi', 'subject' => 'Hata bildirimi', 'message' => "Hangi sayfada, ne yaparken oldu?\n\nNe olmasını bekliyordum?\n\nNe oldu?"],
+        'password' => ['icon' => 'key', 'label' => 'Şifre sıfırlama', 'subject' => 'Şifre sıfırlama talebi', 'message' => 'Şifremi unuttum, hesabıma girebilmem için bir sıfırlama kodu rica ediyorum.'],
+        'question' => ['icon' => 'question', 'label' => 'Soru', 'subject' => 'Soru', 'message' => ''],
+        'idea' => ['icon' => 'bulb', 'label' => 'Öneri', 'subject' => 'Öneri', 'message' => ''],
+        'bug' => ['icon' => 'bug', 'label' => 'Hata bildirimi', 'subject' => 'Hata bildirimi', 'message' => "Hangi sayfada, ne yaparken oldu?\n\nNe olmasını bekliyordum?\n\nNe oldu?"],
     ];
 @endphp
 
@@ -94,7 +94,7 @@
     <div class="relative flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#003366] to-[#1d6fb8] text-2xl shadow-lg shadow-blue-900/20">
-                <span class="animate-float">✉️</span>
+                <span class="animate-float"><x-tourdle.pixel-icon name="mail" /></span>
             </div>
             <div>
                 <h2 class="text-lg font-black text-zinc-900 dark:text-white">{{ $heading }}</h2>
@@ -102,9 +102,9 @@
             </div>
         </div>
         <button type="button" x-on:click="copyEmail()" class="group inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:-translate-y-0.5 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
-            <span x-show="! copied" class="transition group-hover:scale-110">📋</span>
+            <span x-show="! copied" class="transition group-hover:scale-110"><x-tourdle.pixel-icon name="clipboard" /></span>
             <span x-show="! copied">{{ $email }}</span>
-            <span x-show="copied" x-cloak class="animate-pop">✅ Adres kopyalandı</span>
+            <span x-show="copied" x-cloak class="animate-pop"><x-tourdle.pixel-icon name="check" /> Adres kopyalandı</span>
         </button>
     </div>
 
@@ -122,7 +122,7 @@
                         : 'bg-white text-zinc-700 ring-zinc-200 hover:ring-zinc-400 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700'"
                     x-bind:aria-pressed="topic === @js($key)"
                 >
-                    <span class="text-2xl transition duration-200 group-hover:scale-125" x-bind:class="topic === @js($key) && 'animate-pop'">{{ $item['icon'] }}</span>
+                    <span class="transition duration-200 group-hover:scale-125" x-bind:class="topic === @js($key) && 'animate-pop'"><x-tourdle.pixel-icon :name="$item['icon']" :inline="false" /></span>
                     {{ $item['label'] }}
                 </button>
             @endforeach
@@ -146,7 +146,8 @@
         <label class="mt-3 block" x-bind:class="shaking && 'animate-shake'">
             <span class="mb-1 flex items-center justify-between text-xs font-semibold text-zinc-500">
                 Mesajın
-                <span x-bind:class="message.trim().length >= minLength ? 'text-emerald-600' : 'text-zinc-400'" x-text="message.trim().length >= minLength ? '✓ Hazır' : `En az ${minLength} karakter`"></span>
+                <span x-show="message.trim().length >= minLength" class="inline-flex items-center gap-1 text-emerald-600"><x-tourdle.pixel-icon name="check" :inline="false" /> Hazır</span>
+                <span x-show="message.trim().length < minLength" class="text-zinc-400" x-text="`En az ${minLength} karakter`"></span>
             </span>
             <textarea
                 x-model="message"
@@ -159,7 +160,7 @@
         <p x-show="shaking" x-cloak x-transition class="mt-1 text-xs font-semibold text-rose-500">Adını ve en az <span x-text="minLength"></span> karakterlik bir mesaj yazmalısın.</p>
 
         <div x-show="topic === 'password'" x-cloak x-transition class="mt-3 flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-            <span class="text-base">🔑</span>
+            <span class="text-base"><x-tourdle.pixel-icon name="key" /></span>
             <span>Kimliğini doğrulayabilmemiz için adını ve öğrenci numaranı mutlaka yaz. Sana 6 haneli bir kod göndereceğiz; kodu <a href="{{ route('password.code') }}" class="font-semibold underline">Yeni şifre</a> sayfasında kullanabilirsin.</span>
         </div>
     </div>
@@ -177,7 +178,7 @@
                 class="group inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white shadow-lg transition duration-200 hover:-translate-y-0.5"
                 x-bind:class="isReady ? 'bg-[#003366] shadow-blue-900/20 hover:bg-[#0a4a8a] dark:bg-[#FFCC00] dark:text-[#002447] dark:hover:bg-yellow-300' : 'bg-zinc-400 shadow-none dark:bg-zinc-700'"
             >
-                <span class="text-base transition duration-300 group-hover:-rotate-12 group-hover:scale-125">📨</span> Gmail ile gönder
+                <span class="text-base transition duration-300 group-hover:-rotate-12 group-hover:scale-125"><x-tourdle.pixel-icon name="mail" /></span> Gmail ile gönder
             </a>
             <a
                 href="mailto:{{ $email }}"
@@ -185,12 +186,12 @@
                 x-on:click="send($event, mailtoUrl, false)"
                 class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-zinc-700 ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:bg-zinc-50 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800"
             >
-                📱 E-posta uygulamasıyla aç
+                <x-tourdle.pixel-icon name="phone" /> E-posta uygulamasıyla aç
             </a>
         </div>
 
         <div x-show="sent" x-cloak x-transition.opacity.duration.300ms class="mt-3 flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100">
-            <span class="animate-pop text-2xl">🎉</span>
+            <span class="animate-pop text-2xl"><x-tourdle.pixel-icon name="party" /></span>
             <span><strong>E-postan hazırlandı!</strong> Açılan pencerede "Gönder"e basmayı unutma. En kısa sürede dönüş yapacağız.</span>
         </div>
         <p x-show="! sent" class="mt-2 text-center text-[11px] text-zinc-400">Butona basınca e-postan hazır olarak açılır; göndermeden önce kontrol edebilirsin.</p>

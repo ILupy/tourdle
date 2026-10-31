@@ -39,6 +39,8 @@ it('shows the top three on a podium', function () {
     $this->actingAs(User::factory()->create(['total_points' => 0]));
 
     Livewire::test(Leaderboard::class)
-        ->assertSee(['🥇', '🥈', '🥉'])
+        ->assertSeeHtml('data-pixel-icon="medal-gold"')
+        ->assertSeeHtml('data-pixel-icon="medal-silver"')
+        ->assertSeeHtml('data-pixel-icon="medal-bronze"')
         ->assertSeeHtml('order-2');
 });

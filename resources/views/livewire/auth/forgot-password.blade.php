@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-8">
     @if ($submitted)
         <div class="text-center">
-            <div class="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-100 text-3xl dark:bg-emerald-950">📨</div>
+            <div class="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-100 text-3xl dark:bg-emerald-950"><x-tourdle.pixel-icon name="mail" /></div>
             <h1 class="mt-5 text-2xl font-black tracking-tight text-zinc-900 dark:text-white">Talebin alındı!</h1>
             <p class="mt-3 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
                 Bilgilerin doğruysa talebin öğretmenlerine iletildi. Öğretmenin sana <strong class="text-zinc-700 dark:text-zinc-200">6 haneli bir kod</strong> verecek.
@@ -14,7 +14,7 @@
         </a>
     @else
         <div>
-            <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Şifreni mi unuttun? 🔑</h1>
+            <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Şifreni mi unuttun? <x-tourdle.pixel-icon name="key" /></h1>
             <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Sorun değil! Bilgilerini yaz, öğretmenin sana tek kullanımlık bir kod versin.</p>
         </div>
 
@@ -36,7 +36,7 @@
         <a href="{{ route('password.code') }}" wire:navigate class="text-center text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Kodum zaten var →</a>
 
         <details class="group rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-zinc-900">
-            <summary class="cursor-pointer list-none text-sm font-semibold text-zinc-700 dark:text-zinc-200">✉️ Öğretmenine ulaşamıyor musun? Bize e-posta at</summary>
+            <summary class="cursor-pointer list-none text-sm font-semibold text-zinc-700 dark:text-zinc-200"><x-tourdle.pixel-icon name="mail" /> Öğretmenine ulaşamıyor musun? Bize e-posta at</summary>
             <x-tourdle.contact-panel heading="Şifre sıfırlama için yaz" topic="password" class="mt-3 bg-transparent! p-0! shadow-none! ring-0!" />
         </details>
     @endif

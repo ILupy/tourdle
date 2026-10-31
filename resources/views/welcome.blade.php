@@ -66,7 +66,7 @@
                     </div>
 
                     <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-blue-100/70 lg:justify-start">
-                        <span>🛎️ Otelcilik kelimeleri</span>
+                        <span><x-tourdle.pixel-icon name="bell" /> Otelcilik kelimeleri</span>
                         <span class="inline-flex items-center gap-1"><x-tourdle.pixel-icon name="speaker" /> Sesli telaffuz</span>
                         <span class="inline-flex items-center gap-1"><x-tourdle.pixel-icon name="trophy" /> Sınıf yarışı</span>
                     </div>
@@ -81,7 +81,7 @@
                     <div class="relative z-20 mx-6 rounded-3xl bg-[#002447]/90 p-5 shadow-2xl ring-1 ring-white/10 sm:p-6">
                         <div class="mb-4 flex items-center justify-between">
                             <span class="rounded-full bg-[#FFCC00] px-2.5 py-1 text-[11px] font-bold text-[#002447]">7 HARF</span>
-                            <span class="rounded-full bg-violet-500/20 px-2.5 py-1 text-[11px] font-semibold text-violet-200">🧳 Travel</span>
+                            <span class="rounded-full bg-violet-500/20 px-2.5 py-1 text-[11px] font-semibold text-violet-200"><x-tourdle.pixel-icon name="suitcase" /> Travel</span>
                         </div>
                         <p class="mb-4 text-sm text-blue-100/90"><x-tourdle.pixel-icon name="bulb" /> A person who visits other places on holiday.</p>
 
@@ -99,7 +99,7 @@
                     <div class="absolute -right-2 top-24 z-30 rotate-6 animate-float rounded-2xl bg-white px-3 py-2 text-sm font-black text-[#002447] shadow-xl sm:-right-6">+80 <x-tourdle.pixel-icon name="shell" /></div>
                     <div class="absolute -left-3 top-36 z-30 -rotate-3 animate-float rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 px-3 py-2 text-sm font-black text-white shadow-xl shadow-fuchsia-900/30 ring-2 ring-white/30 [animation-delay:-1.1s] sm:-left-10">
                         +80 <x-tourdle.pixel-icon name="star" /> Puan
-                        <span class="absolute -right-1.5 -top-2 text-xs">✨</span>
+                        <span class="absolute -right-1.5 -top-2 text-xs"><x-tourdle.pixel-icon name="sparkle" /></span>
                     </div>
                     <div class="absolute -left-2 bottom-10 z-30 -rotate-6 animate-float rounded-2xl bg-[#FFCC00] px-3 py-2 text-xs font-bold text-[#002447] shadow-xl [animation-delay:-2.2s] sm:-left-8"><x-tourdle.pixel-icon name="fire" /> 5 gün seri!</div>
                 </div>
@@ -153,15 +153,15 @@
         <section id="iletisim" class="relative overflow-hidden bg-gradient-to-b from-zinc-50 to-sky-50 py-16 text-zinc-800 sm:py-20">
             {{-- Süzülen süsler --}}
             <span class="pointer-events-none absolute left-[8%] top-16 hidden animate-float text-4xl opacity-70 sm:block"><x-tourdle.pixel-icon name="shell" :size="64" /></span>
-            <span class="pointer-events-none absolute right-[10%] top-24 hidden animate-float text-3xl opacity-70 [animation-delay:-1.4s] sm:block">✉️</span>
+            <span class="pointer-events-none absolute right-[10%] top-24 hidden animate-float text-3xl opacity-70 [animation-delay:-1.4s] sm:block"><x-tourdle.pixel-icon name="mail" /></span>
             <span class="pointer-events-none absolute bottom-20 left-[12%] hidden animate-float text-3xl opacity-60 [animation-delay:-2.3s] sm:block"><x-tourdle.pixel-icon name="star" :size="64" /></span>
-            <span class="pointer-events-none absolute bottom-28 right-[7%] hidden animate-float text-4xl opacity-60 [animation-delay:-0.7s] sm:block">💬</span>
+            <span class="pointer-events-none absolute bottom-28 right-[7%] hidden animate-float text-4xl opacity-60 [animation-delay:-0.7s] sm:block"><x-tourdle.pixel-icon name="speech" /></span>
 
             <div class="relative mx-auto max-w-3xl px-5 sm:px-8">
                 <div class="mb-8 flex flex-col items-center text-center">
                     <div class="relative">
                         <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-24 w-auto animate-tordi-wiggle drop-shadow-xl">
-                        <span class="absolute -right-24 top-0 hidden rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-bold text-[#002447] shadow-lg sm:block">Sorun mu var? 👋</span>
+                        <span class="absolute -right-24 top-0 hidden rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-bold text-[#002447] shadow-lg sm:block">Sorun mu var? <x-tourdle.pixel-icon name="wave" /></span>
                     </div>
                     <h2 class="mt-4 text-3xl font-black tracking-tight text-[#002447] sm:text-4xl">Bize yaz, Tordi iletsin!</h2>
                     <p class="mt-3 max-w-xl text-zinc-500">Şifreni mi unuttun, bir sorun mu var ya da bir önerin mi var? Konunu seç, mesajını yaz; e-postanı senin için hazırlayalım.</p>

@@ -287,7 +287,7 @@
                     @endfor
                 </span>
             </span>
-            <span class="relative shrink-0 rounded-xl bg-white px-3 py-2 text-sm font-black text-[#002447] shadow-lg transition group-hover:scale-105">Aç ✨</span>
+            <span class="relative shrink-0 rounded-xl bg-white px-3 py-2 text-sm font-black text-[#002447] shadow-lg transition group-hover:scale-105">Aç <x-tourdle.pixel-icon name="sparkle" /></span>
         </button>
 
         {{-- Açılmış --}}
@@ -336,7 +336,7 @@
             >
                 <div class="pointer-events-none absolute left-1/2 top-[42%] size-[34rem] -translate-x-1/2 -translate-y-1/2 animate-spin-slow bg-[repeating-conic-gradient(rgba(255,255,255,0.16)_0deg_12deg,transparent_12deg_30deg)] transition-opacity duration-700" x-bind:class="state === 'ready' || state === 'shaking' ? 'opacity-40' : 'opacity-100'"></div>
                 <div class="pointer-events-none absolute -left-16 -top-16 size-48 rounded-full bg-white/10 blur-2xl"></div>
-                <button type="button" x-on:click="close()" class="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/15 text-lg transition hover:rotate-90 hover:bg-white/25" aria-label="Kapat">✕</button>
+                <button type="button" x-on:click="close()" class="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/15 text-lg transition hover:rotate-90 hover:bg-white/25" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" /></button>
 
                 <div class="relative">
                     <div class="text-xs font-bold uppercase tracking-[0.25em] text-white/70" x-text="{ gold: '7. gün · Altın kutu', silver: '3. gün · Gümüş kutu', normal: 'Günlük hediye' }[tier]"></div>
@@ -348,7 +348,7 @@
 
                     <div x-show="state === 'ready' || state === 'shaking'" class="mt-6">
                         <button type="button" x-on:click="openBox()" x-bind:disabled="state !== 'ready'" class="rounded-2xl bg-white px-6 py-3 text-base font-black text-[#002447] shadow-xl transition hover:-translate-y-0.5 hover:shadow-2xl disabled:opacity-80">
-                            <span x-show="state === 'ready'">Kutuyu aç ✨</span>
+                            <span x-show="state === 'ready'">Kutuyu aç <x-tourdle.pixel-icon name="sparkle" /></span>
                             <span x-show="state === 'shaking'" x-cloak>Açılıyor…</span>
                         </button>
                         <p class="mt-3 text-xs text-white/70">

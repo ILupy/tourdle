@@ -1,15 +1,15 @@
 <x-layouts::app :title="__('Yardım')">
     <div class="mx-auto w-full max-w-5xl space-y-8">
-        <x-tourdle.page-header emoji="❓" title="Yardım & Nasıl Oynanır?" subtitle="Tourdle hakkında bilmen gereken her şey.">
+        <x-tourdle.page-header icon="question" title="Yardım & Nasıl Oynanır?" subtitle="Tourdle hakkında bilmen gereken her şey.">
             <x-slot:actions>
-                <a href="#iletisim" class="inline-flex items-center gap-2 rounded-xl bg-[#FFCC00] px-4 py-2.5 text-sm font-bold text-[#002447] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-yellow-300">✉️ Bize yaz</a>
+                <a href="#iletisim" class="inline-flex items-center gap-2 rounded-xl bg-[#FFCC00] px-4 py-2.5 text-sm font-bold text-[#002447] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-yellow-300"><x-tourdle.pixel-icon name="mail" /> Bize yaz</a>
             </x-slot:actions>
         </x-tourdle.page-header>
 
         {{-- Amaç --}}
         <section class="grid gap-4 md:grid-cols-3">
             <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 md:col-span-2 dark:bg-zinc-900 dark:ring-zinc-800">
-                <h2 class="text-xl font-black text-zinc-900 dark:text-white">🎯 Oyunun amacı</h2>
+                <h2 class="text-xl font-black text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="target" /> Oyunun amacı</h2>
                 <p class="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-300">
                     Tourdle, ÇOMÜ Ayvacık MYO öğrencilerinin <strong>turizm ve otelcilikte kullanılan temel İngilizce kelimeleri</strong>
                     eğlenerek öğrenmesi için hazırlandı. Her gün yeni bir kelime gelir: İngilizce ipucunu okur, kelimeyi tahmin eder,
@@ -17,18 +17,18 @@
                 </p>
                 <p class="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-300">
                     Günde sadece birkaç dakika ayırman yeterli. Dönem sonunda resepsiyonda, restoranda ya da havalimanında
-                    ihtiyacın olacak yüzlerce kelimeyi öğrenmiş olursun. 🧳
+                    ihtiyacın olacak yüzlerce kelimeyi öğrenmiş olursun. <x-tourdle.pixel-icon name="suitcase" />
                 </p>
             </div>
             <div class="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-100 p-6 text-center ring-1 ring-emerald-200 dark:from-emerald-950 dark:to-teal-950 dark:ring-emerald-900">
                 <img src="{{ asset('images/tordi-800.png') }}" alt="Tordi" class="h-28 w-auto drop-shadow-lg">
-                <p class="mt-3 text-sm font-semibold text-emerald-900 dark:text-emerald-100">"Merhaba! Ben Tordi, yolculuğunda sana eşlik edeceğim." 🐢</p>
+                <p class="mt-3 text-sm font-semibold text-emerald-900 dark:text-emerald-100">"Merhaba! Ben Tordi, yolculuğunda sana eşlik edeceğim." <x-tourdle.pixel-icon name="tordi" /></p>
             </div>
         </section>
 
         {{-- Nasıl oynanır --}}
         <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
-            <h2 class="text-xl font-black text-zinc-900 dark:text-white">🔤 Nasıl oynanır?</h2>
+            <h2 class="text-xl font-black text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="tiles" /> Nasıl oynanır?</h2>
 
             <ol class="mt-5 grid gap-4 md:grid-cols-2">
                 @foreach ([
@@ -79,7 +79,7 @@
                         </div>
                     @endforeach
                     <div class="flex items-center justify-between border-t border-zinc-100 pt-2 text-sm dark:border-zinc-800">
-                        <span class="text-zinc-600 dark:text-zinc-300">🐢 Tordi'den harf alırsan</span>
+                        <span class="text-zinc-600 dark:text-zinc-300"><x-tourdle.pixel-icon name="tordi" /> Tordi'den harf alırsan</span>
                         <span class="font-bold text-rose-600">-{{ \App\Livewire\TourdleGame::TORDI_COST }}</span>
                     </div>
                     <div class="flex items-center justify-between text-sm">
@@ -101,7 +101,7 @@
 
         {{-- Özellikler --}}
         <section>
-            <h2 class="mb-4 text-xl font-black text-zinc-900 dark:text-white">🧭 Özellikler</h2>
+            <h2 class="mb-4 text-xl font-black text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="compass" /> Özellikler</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ([
                     ['tordi', 'Tordi\'nin yardımı', '3. tahminden sonra Tordi sana bir harfi fısıldayabilir. Her gün bir kez kullanılır; bilirsen kazancından 10 Shells ve 10 puan düşülür.', null],
@@ -134,7 +134,7 @@
 
         {{-- SSS --}}
         <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
-            <h2 class="text-xl font-black text-zinc-900 dark:text-white">💬 Sık sorulan sorular</h2>
+            <h2 class="text-xl font-black text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="speech" /> Sık sorulan sorular</h2>
             <div class="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
                 @foreach ([
                     ['Şifremi unuttum, ne yapmalıyım?', 'Giriş ekranındaki "Şifremi unuttum" bağlantısından talep gönderebilir ya da aşağıdaki panelden bize e-posta atabilirsin. Sana 6 haneli bir kod verilir; bu kodla "Yeni şifre" sayfasında şifreni yenilersin.'],

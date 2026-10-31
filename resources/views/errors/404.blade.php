@@ -1,1 +1,1 @@
-@include('errors.tourdle', ['code' => 404, 'title' => 'Bu sayfayı bulamadım', 'message' => 'Tordi her yere baktı ama aradığın sayfa ortada yok. Belki adres yanlış yazıldı?', 'emoji' => '🧭', 'showBack' => (bool) 1])
+@include('errors.tourdle', ['code' => 404, 'title' => 'Bu sayfayı bulamadım', 'message' => 'Tordi her yere baktı ama aradığın sayfa ortada yok. Belki adres yanlış yazıldı?', 'icon' => 'compass', 'showBack' => (bool) 1])

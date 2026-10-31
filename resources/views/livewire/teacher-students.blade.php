@@ -1,15 +1,15 @@
 <div class="mx-auto w-full max-w-6xl space-y-6">
-    <x-tourdle.page-header emoji="👥" title="Öğrenciler" subtitle="Kayıtlı öğrencileri, giriş zamanlarını ve ilerlemelerini incele.">
+    <x-tourdle.page-header icon="people" title="Öğrenciler" subtitle="Kayıtlı öğrencileri, giriş zamanlarını ve ilerlemelerini incele.">
         <x-slot:actions>
             <a href="{{ route('teacher.panel') }}" wire:navigate class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20">← Öğretmen Paneli</a>
         </x-slot:actions>
     </x-tourdle.page-header>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <x-tourdle.stat-card icon="👥" tone="blue" label="Kayıtlı kullanıcı" :value="$this->summary['total']" />
-        <x-tourdle.stat-card icon="🔓" tone="green" label="Bugün giriş yapan" :value="$this->summary['loggedInToday']" />
-        <x-tourdle.stat-card icon="🎮" tone="violet" label="Bu hafta oynayan" :value="$this->summary['playedThisWeek']" />
-        <x-tourdle.stat-card icon="💤" tone="amber" label="Hiç giriş kaydı yok" :value="$this->summary['neverLoggedIn']" />
+        <x-tourdle.stat-card icon="people" tone="blue" label="Kayıtlı kullanıcı" :value="$this->summary['total']" />
+        <x-tourdle.stat-card icon="unlock" tone="green" label="Bugün giriş yapan" :value="$this->summary['loggedInToday']" />
+        <x-tourdle.stat-card icon="gamepad" tone="violet" label="Bu hafta oynayan" :value="$this->summary['playedThisWeek']" />
+        <x-tourdle.stat-card icon="moon" tone="amber" label="Hiç giriş kaydı yok" :value="$this->summary['neverLoggedIn']" />
     </div>
 
     {{-- Filtreler --}}
@@ -47,7 +47,7 @@
                     <flux:table.columns>
                         <flux:table.column>Öğrenci</flux:table.column>
                         <flux:table.column class="hidden md:table-cell">Bölüm</flux:table.column>
-                        <flux:table.column>⭐ / 🐚</flux:table.column>
+                        <flux:table.column><x-tourdle.pixel-icon name="star" /> / <x-tourdle.pixel-icon name="shell" /></flux:table.column>
                         <flux:table.column class="hidden sm:table-cell">Oyun</flux:table.column>
                         <flux:table.column class="hidden lg:table-cell">Son oyun</flux:table.column>
                         <flux:table.column>Son giriş</flux:table.column>

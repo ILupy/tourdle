@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tourdle">
 <meta property="og:title" content="{{ filled($title ?? null) ? $title.' · Tourdle' : 'Tourdle · Günün Turizm Kelimesi' }}">
-<meta property="og:description" content="Her gün bir turizm kelimesi. Tordi'yle tahmin et, öğren, sınıfınla yarış! 🐢">
+<meta property="og:description" content="Her gün bir turizm kelimesi. Tordi'yle tahmin et, öğren, sınıfınla yarış!">
 <meta property="og:image" content="{{ asset('images/tordi-800.png') }}">
 <meta property="og:url" content="{{ url()->current() }}">
 <meta name="twitter:card" content="summary">

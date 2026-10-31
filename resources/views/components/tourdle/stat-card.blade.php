@@ -13,7 +13,7 @@
 
 <div {{ $attributes->class('flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800') }}>
     @if ($icon)
-        <div class="flex size-11 shrink-0 items-center justify-center rounded-xl text-xl {{ $toneClasses }}">{{ $icon }}</div>
+        <div class="flex size-11 shrink-0 items-center justify-center rounded-xl {{ $toneClasses }}"><x-tourdle.pixel-icon :name="$icon" :inline="false" /></div>
     @endif
     <div class="min-w-0">
         <div class="truncate text-2xl font-black tabular-nums text-zinc-900 dark:text-white">{{ $value }}</div>

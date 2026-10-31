@@ -3,7 +3,7 @@
     <div class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-zinc-200/80 lg:col-span-2 dark:bg-zinc-900 dark:ring-zinc-800">
         <div class="mb-3 flex items-center justify-between gap-2 px-1">
             <h2 class="font-bold text-zinc-900 dark:text-white">Kelimeler</h2>
-            <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">🗣️ {{ $this->totalSentences }} cümle</span>
+            <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><x-tourdle.pixel-icon name="speech" /> {{ $this->totalSentences }} cümle</span>
         </div>
 
         <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Kelime ara..." size="sm" clearable />
@@ -20,7 +20,7 @@
                         'hover:bg-zinc-100 dark:hover:bg-zinc-800' => $listWord->id !== $selectedWordId,
                     ])
                 >
-                    <span class="truncate text-sm font-bold tracking-wide">{{ $listWord->category?->emoji() }} {{ $listWord->word }}</span>
+                    <span class="truncate text-sm font-bold tracking-wide">@if ($listWord->category)<x-tourdle.pixel-icon :name="$listWord->category->icon()" />@endif {{ $listWord->word }}</span>
                     <span @class([
                         'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums',
                         'bg-white/20' => $listWord->id === $selectedWordId,
@@ -43,7 +43,7 @@
                     <div class="text-sm text-zinc-500">{{ $selectedWord->translation }} · {{ $selectedWord->publish_date->translatedFormat('j M Y') }}</div>
                 </div>
                 @if ($selectedWord->category)
-                    <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $selectedWord->category->badgeClasses() }}">{{ $selectedWord->category->emoji() }} {{ $selectedWord->category->value }}</span>
+                    <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $selectedWord->category->badgeClasses() }}"><x-tourdle.pixel-icon :name="$selectedWord->category->icon()" /> {{ $selectedWord->category->value }}</span>
                 @endif
             </div>
 

@@ -1,1 +1,1 @@
-@include('errors.tourdle', ['code' => 429, 'title' => 'Biraz yavaşla', 'message' => 'Çok kısa sürede çok fazla istek gönderdin. Bir dakika bekleyip tekrar dene.', 'emoji' => '🐢', 'showBack' => (bool) 1])
+@include('errors.tourdle', ['code' => 429, 'title' => 'Biraz yavaşla', 'message' => 'Çok kısa sürede çok fazla istek gönderdin. Bir dakika bekleyip tekrar dene.', 'icon' => 'tordi', 'showBack' => (bool) 1])

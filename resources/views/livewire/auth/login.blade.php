@@ -1,12 +1,12 @@
 <x-layouts::auth :title="__('Giriş Yap')">
     <div class="flex flex-col gap-8">
         <div>
-            <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Tekrar hoş geldin! 👋</h1>
+            <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Tekrar hoş geldin! <x-tourdle.pixel-icon name="wave" /></h1>
             <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Öğrenci numaranla giriş yap, bugünün kelimesi seni bekliyor.</p>
         </div>
 
         @if (session('status'))
-            <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">✅ {{ session('status') }}</div>
+            <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"><x-tourdle.pixel-icon name="check" /> {{ session('status') }}</div>
         @endif
 
         <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
@@ -39,7 +39,7 @@
             </div>
 
             <button type="submit" class="mt-1 w-full rounded-xl bg-[#003366] py-3.5 text-base font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#0a4a8a] dark:bg-[#FFCC00] dark:text-[#002447] dark:hover:bg-yellow-300">
-                Maceraya Atıl! 🐢
+                Maceraya Atıl! <x-tourdle.pixel-icon name="tordi" />
             </button>
         </form>
 

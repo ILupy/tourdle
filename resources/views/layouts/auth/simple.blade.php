@@ -19,7 +19,7 @@
                         Her gün bir <span class="text-[#FFCC00]">turizm kelimesi.</span>
                     </h2>
                     <p class="mt-4 max-w-md text-blue-100/80">
-                        Otel, restoran ve seyahat İngilizcesini oynayarak öğren. Kelimeyi bul, 🐚 Shells topla, sınıfınla yarış.
+                        Otel, restoran ve seyahat İngilizcesini oynayarak öğren. Kelimeyi bul, <x-tourdle.pixel-icon name="shell" /> Shells topla, sınıfınla yarış.
                     </p>
                 </div>
 

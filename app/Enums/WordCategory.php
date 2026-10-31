@@ -16,21 +16,21 @@ enum WordCategory: string
     case Nature = 'Nature';
 
     /**
-     * Get the emoji shown next to the category.
+     * Get the pixel art icon (resources/pixel/icons) of the category.
      */
-    public function emoji(): string
+    public function icon(): string
     {
         return match ($this) {
-            self::FrontOffice => '🛎️',
-            self::Accommodation => '🏨',
-            self::Housekeeping => '🧹',
-            self::Gastronomy => '🍽️',
-            self::Travel => '🧳',
-            self::Transportation => '✈️',
-            self::BusinessAndMoney => '💳',
-            self::CultureAndHeritage => '🏛️',
-            self::Canakkale => '⚓',
-            self::Nature => '🌿',
+            self::FrontOffice => 'bell',
+            self::Accommodation => 'hotel',
+            self::Housekeeping => 'broom',
+            self::Gastronomy => 'plate',
+            self::Travel => 'suitcase',
+            self::Transportation => 'plane',
+            self::BusinessAndMoney => 'card',
+            self::CultureAndHeritage => 'museum',
+            self::Canakkale => 'anchor',
+            self::Nature => 'leaf',
         };
     }
 

@@ -75,7 +75,7 @@
                                 'bg-emerald-500 text-white' => $isAnswer,
                                 'bg-red-400 text-white' => $isWrongChoice,
                                 'bg-zinc-200 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-300' => $isMuted,
-                            ])>{{ $isAnswer ? '✓' : ($isWrongChoice ? '✕' : chr(65 + $loop->index)) }}</span>
+                            ])>@if ($isAnswer)<x-tourdle.pixel-icon name="check" :inline="false" />@elseif ($isWrongChoice)<x-tourdle.pixel-icon name="cross" :inline="false" />@else{{ chr(65 + $loop->index) }}@endif</span>
                             <span @class([
                                 'min-w-0 truncate text-sm font-bold tracking-wide',
                                 'text-zinc-800 dark:text-zinc-100' => ! $solution || $isAnswer,
@@ -93,7 +93,7 @@
                         'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100' => $answeredCorrectly,
                         'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-100' => ! $answeredCorrectly,
                     ])>
-                        <div class="text-3xl leading-none">{{ $answeredCorrectly ? '🎉' : '💪' }}</div>
+                        <x-tourdle.pixel-icon :name="$answeredCorrectly ? 'party' : 'heart'" :inline="false" />
                         <div class="min-w-0 flex-1">
                             <div class="font-bold">
                                 {{ $answeredCorrectly ? 'Harika! +'.\App\Models\GameLog::SENTENCE_BONUS_SHELLS.' Shells kazandın' : 'Olsun, bu kelime defterine "tekrar et" olarak eklendi.' }}

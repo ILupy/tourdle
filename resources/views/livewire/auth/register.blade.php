@@ -1,8 +1,8 @@
 <x-layouts::auth :title="__('Kayıt Ol')">
     <div class="flex flex-col gap-8">
         <div>
-            <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Yolculuğa başla! 🧳</h1>
-            <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Kayıt ol ve 🐚 Shells toplamaya başla.</p>
+            <h1 class="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Yolculuğa başla! <x-tourdle.pixel-icon name="suitcase" /></h1>
+            <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Kayıt ol ve <x-tourdle.pixel-icon name="shell" /> Shells toplamaya başla.</p>
         </div>
 
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-5">

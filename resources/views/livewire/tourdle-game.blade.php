@@ -101,7 +101,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="rounded-full bg-[#003366] px-2.5 py-1 text-[11px] font-bold text-white dark:bg-[#FFCC00] dark:text-[#002447]">{{ $wordOfTheDay->length }} HARF</span>
                     @if ($wordOfTheDay->category)
-                        <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $wordOfTheDay->category->badgeClasses() }}">{{ $wordOfTheDay->category->emoji() }} {{ $wordOfTheDay->category->value }}</span>
+                        <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $wordOfTheDay->category->badgeClasses() }}"><x-tourdle.pixel-icon :name="$wordOfTheDay->category->icon()" /> {{ $wordOfTheDay->category->value }}</span>
                     @endif
                 </div>
                 <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Clue</span>
@@ -145,7 +145,7 @@
                         >
                             <span class="{{ $letterClasses }}" x-text="letterAt({{ $i }}) || @js($revealedLetter)">{{ $revealedLetter }}</span>
                             @if ($revealedLetter)
-                                <span class="absolute -top-2 -right-2 text-xs" x-show="! letterAt({{ $i }})">🐢</span>
+                                
                             @endif
                         </div>
                     @endfor
@@ -173,7 +173,7 @@
                     <div class="flex items-center gap-3 rounded-3xl bg-emerald-50 py-2 pe-4 ps-2 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:ring-emerald-900">
                         <img src="{{ asset('images/tordi-800.png') }}" alt="" class="h-12 w-auto shrink-0 drop-shadow">
                         <p class="text-sm text-emerald-900 dark:text-emerald-100">
-                            <span class="font-bold">Bir harfi fısıldadım!</span> Yeşil çerçeveli kutuya bak 😉
+                            <span class="font-bold">Bir harfi fısıldadım!</span> Yeşil çerçeveli kutuya bak <x-tourdle.pixel-icon name="sparkle" />
                             <span class="block text-xs text-emerald-700/80 dark:text-emerald-300/80">Bilirsen kazancından {{ $this::TORDI_COST }} Shells ve {{ $this::TORDI_COST }} puan düşülecek.</span>
                         </p>
                     </div>
@@ -203,7 +203,7 @@
 
                         <div class="relative min-w-0 flex-1">
                             <div class="relative rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 shadow-md sm:text-sm">
-                                Takıldın mı? Sana bir harf fısıldayayım! 🤫
+                                Takıldın mı? Sana bir harf fısıldayayım! <x-tourdle.pixel-icon name="speech" />
                             </div>
                         </div>
 
@@ -262,7 +262,7 @@
 
                         @if ($loop->last)
                             <button type="button" data-key="BACK" x-on:click="press('BACK')" x-bind:class="pressedKey === 'BACK' && 'scale-90 brightness-90 ring-2 ring-[#FFCC00] dark:ring-[#FFCC00]'" class="h-12 rounded-md bg-zinc-200 px-2 text-sm font-bold transition duration-100 ease-out active:scale-90 active:brightness-90 dark:bg-zinc-700 dark:text-white" aria-label="Sil">
-                                ⌫
+                                <x-tourdle.pixel-icon name="backspace" :inline="false" />
                             </button>
                         @endif
                     </div>
@@ -309,8 +309,8 @@
                     <pre class="mx-auto mb-3 inline-block rounded-xl bg-white/60 px-4 py-2 text-left font-sans text-lg leading-tight dark:bg-black/20">{{ $this->resultGrid }}</pre>
                     <div>
                         <button type="button" x-on:click="share()" class="inline-flex items-center gap-2 rounded-full bg-[#003366] px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#0a4a8a] dark:bg-[#FFCC00] dark:text-[#002447]">
-                            <span x-show="! copied">📤 Sonucu paylaş</span>
-                            <span x-show="copied" x-cloak>✅ Kopyalandı! WhatsApp'a yapıştır</span>
+                            <span x-show="! copied"><x-tourdle.pixel-icon name="share" /> Sonucu paylaş</span>
+                            <span x-show="copied" x-cloak><x-tourdle.pixel-icon name="check" /> Kopyalandı! WhatsApp'a yapıştır</span>
                         </button>
                     </div>
                 </div>
@@ -354,7 +354,7 @@
                     aria-label="Kelimeyi dinle"
                 ><x-tourdle.pixel-icon name="speaker" /> Dinle</button>
                 @if ($wordCard['category'])
-                    <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ $wordCard['category']->emoji() }} {{ $wordCard['category']->value }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"><x-tourdle.pixel-icon :name="$wordCard['category']->icon()" /> {{ $wordCard['category']->value }}</span>
                 @endif
             </div>
 
@@ -372,7 +372,7 @@
             @endif
 
             <a href="{{ route('word-book') }}" wire:navigate class="mt-5 inline-block text-xs font-semibold uppercase tracking-widest text-green-600 hover:underline">
-                ✓ Defterine eklendi
+                <x-tourdle.pixel-icon name="check" /> Defterine eklendi
             </a>
         </div>
     @endif
@@ -440,7 +440,7 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ $missedWord->publish_date->translatedFormat('l') }}</div>
-                            <div class="text-xs text-zinc-500">{{ $missedWord->length }} harf{{ $missedWord->category ? ' · '.$missedWord->category->emoji().' '.$missedWord->category->value : '' }}</div>
+                            <div class="text-xs text-zinc-500">{{ $missedWord->length }} harf @if ($missedWord->category) · <x-tourdle.pixel-icon :name="$missedWord->category->icon()" /> {{ $missedWord->category->value }} @endif</div>
                         </div>
                         <span class="shrink-0 rounded-full bg-violet-600 px-3 py-1.5 text-xs font-bold text-white transition group-hover:bg-violet-700">Oyna →</span>
                     </a>
@@ -468,7 +468,7 @@
             <a href="{{ route('market') }}" wire:navigate aria-label="Market" class="flex shrink-0 items-center gap-1 rounded-2xl bg-[#FFCC00] p-2 text-xs font-black text-[#002447] transition hover:bg-yellow-300 sm:px-3"><x-tourdle.pixel-icon name="bag" :inline="false" /><span class="hidden sm:inline">Market</span></a>
         </div>
         <div class="mt-2 truncate px-2 pb-1 text-xs text-blue-100/80">
-            🎓
+            <x-tourdle.pixel-icon name="cap" />
             @if (auth()->user()->department)
                 {{ auth()->user()->department->value }}
             @else

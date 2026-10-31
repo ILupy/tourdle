@@ -223,12 +223,12 @@ class TourdleGame extends Component
         });
 
         if ($revealedPosition === null) {
-            Flux::toast(text: '🐢 Tordi\'nin fısıldayacak yeni bir harfi yok, tüm harfleri zaten yerinde buldun!');
+            Flux::toast(text: 'Tordi\'nin fısıldayacak yeni bir harfi yok, tüm harfleri zaten yerinde buldun!');
 
             return;
         }
 
-        Flux::toast(variant: 'success', text: '🐢 Tordi bir harfi fısıldadı!');
+        Flux::toast(variant: 'success', text: 'Tordi bir harfi fısıldadı!');
     }
 
     /**
@@ -326,7 +326,7 @@ class TourdleGame extends Component
         }
 
         $score = $this->status === GameStatus::Won->value ? count($this->guesses) : 'X';
-        $tordi = $this->tordiUsed ? ' · 🐢 Tordi yardımıyla' : '';
+        $tordi = $this->tordiUsed ? ' · Tordi yardımıyla' : '';
         $catchUp = $this->isCatchUp ? ' (telafi)' : '';
 
         return "Tourdle {$this->wordOfTheDay->publish_date->format('d.m.Y')}{$catchUp} · {$score}/".self::MAX_ATTEMPTS.$tordi
@@ -422,7 +422,7 @@ class TourdleGame extends Component
         $throttleKey = 'guess:'.Auth::id().':'.$this->wordOfTheDay->id;
 
         if (RateLimiter::tooManyAttempts($throttleKey, 1)) {
-            $this->addError('currentGuess', 'Biraz yavaş! 🐢 '.max(1, RateLimiter::availableIn($throttleKey)).' sn sonra tekrar dene.');
+            $this->addError('currentGuess', 'Biraz yavaş! '.max(1, RateLimiter::availableIn($throttleKey)).' sn sonra tekrar dene.');
 
             return true;
         }
@@ -481,7 +481,7 @@ class TourdleGame extends Component
             GameStatus::Won => $gameLog->is_catch_up
                 ? "Telafi tamam! {$gameLog->attempts}. denemede buldun. Kelime defterine eklendi."
                 : "Tebrikler! {$gameLog->attempts}. denemede buldun ve {$gameLog->shells_earned} Shells kazandın."
-                    .($gameLog->tordi_used ? ' (🐢 Tordi yardımı: -'.self::TORDI_COST.')' : ''),
+                    .($gameLog->tordi_used ? ' (Tordi yardımı: -'.self::TORDI_COST.')' : ''),
             GameStatus::Lost => "Maalesef olmadı. Doğru kelime: {$this->wordOfTheDay->word}",
             GameStatus::InProgress => '',
         };
@@ -515,7 +515,7 @@ class TourdleGame extends Component
             return false;
         }
 
-        $this->addError('currentGuess', 'Gün değişti! Yeni kelime için sayfayı yenile. 🌙');
+        $this->addError('currentGuess', 'Gün değişti! Yeni kelime için sayfayı yenile.');
 
         return true;
     }

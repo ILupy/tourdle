@@ -8,9 +8,9 @@
             $podium = $this->topUsers->take(3);
             $others = $this->topUsers->slice(3);
             $podiumStyles = [
-                ['order' => 'order-2', 'column' => 'h-28 from-[#FFCC00] to-amber-500 text-[#002447]', 'avatar' => 96, 'medal' => '🥇'],
-                ['order' => 'order-1', 'column' => 'h-20 from-zinc-200 to-zinc-400 text-zinc-800', 'avatar' => 64, 'medal' => '🥈'],
-                ['order' => 'order-3', 'column' => 'h-14 from-orange-200 to-orange-400 text-orange-950', 'avatar' => 64, 'medal' => '🥉'],
+                ['order' => 'order-2', 'column' => 'h-28 from-[#FFCC00] to-amber-500 text-[#002447]', 'avatar' => 96, 'medal' => 'medal-gold'],
+                ['order' => 'order-1', 'column' => 'h-20 from-zinc-200 to-zinc-400 text-zinc-800', 'avatar' => 64, 'medal' => 'medal-silver'],
+                ['order' => 'order-3', 'column' => 'h-14 from-orange-200 to-orange-400 text-orange-950', 'avatar' => 64, 'medal' => 'medal-bronze'],
             ];
             $topDepartmentPoints = max(max($this->departmentStandings ?: [0]), 1);
         @endphp
@@ -33,7 +33,7 @@
                         @foreach ($podium as $index => $user)
                             <div wire:key="podium-{{ $user->id }}" class="{{ $podiumStyles[$index]['order'] }} flex min-w-0 flex-col items-center text-center">
                                 @if ($index === 0)
-                                    <div class="-mb-1 text-2xl drop-shadow">👑</div>
+                                    <div class="-mb-1 text-2xl drop-shadow"><x-tourdle.pixel-icon name="crown" /></div>
                                 @endif
 
                                 <x-tourdle.pixel-avatar :character="$user->character()" :size="$podiumStyles[$index]['avatar']" @class([
@@ -45,7 +45,7 @@
                                 <div class="text-[11px] font-semibold text-blue-100/80 tabular-nums"><x-tourdle.pixel-icon name="star" /> {{ $user->total_points }}</div>
 
                                 <div class="mt-2 flex w-full {{ $podiumStyles[$index]['column'] }} flex-col items-center justify-start rounded-t-xl bg-gradient-to-b pt-1.5 shadow-inner">
-                                    <span class="text-xl">{{ $podiumStyles[$index]['medal'] }}</span>
+                                    <x-tourdle.pixel-icon :name="$podiumStyles[$index]['medal']" :inline="false" />
                                     <span class="text-lg font-black">{{ $index + 1 }}</span>
                                 </div>
                             </div>
@@ -95,7 +95,7 @@
 
             {{-- Bölüm Yarışı --}}
             <div class="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/60">
-                <div class="mb-3 text-sm font-bold dark:text-white">🎓 Bölüm Yarışı</div>
+                <div class="mb-3 text-sm font-bold dark:text-white"><x-tourdle.pixel-icon name="cap" /> Bölüm Yarışı</div>
                 <div class="space-y-2.5">
                     @foreach ($this->departmentStandings as $department => $points)
                         <div wire:key="department-{{ $loop->index }}">

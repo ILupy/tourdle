@@ -13,7 +13,7 @@
         class="flex size-12 items-center justify-center rounded-2xl bg-zinc-900 text-xl text-white shadow-xl ring-2 ring-[#FFCC00] transition hover:scale-105 dark:bg-zinc-800"
         title="Admin Paneli"
         aria-label="Admin Paneli"
-    >🛠️</button>
+    ><x-tourdle.pixel-icon name="tools" /></button>
 
     <div
         x-show="open"
@@ -23,17 +23,17 @@
     >
         <div class="flex items-center justify-between bg-zinc-900 px-4 py-3 text-white">
             <div>
-                <div class="text-sm font-black">🛠️ Admin Paneli</div>
+                <div class="text-sm font-black"><x-tourdle.pixel-icon name="tools" /> Admin Paneli</div>
                 <div class="text-[10px] uppercase tracking-widest text-[#FFCC00]">Geçici · sadece test</div>
             </div>
-            <button type="button" x-on:click="open = false" class="rounded-full bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20" aria-label="Kapat">✕</button>
+            <button type="button" x-on:click="open = false" class="rounded-full bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" /></button>
         </div>
 
         <div class="space-y-4 overflow-y-auto p-4 text-sm">
             {{-- Günün kelimesi --}}
             <section class="space-y-2">
                 <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-zinc-900 dark:text-white">🎯 Günün kelimesi</h3>
+                    <h3 class="font-bold text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="target" /> Günün kelimesi</h3>
                     <span class="rounded-lg bg-zinc-100 px-2 py-0.5 font-mono text-xs font-black tracking-widest text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100">{{ $this->todayWord?->word ?? 'YOK' }}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -57,14 +57,14 @@
             {{-- Hediye kutusu --}}
             <section class="space-y-2">
                 <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-zinc-900 dark:text-white">🎁 Hediye kutusu</h3>
+                    <h3 class="font-bold text-zinc-900 dark:text-white"><x-tourdle.pixel-gift tier="normal" :size="32" class="-my-2 inline-block align-middle" /> Hediye kutusu</h3>
                     <span class="text-xs text-zinc-500">{{ $this->todayGiftBox ? 'Açıldı (+'.$this->todayGiftBox->shells.')' : 'Açılmadı' }}</span>
                 </div>
-                <flux:button size="sm" class="w-full" wire:click="resetGiftBox">🔄 Kutuyu sıfırla</flux:button>
+                <flux:button size="sm" class="w-full" wire:click="resetGiftBox"><x-tourdle.pixel-icon name="refresh" /> Kutuyu sıfırla</flux:button>
                 <div class="grid grid-cols-3 gap-2">
-                    <flux:button size="sm" wire:click="setNextGiftTier('normal')">🎁 Normal</flux:button>
-                    <flux:button size="sm" wire:click="setNextGiftTier('silver')">🥈 Gümüş</flux:button>
-                    <flux:button size="sm" wire:click="setNextGiftTier('gold')">🌟 Altın</flux:button>
+                    <flux:button size="sm" wire:click="setNextGiftTier('normal')"><x-tourdle.pixel-gift tier="normal" :size="32" class="-my-2 inline-block align-middle" /> Normal</flux:button>
+                    <flux:button size="sm" wire:click="setNextGiftTier('silver')"><x-tourdle.pixel-icon name="medal-silver" /> Gümüş</flux:button>
+                    <flux:button size="sm" wire:click="setNextGiftTier('gold')"><x-tourdle.pixel-icon name="sparkle" /> Altın</flux:button>
                 </div>
             </section>
 
@@ -73,8 +73,8 @@
             {{-- Shells --}}
             <section class="space-y-2">
                 <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-zinc-900 dark:text-white">🐚 Shells</h3>
-                    <span class="text-xs font-bold tabular-nums text-zinc-600 dark:text-zinc-300">{{ auth()->user()->total_shells }} 🐚 · {{ auth()->user()->total_points }} ⭐</span>
+                    <h3 class="font-bold text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="shell" /> Shells</h3>
+                    <span class="text-xs font-bold tabular-nums text-zinc-600 dark:text-zinc-300">{{ auth()->user()->total_shells }} <x-tourdle.pixel-icon name="shell" /> · {{ auth()->user()->total_points }} <x-tourdle.pixel-icon name="star" /></span>
                 </div>
                 <div class="grid grid-cols-4 gap-2">
                     @foreach ($this::SHELL_AMOUNTS as $amount)
@@ -88,10 +88,10 @@
 
             {{-- Karakterler --}}
             <section class="space-y-2">
-                <h3 class="font-bold text-zinc-900 dark:text-white">🛍️ Karakterler</h3>
+                <h3 class="font-bold text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="bag" /> Karakterler</h3>
                 <div class="grid grid-cols-2 gap-2">
-                    <flux:button size="sm" wire:click="unlockAllCharacters">🔓 Hepsini aç</flux:button>
-                    <flux:button size="sm" wire:click="resetCharacters" wire:confirm="Tüm karakterler silinsin, Tordi'ye dönülsün mü?">↩️ Sıfırla</flux:button>
+                    <flux:button size="sm" wire:click="unlockAllCharacters"><x-tourdle.pixel-icon name="unlock" /> Hepsini aç</flux:button>
+                    <flux:button size="sm" wire:click="resetCharacters" wire:confirm="Tüm karakterler silinsin, Tordi'ye dönülsün mü?"><x-tourdle.pixel-icon name="refresh" /> Sıfırla</flux:button>
                 </div>
             </section>
         </div>

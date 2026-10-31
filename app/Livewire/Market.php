@@ -39,7 +39,7 @@ class Market extends Component
         unset($this->ownedCharacters);
         $this->dispatch('character-changed');
 
-        Flux::toast(variant: 'success', text: "🎉 {$character->label()} artık senin!");
+        Flux::toast(variant: 'success', text: "{$character->label()} artık senin!");
     }
 
     public function wear(string $character): void

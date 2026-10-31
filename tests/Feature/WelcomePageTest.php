@@ -53,7 +53,7 @@ it('ships every pixel icon the views use', function () {
     expect($usedIcons)->not->toBeEmpty();
 
     foreach ($usedIcons as $icon) {
-        expect(public_path("images/pixel/icons/{$icon}.png"))->toBeFile();
+        expect(public_path($icon === 'tordi' ? 'images/pixel/characters/tordi.png' : "images/pixel/icons/{$icon}.png"))->toBeFile();
     }
 });
 

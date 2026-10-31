@@ -3,7 +3,7 @@
         {{-- Oluşturulan kod (bir kez gösterilir) --}}
         @if ($issuedCode)
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#002447] to-[#0b4f8a] p-6 text-white shadow-xl">
-                <button type="button" wire:click="closeIssuedCode" class="absolute right-4 top-4 rounded-full bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20" aria-label="Kapat">✕</button>
+                <button type="button" wire:click="closeIssuedCode" class="absolute right-4 top-4 rounded-full bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" /></button>
                 <div class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-100/70">Tek kullanımlık kod</div>
                 <div class="mt-1 text-sm text-blue-100">{{ $issuedCode['name'] }} · {{ $issuedCode['studentNo'] }}</div>
                 <div class="mt-4 font-mono text-5xl font-black tracking-[0.3em] text-[#FFCC00]">{{ $issuedCode['code'] }}</div>
@@ -18,7 +18,7 @@
         <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
             <div class="mb-4 flex items-center justify-between gap-2">
                 <div>
-                    <h2 class="font-bold text-zinc-900 dark:text-white">🔑 Bekleyen talepler</h2>
+                    <h2 class="font-bold text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="key" /> Bekleyen talepler</h2>
                     <p class="text-xs text-zinc-500">Öğrencinin kim olduğundan emin olduktan sonra kod oluştur.</p>
                 </div>
                 @if ($this->pendingRequests->isNotEmpty())
@@ -40,7 +40,7 @@
                         </div>
                     </div>
                 @empty
-                    <p class="rounded-2xl bg-zinc-50 p-6 text-center text-sm text-zinc-500 dark:bg-zinc-800/60">Bekleyen talep yok 🎉</p>
+                    <p class="rounded-2xl bg-zinc-50 p-6 text-center text-sm text-zinc-500 dark:bg-zinc-800/60">Bekleyen talep yok <x-tourdle.pixel-icon name="party" /></p>
                 @endforelse
             </div>
         </div>
@@ -63,7 +63,7 @@
         {{-- Son kodlar --}}
         <div class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
             <h2 class="font-bold text-zinc-900 dark:text-white">Son oluşturulan kodlar</h2>
-            <p class="mb-3 text-xs text-zinc-500">Son {{ \App\Models\PasswordResetCode::KEEP_FOR_HOURS }} saat. Kodu görmek için 👁 simgesine tıkla; kodlar {{ \App\Models\PasswordResetCode::KEEP_FOR_HOURS }} saat sonra tamamen silinir.</p>
+            <p class="mb-3 text-xs text-zinc-500">Son {{ \App\Models\PasswordResetCode::KEEP_FOR_HOURS }} saat. Kodu görmek için <x-tourdle.pixel-icon name="eye" /> simgesine tıkla; kodlar {{ \App\Models\PasswordResetCode::KEEP_FOR_HOURS }} saat sonra tamamen silinir.</p>
             <div class="space-y-2">
                 @forelse ($this->recentCodes as $recentCode)
                     @php
@@ -89,7 +89,7 @@
                             aria-label="{{ isset($revealedCodes[$recentCode->id]) ? 'Kodu gizle' : 'Kodu göster' }}"
                         >
                             <span>{{ filled($revealedCodes[$recentCode->id] ?? null) ? $revealedCodes[$recentCode->id] : '••••••' }}</span>
-                            <span class="text-xs">{{ isset($revealedCodes[$recentCode->id]) ? '🙈' : '👁' }}</span>
+                            <x-tourdle.pixel-icon :name="isset($revealedCodes[$recentCode->id]) ? 'eye-off' : 'eye'" :inline="false" />
                         </button>
 
                         <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $classes }}">{{ $label }}</span>

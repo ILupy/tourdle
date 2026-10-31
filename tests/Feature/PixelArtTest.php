@@ -46,3 +46,17 @@ it('uses tordi for the favicons', function () {
         ->and(getimagesize(public_path('favicon-32.png'))[0])->toBe(32)
         ->and(getimagesize(public_path('apple-touch-icon.png'))[0])->toBe(180);
 });
+
+it('uses no emoji in the pages, only pixel art (the shared result grid stays plain text)', function () {
+    $emoji = '/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B50}\x{231A}-\x{23FF}]/u';
+
+    $files = collect(new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))))
+        ->filter(fn (SplFileInfo $file): bool => str_ends_with($file->getFilename(), '.blade.php'))
+        ->merge(glob(app_path('{Livewire,Enums,Actions}/*.php'), GLOB_BRACE));
+
+    foreach ($files as $file) {
+        $contents = preg_replace('/LetterStatus::\w+->value => \'[^\']+\'/u', '', file_get_contents((string) $file));
+
+        expect(preg_match($emoji, $contents))->toBe(0, "Emoji found in {$file}");
+    }
+});

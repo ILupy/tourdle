@@ -107,7 +107,7 @@ it('ranks the leaderboard by points and shows the characters', function () {
     $spender = User::factory()->create(['name_surname' => 'Harcayan', 'total_shells' => 0, 'total_points' => 900, 'selected_character' => Character::TrojanHorse]);
 
     $component = Livewire::test(Leaderboard::class)
-        ->assertSee('👑')
+        ->assertSeeHtml('data-pixel-icon="crown"')
         ->assertSeeHtml('data-character="trojan-horse"');
 
     expect($component->instance()->topUsers->pluck('name_surname')->take(2)->all())->toBe(['Harcayan', 'Harcamayan']);

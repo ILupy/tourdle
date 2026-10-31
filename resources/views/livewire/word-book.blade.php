@@ -53,7 +53,7 @@
                 @disabled($this->entries->isEmpty())
                 class="inline-flex items-center gap-2 rounded-xl bg-[#FFCC00] px-4 py-2.5 text-sm font-bold text-[#002447] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-50"
             >
-                🎴 Kartlarla Çalış <span class="rounded-md bg-[#002447]/10 px-1.5">{{ $this->entries->count() }}</span>
+                <x-tourdle.pixel-icon name="cards" /> Kartlarla Çalış <span class="rounded-md bg-[#002447]/10 px-1.5">{{ $this->entries->count() }}</span>
             </button>
         </x-slot:actions>
 
@@ -70,10 +70,10 @@
                     </div>
                 </div>
                 <div class="grid flex-1 grid-cols-3 gap-2 sm:max-w-md">
-                    @foreach ([['Toplam', $totalWords, '📚'], ['Bildiğin', $knownWords, '✅'], ['Tekrar et', $reviewWords, '🔁']] as [$label, $value, $icon])
+                    @foreach ([['Toplam', $totalWords, 'book'], ['Bildiğin', $knownWords, 'check'], ['Tekrar et', $reviewWords, 'refresh']] as [$label, $value, $icon])
                         <div class="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10 backdrop-blur">
                             <div class="text-xl font-black tabular-nums">{{ $value }}</div>
-                            <div class="text-[11px] text-blue-100/80">{{ $icon }} {{ $label }}</div>
+                            <div class="text-[11px] text-blue-100/80"><x-tourdle.pixel-icon :name="$icon" /> {{ $label }}</div>
                         </div>
                     @endforeach
                 </div>
@@ -89,7 +89,7 @@
             </div>
 
             <div class="inline-flex w-full rounded-xl bg-zinc-100 p-1 sm:w-auto dark:bg-zinc-800">
-                @foreach (['' => 'Hepsi', 'known' => '✅ Bildiklerim', 'review' => '🔁 Tekrar'] as $value => $label)
+                @foreach (['' => [null, 'Hepsi'], 'known' => ['check', 'Bildiklerim'], 'review' => ['refresh', 'Tekrar']] as $value => [$filterIcon, $label])
                     <button
                         type="button"
                         wire:click="$set('result', '{{ $value }}')"
@@ -98,7 +98,7 @@
                             'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' => $result === $value,
                             'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white' => $result !== $value,
                         ])
-                    >{{ $label }}</button>
+                    >@if ($filterIcon)<x-tourdle.pixel-icon :name="$filterIcon" /> @endif{{ $label }}</button>
                 @endforeach
             </div>
         </div>
@@ -124,7 +124,7 @@
                             $usedCategory->badgeClasses().' ring-2 ring-current' => $category === $usedCategory->value,
                             $usedCategory->badgeClasses().' opacity-80 hover:opacity-100' => $category !== $usedCategory->value,
                         ])
-                    >{{ $usedCategory->emoji() }} {{ $usedCategory->value }}</button>
+                    ><x-tourdle.pixel-icon :name="$usedCategory->icon()" /> {{ $usedCategory->value }}</button>
                 @endforeach
             </div>
         @endif
@@ -140,7 +140,7 @@
         </div>
     @elseif ($this->entries->isEmpty())
         <div class="rounded-3xl bg-zinc-50 p-8 text-center text-sm text-zinc-500 dark:bg-zinc-900">
-            🔍 Aramana uygun kelime yok.
+            <x-tourdle.pixel-icon name="search" /> Aramana uygun kelime yok.
             <button type="button" wire:click="clearFilters" class="font-semibold text-[#003366] underline dark:text-[#FFCC00]">Filtreleri temizle</button>
         </div>
     @else
@@ -152,7 +152,7 @@
                     <div class="flex flex-1 flex-col p-5">
                         <div class="flex items-center justify-between gap-2">
                             @if ($entry['category'])
-                                <span class="truncate rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $entry['category']->badgeClasses() }}">{{ $entry['category']->emoji() }} {{ $entry['category']->value }}</span>
+                                <span class="truncate rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $entry['category']->badgeClasses() }}"><x-tourdle.pixel-icon :name="$entry['category']->icon()" /> {{ $entry['category']->value }}</span>
                             @else
                                 <span></span>
                             @endif
@@ -182,11 +182,11 @@
                                 @if ($entry['source'] === 'sentence')
                                     <x-tourdle.pixel-icon name="speech" /> Cümlede kaçırdın · tekrar et
                                 @elseif ($entry['won'] && ! $entry['needsReview'])
-                                    ✅ {{ $entry['attempts'] }}. denemede
+                                    <x-tourdle.pixel-icon name="check" /> {{ $entry['attempts'] }}. denemede
                                 @elseif ($entry['won'])
-                                    ✅ {{ $entry['attempts'] }}. denemede · 🔁 cümlede kaçırdın
+                                    <x-tourdle.pixel-icon name="check" /> {{ $entry['attempts'] }}. denemede · <x-tourdle.pixel-icon name="refresh" /> cümlede kaçırdın
                                 @else
-                                    🔁 Bulamadın · tekrar et
+                                    <x-tourdle.pixel-icon name="refresh" /> Bulamadın · tekrar et
                                 @endif
                             </span>
                             <span class="shrink-0 text-zinc-400">{{ $entry['date'] }}</span>
@@ -203,7 +203,7 @@
             <div class="w-full max-w-md" x-on:click.outside="studying = false">
                 <div class="mb-3 flex items-center justify-between text-sm text-white">
                     <span x-text="`${known} / ${total} öğrenildi`"></span>
-                    <button type="button" x-on:click="studying = false" class="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">Kapat ✕</button>
+                    <button type="button" x-on:click="studying = false" class="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">Kapat <x-tourdle.pixel-icon name="close" /></button>
                 </div>
 
                 <div class="mb-4 h-2 overflow-hidden rounded-full bg-white/20">
@@ -221,7 +221,7 @@
                             <template x-if="! flipped">
                                 <div>
                                     <div class="text-4xl font-black tracking-widest" x-text="card.word"></div>
-                                    <div class="mt-4 text-sm text-blue-100">Türkçesini hatırla, sonra karta dokun 👆</div>
+                                    <div class="mt-4 text-sm text-blue-100">Türkçesini hatırla, sonra karta dokun <x-tourdle.pixel-icon name="tap" /></div>
                                 </div>
                             </template>
                             <template x-if="flipped">
@@ -234,16 +234,16 @@
                         </button>
 
                         <div class="mt-4 grid grid-cols-3 gap-2">
-                            <button type="button" x-on:click="repeatLater()" class="rounded-xl bg-amber-500 py-3 font-bold text-white hover:bg-amber-600">🔁 Tekrar</button>
+                            <button type="button" x-on:click="repeatLater()" class="rounded-xl bg-amber-500 py-3 font-bold text-white hover:bg-amber-600"><x-tourdle.pixel-icon name="refresh" /> Tekrar</button>
                             <button type="button" x-on:click="speak(card.word.toLowerCase())" class="rounded-xl bg-white/90 py-3 font-bold text-[#003366] hover:bg-white"><x-tourdle.pixel-icon name="speaker" /> Dinle</button>
-                            <button type="button" x-on:click="markKnown()" class="rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700">✓ Biliyorum</button>
+                            <button type="button" x-on:click="markKnown()" class="rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700"><x-tourdle.pixel-icon name="check" /> Biliyorum</button>
                         </div>
                     </div>
                 </template>
 
                 <template x-if="! card">
                     <div class="rounded-3xl bg-white p-10 text-center shadow-2xl dark:bg-zinc-900">
-                        <div class="text-5xl">🎉</div>
+                        <div class="text-5xl"><x-tourdle.pixel-icon name="party" /></div>
                         <div class="mt-3 text-xl font-black dark:text-white">Tebrikler, hepsini bitirdin!</div>
                         <button type="button" x-on:click="studying = false" class="mt-5 rounded-xl bg-[#003366] px-6 py-2 font-bold text-white">Deftere dön</button>
                     </div>

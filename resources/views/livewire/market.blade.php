@@ -51,7 +51,7 @@
                 <div class="relative flex items-center justify-center bg-gradient-to-b {{ $character->backgroundClasses() }} py-6">
                     <span class="absolute left-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-bold {{ $character->rarityClasses() }}">{{ $character->rarity() }}</span>
                     @if ($isWorn)
-                        <span class="absolute right-3 top-3 rounded-full bg-[#003366] px-2 py-0.5 text-[10px] font-bold text-white">✓ Kuşanıldı</span>
+                        <span class="absolute right-3 top-3 rounded-full bg-[#003366] px-2 py-0.5 text-[10px] font-bold text-white"><x-tourdle.pixel-icon name="check" /> Kuşanıldı</span>
                     @endif
                     <x-tourdle.pixel-avatar :character="$character" size="96" @class(['drop-shadow-md transition duration-300 group-hover:scale-110', 'grayscale opacity-60' => ! $isOwned && ! $canAfford]) />
                 </div>
