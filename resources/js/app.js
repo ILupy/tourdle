@@ -1,10 +1,12 @@
 import { createLiquidTrail } from './liquid-trail';
 import { shareResultCard } from './result-card-image';
 import { speak } from './speech';
+import { cleanTyped, gameKeyOf, lettersOf, pressKey } from './game-input';
 
 window.createLiquidTrail = createLiquidTrail;
 window.shareResultCard = shareResultCard;
 window.tourdleSpeak = speak;
+window.tourdleInput = { cleanTyped, gameKeyOf, lettersOf, pressKey };
 
 /**
  * Full screen loader for page changes that take a moment (wire:navigate and

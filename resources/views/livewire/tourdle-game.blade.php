@@ -28,29 +28,20 @@
             $wire.submitGuess();
         },
         letters() {
-            return Array.from(($wire.currentGuess || '').replace(/[ıİ]/g, 'I').toUpperCase());
+            return window.tourdleInput.lettersOf($wire.currentGuess);
         },
         letterAt(index) {
             return this.letters()[index] ?? '';
         },
         press(key) {
             this.flash(key);
-            let letters = this.letters();
-
-            if (key === 'BACK') {
-                letters.pop();
-            } else if (letters.length < this.maxLength) {
-                letters.push(key);
-            }
-
-            $wire.currentGuess = letters.join('');
+            $wire.currentGuess = window.tourdleInput.pressKey($wire.currentGuess, key, this.maxLength);
         },
         typeFromDevice(input) {
-            const letters = Array.from(input.value.replace(/[ıİ]/g, 'I').toUpperCase().replace(/[^A-Z]/g, '')).slice(0, this.maxLength);
-            const typed = letters.join('');
+            const typed = window.tourdleInput.cleanTyped(input.value, this.maxLength);
 
-            if (letters.length > this.letters().length) {
-                this.flash(letters[letters.length - 1]);
+            if (typed.length > this.letters().length) {
+                this.flash(typed[typed.length - 1]);
             }
 
             if (input.value !== typed) {
@@ -60,23 +51,14 @@
             $wire.currentGuess = typed;
         },
         handleKey(event) {
-            if (! this.maxLength || $wire.isFinished || event.ctrlKey || event.metaKey || event.altKey) return;
-            if (event.target.closest('input, textarea, select, [contenteditable], [data-flux-modal]')) return;
+            if (! this.maxLength || $wire.isFinished) return;
 
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                this.submit();
-            } else if (event.key === 'Backspace') {
-                event.preventDefault();
-                this.press('BACK');
-            } else {
-                const key = event.key.replace(/[ıİ]/g, 'I').toUpperCase();
+            const key = window.tourdleInput.gameKeyOf(event);
 
-                if (/^[A-Z]$/.test(key)) {
-                    event.preventDefault();
-                    this.press(key);
-                }
-            }
+            if (! key) return;
+
+            event.preventDefault();
+            key === 'ENTER' ? this.submit() : this.press(key);
         },
     }"
     x-on:keydown.window="handleKey($event)"
