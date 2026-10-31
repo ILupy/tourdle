@@ -11,7 +11,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Password reset codes are deleted after 24 hours, login records after 180 days.
-Schedule::command('model:prune', ['--model' => [PasswordResetCode::class, LoginActivity::class]])->hourly();
+// At :17 past the hour, so it never runs together with the midnight rush.
+Schedule::command('model:prune', ['--model' => [PasswordResetCode::class, LoginActivity::class]])->hourlyAt(17);
 
 // Demo players play today's word at their own time of day (see SimulateDemoPlayer).
 Schedule::command('tourdle:play-demo')->everyFiveMinutes()->withoutOverlapping();
