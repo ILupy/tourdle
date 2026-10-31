@@ -386,10 +386,17 @@
             <div class="flex flex-col items-center gap-3 border-t border-white/10 px-6 py-5">
                 @if ($this->shareText)
                     <div
+                        class="relative"
                         x-data="{
+                            open: false,
                             copied: false,
+                            saving: false,
+                            saved: false,
                             text: @js($this->shareText),
-                            async share() {
+                            card: @js($this->shareCardData),
+                            async shareText() {
+                                this.open = false;
+
                                 if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
                                     try { await navigator.share({ text: this.text }); return; } catch (error) { if (error.name === 'AbortError') return; }
                                 }
@@ -410,12 +417,45 @@
                                 this.copied = true;
                                 setTimeout(() => this.copied = false, 2500);
                             },
+                            async shareImage() {
+                                this.open = false;
+                                this.saving = true;
+
+                                try {
+                                    const result = await window.shareResultCard(this.card);
+                                    this.saved = result !== 'cancelled';
+                                    setTimeout(() => this.saved = false, 2500);
+                                } finally {
+                                    this.saving = false;
+                                }
+                            },
                         }"
+                        x-on:click.outside="open = false"
+                        x-on:keydown.escape.window="open = false"
                     >
-                        <button type="button" x-on:click="share()" class="inline-flex items-center gap-2 rounded-2xl bg-[#FFCC00] px-6 py-3 text-sm font-black text-[#002447] shadow-lg transition hover:-translate-y-0.5 hover:bg-yellow-300">
-                            <span x-show="! copied" class="inline-flex items-center gap-2"><x-tourdle.pixel-icon name="share" /> Sonucu paylaş</span>
+                        <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-2 rounded-2xl bg-[#FFCC00] px-6 py-3 text-sm font-black text-[#002447] shadow-lg transition hover:-translate-y-0.5 hover:bg-yellow-300">
+                            <span x-show="! copied && ! saving && ! saved" class="inline-flex items-center gap-2"><x-tourdle.pixel-icon name="share" /> Sonucu paylaş</span>
+                            <span x-show="saving" x-cloak class="inline-flex items-center gap-2"><x-tourdle.pixel-icon name="hourglass" /> Resim hazırlanıyor…</span>
+                            <span x-show="saved" x-cloak class="inline-flex items-center gap-2"><x-tourdle.pixel-icon name="check" /> Kart resmi hazır!</span>
                             <span x-show="copied" x-cloak class="inline-flex items-center gap-2"><x-tourdle.pixel-icon name="check" /> Kopyalandı! WhatsApp'a yapıştır</span>
                         </button>
+
+                        <div
+                            x-show="open"
+                            x-cloak
+                            x-transition.origin.bottom
+                            class="absolute bottom-full left-1/2 z-10 mb-2 w-64 -translate-x-1/2 overflow-hidden rounded-2xl bg-white p-1.5 text-left text-sm text-zinc-800 shadow-2xl ring-1 ring-black/10 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-white/10"
+                            role="menu"
+                        >
+                            <button type="button" role="menuitem" x-on:click="shareText()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                                <x-tourdle.pixel-icon name="tiles" :inline="false" />
+                                <span><span class="block font-bold">Kutucukları paylaş</span><span class="block text-xs text-zinc-500">Renkli kareler, metin olarak</span></span>
+                            </button>
+                            <button type="button" role="menuitem" x-on:click="shareImage()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                                <x-tourdle.pixel-icon name="cards" :inline="false" />
+                                <span><span class="block font-bold">Kartı resim olarak kaydet</span><span class="block text-xs text-zinc-500">Bu kartın PNG resmi</span></span>
+                            </button>
+                        </div>
                     </div>
                 @endif
 

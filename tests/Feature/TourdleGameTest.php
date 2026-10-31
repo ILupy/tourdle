@@ -455,3 +455,26 @@ it('titles a lost game kindly', function () {
     $component->assertSee('Bu sefer olmadı')->assertSee('Doğru kelime: PIZZA');
     expect($component->instance()->classResults['mine'])->toBe('X');
 });
+
+it('offers the result as coloured squares or as a picture of the card', function () {
+    $component = Livewire::test(TourdleGame::class);
+    guess($component, 'HOTEL');
+    guess($component, 'PIZZA');
+
+    $component->assertSee('Kutucukları paylaş')
+        ->assertSee('Kartı resim olarak kaydet')
+        ->assertSeeHtml('window.shareResultCard(this.card)');
+
+    $card = $component->instance()->shareCardData;
+
+    expect($card['title'])->toBe('Muhteşem!')
+        ->and($card['meta'])->toStartWith('2/6')
+        ->and($card['rows'])->toBe([
+            ['absent', 'absent', 'absent', 'absent', 'absent'],
+            ['correct', 'correct', 'correct', 'correct', 'correct'],
+        ])
+        ->and(collect($card['chips'])->pluck('text')->all())->toContain('+80 Shells', '+80 puan')
+        ->and($card['avatar'])->toContain('images/pixel/characters/tordi.png')
+        ->and($card['fileName'])->toBe('tourdle-'.today()->toDateString().'.png')
+        ->and(json_encode($card))->not->toContain('PIZZA');
+});

@@ -1,6 +1,8 @@
 import { createLiquidTrail } from './liquid-trail';
+import { shareResultCard } from './result-card-image';
 
 window.createLiquidTrail = createLiquidTrail;
+window.shareResultCard = shareResultCard;
 
 /**
  * Full screen loader for page changes that take a moment (wire:navigate and

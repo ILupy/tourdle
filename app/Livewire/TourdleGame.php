@@ -422,6 +422,64 @@ class TourdleGame extends Component
     }
 
     /**
+     * Everything the browser needs to draw the result card as a PNG (see
+     * resources/js/result-card-image.js); mirrors the card on the page.
+     *
+     * @return array<string, mixed>|null
+     */
+    #[Computed]
+    public function shareCardData(): ?array
+    {
+        if (! $this->isFinished || ! $this->wordOfTheDay || $this->guesses === []) {
+            return null;
+        }
+
+        $won = $this->status === GameStatus::Won->value;
+        $icon = fn (string $name): string => asset($name === 'tordi' ? 'images/pixel/characters/tordi.png' : "images/pixel/icons/{$name}.png");
+        $chips = [];
+
+        if ($won && ! $this->isCatchUp) {
+            $chips[] = ['text' => "+{$this->shellsEarned} Shells", 'icon' => $icon('shell'), 'primary' => true];
+            $chips[] = ['text' => "+{$this->shellsEarned} puan", 'icon' => $icon('star'), 'primary' => false];
+        }
+
+        if ($this->tordiUsed) {
+            $chips[] = ['text' => 'Tordi -'.self::TORDI_COST, 'icon' => $icon('tordi'), 'primary' => false];
+        }
+
+        if (! $this->isCatchUp && $this->stats['streak'] > 0) {
+            $chips[] = ['text' => $this->stats['streak'].' gün seri', 'icon' => $icon('fire'), 'primary' => false];
+        }
+
+        $results = $this->classResults;
+
+        return [
+            'avatar' => asset('images/pixel/'.Auth::user()->character()->pixelPath().'.png'),
+            'meta' => ($won ? count($this->guesses) : 'X').'/'.self::MAX_ATTEMPTS.' · '.$this->wordOfTheDay->publish_date->translatedFormat('j F').($this->isCatchUp ? ' · telafi' : ''),
+            'title' => $this->resultTitle,
+            'subtitle' => $this->message,
+            'chips' => $chips,
+            'rows' => array_map(fn (array $row): array => array_map(fn (array $cell): string => $cell['status']->value, $row), $this->rows),
+            'results' => $results && $results['played'] > 0 ? [
+                'played' => $results['played'],
+                'boxes' => [
+                    [(string) $results['won'], 'buldu'],
+                    ['%'.(int) round($results['won'] / $results['played'] * 100), 'başarı'],
+                    [$results['won'] > 0 ? (string) $results['average'] : '—', 'ort. deneme'],
+                ],
+                'distribution' => collect($results['distribution'])
+                    ->map(fn (int $count, int|string $attempt): array => [$attempt, $count, (string) $results['mine'] === (string) $attempt])
+                    ->values()
+                    ->all(),
+                'topText' => $results['topPercent'] ? "Bugün oynayanlar arasında ilk %{$results['topPercent']}'lik dilimdesin!" : null,
+            ] : null,
+            'wordmark' => asset('images/wordmark-dark.png'),
+            'signature' => 'Günün turizm kelimesi · '.parse_url((string) config('app.url'), PHP_URL_HOST),
+            'fileName' => 'tourdle-'.$this->wordOfTheDay->publish_date->toDateString().'.png',
+        ];
+    }
+
+    /**
      * Seconds until the next word comes out at midnight.
      */
     #[Computed]
@@ -546,7 +604,7 @@ class TourdleGame extends Component
         $this->shellsEarned = $gameLog->shells_earned;
         $this->revealedPositions = $gameLog->revealed_positions ?? [];
 
-        unset($this->rows, $this->keyboardStatuses, $this->wordCard, $this->resultGrid, $this->shareText, $this->resultTitle, $this->classResults);
+        unset($this->rows, $this->keyboardStatuses, $this->wordCard, $this->resultGrid, $this->shareText, $this->resultTitle, $this->classResults, $this->shareCardData);
 
         $this->message = match ($gameLog->status) {
             GameStatus::Won => $gameLog->is_catch_up
