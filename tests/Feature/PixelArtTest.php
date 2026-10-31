@@ -54,6 +54,11 @@ it('uses tordi for the favicons', function () {
     expect(public_path('favicon.svg'))->toBeFile()
         ->and(getimagesize(public_path('favicon-32.png'))[0])->toBe(32)
         ->and(getimagesize(public_path('apple-touch-icon.png'))[0])->toBe(180);
+
+    // favicon.ico is what browsers fetch on their own: Tordi, not the Laravel logo.
+    $ico = file_get_contents(public_path('favicon.ico'));
+    expect(substr($ico, 0, 4))->toBe("\x00\x00\x01\x00")
+        ->and(str_contains($ico, file_get_contents(public_path('favicon-32.png'))))->toBeTrue();
 });
 
 it('uses no emoji in the pages, only pixel art (the shared result grid stays plain text)', function () {

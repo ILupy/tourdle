@@ -6,7 +6,8 @@
  * Palette: resources/pixel/palette.json (single source of truth).
  * Output:  public/images/pixel/<category>/<name>{,@2x,@3x,@4x,@6x,@8x}.png, <name>.svg
  *          and a dark-theme twin <name>.dark{,@Nx}.png whose dark outer outline becomes a light rim.
- *          Also resources/css/pixel-palette.css (--px-0 ... --px-f) and the Tordi favicons.
+ *          Also resources/css/pixel-palette.css (--px-0 ... --px-f) and the Tordi favicons
+ *          (favicon.svg, favicon-32.png, favicon.ico, apple-touch-icon.png).
  *
  * Zero dependencies (node:zlib). Upscaling is pure integer pixel replication
  * (nearest neighbour), so no resampling or anti-aliasing can sneak in.
@@ -202,6 +203,29 @@ function writeAsset(target, name, rows) {
     }
 }
 
+/** favicon.ico for browsers that ask for it on their own: PNG images inside an ICO container. */
+function ico(images, sizes) {
+    const header = Buffer.alloc(6);
+    header.writeUInt16LE(0, 0);
+    header.writeUInt16LE(1, 2);
+    header.writeUInt16LE(images.length, 4);
+    let offset = 6 + images.length * 16;
+    const entries = images.map((image, index) => {
+        const entry = Buffer.alloc(16);
+        entry.writeUInt8(sizes[index] >= 256 ? 0 : sizes[index], 0);
+        entry.writeUInt8(sizes[index] >= 256 ? 0 : sizes[index], 1);
+        entry.writeUInt16LE(1, 4);
+        entry.writeUInt16LE(32, 6);
+        entry.writeUInt32LE(image.length, 8);
+        entry.writeUInt32LE(offset, 12);
+        offset += image.length;
+
+        return entry;
+    });
+
+    return Buffer.concat([header, ...entries, ...images]);
+}
+
 let failed = false;
 
 for (const file of sources(root)) {
@@ -239,6 +263,7 @@ for (const file of sources(root)) {
         writeFileSync(join(publicDir, 'favicon-32.png'), png(rows, 1));
         writeFileSync(join(publicDir, 'favicon.svg'), svg(rows, 'Tourdle'));
         writeFileSync(join(publicDir, 'apple-touch-icon.png'), png(padded, 5, 'c'));
+        writeFileSync(join(publicDir, 'favicon.ico'), ico([png(rows, 1), png(rows, 2)], [SIZE, SIZE * 2]));
     }
 }
 
