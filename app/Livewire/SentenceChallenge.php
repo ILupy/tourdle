@@ -113,6 +113,9 @@ class SentenceChallenge extends Component
         if ($this->answeredCorrectly) {
             $this->dispatch('shells-updated');
         }
+
+        // The game page scrolls on to the missed days (if there are any).
+        $this->dispatch('sentence-answered');
     }
 
     protected function revealSolution(GameLog $gameLog, PickSentenceReview $pickSentenceReview): void

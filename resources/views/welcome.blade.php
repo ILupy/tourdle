@@ -101,7 +101,7 @@
                         +80 <x-tourdle.pixel-icon name="star" /> Puan
                         <span class="absolute -right-1.5 -top-2 text-xs"><x-tourdle.pixel-icon name="sparkle" /></span>
                     </div>
-                    <div class="absolute -left-2 bottom-10 z-30 -rotate-6 animate-float rounded-2xl bg-[#FFCC00] px-3 py-2 text-xs font-bold text-[#002447] shadow-xl [animation-delay:-2.2s] sm:-left-8"><x-tourdle.pixel-icon name="fire" /> 5 gün seri!</div>
+                    <div class="absolute -bottom-5 left-3 z-30 -rotate-6 animate-float rounded-2xl bg-[#FFCC00] px-3 py-2 text-xs font-bold text-[#002447] shadow-xl [animation-delay:-2.2s] sm:bottom-10 sm:-left-8"><x-tourdle.pixel-icon name="fire" /> 5 gün seri!</div>
                 </div>
             </main>
         </div>

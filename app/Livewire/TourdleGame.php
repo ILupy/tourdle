@@ -184,6 +184,11 @@ class TourdleGame extends Component
             unset($this->stats, $this->missedDays);
             $this->revealSentenceAfterWin = ! $this->isCatchUp && $this->status === GameStatus::Won->value;
             $this->dispatch('game-finished');
+
+            // A finished missed day: the page scrolls back to the remaining missed days.
+            if ($this->isCatchUp) {
+                $this->dispatch('catch-up-finished');
+            }
         }
     }
 

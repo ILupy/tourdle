@@ -1,5 +1,5 @@
 <div
-    class="flex flex-col items-center justify-center min-h-[80vh] px-0 py-4 sm:p-4 relative"
+    class="flex flex-col items-center justify-start min-h-[80vh] px-0 py-4 sm:justify-center sm:p-4 relative"
     x-data="{
         maxLength: {{ $wordOfTheDay?->length ?? 0 }},
         pressedKey: null,
@@ -527,13 +527,13 @@
                     <button
                         type="button"
                         x-on:click="speak(@js($wordCard['example']), 'example')"
-                        class="mt-2 text-sm font-medium text-zinc-400 transition hover:text-[#003366] dark:hover:text-[#FFCC00]"
+                        class="mt-1 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-medium text-zinc-400 transition hover:text-[#003366] dark:hover:text-[#FFCC00]"
                         x-bind:class="speaking === 'example' && 'animate-pulse'"
                     ><x-tourdle.pixel-icon name="speaker" /> Cümleyi dinle</button>
                 </div>
             @endif
 
-            <a href="{{ route('word-book') }}" wire:navigate class="mt-5 inline-block text-xs font-semibold uppercase tracking-widest text-blue-600 hover:underline">
+            <a href="{{ route('word-book') }}" wire:navigate class="mt-3 inline-flex min-h-11 items-center gap-1 px-2 text-xs font-semibold uppercase tracking-widest text-blue-600 hover:underline">
                 <x-tourdle.pixel-icon name="check" /> Defterine eklendi
             </a>
         </div>
@@ -599,9 +599,15 @@
         </div>
     @endif
 
-    {{-- Kaçırılan Günler --}}
+    {{-- Kaçırılan Günler: boşluk doldurma cevaplanınca ya da bir telafi oyunu bitince 0,8 sn sonra sayfa buraya kayar --}}
     @if ($this->missedDays->isNotEmpty())
-        <div class="mt-8 w-full max-w-md rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div
+            class="mt-8 w-full max-w-md scroll-mt-24 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
+            data-missed-days
+            x-data="{ scrollHere() { setTimeout(() => this.$el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }), 800); } }"
+            x-on:sentence-answered.window="scrollHere()"
+            x-on:catch-up-finished.window="scrollHere()"
+        >
             <div class="mb-1 font-bold text-zinc-900 dark:text-white"><span class="inline-flex items-center gap-1.5"><x-tourdle.pixel-icon name="clock" /> Kaçırdığın günler</span></div>
             <p class="mb-4 text-xs text-zinc-500">Son {{ $this::CATCH_UP_DAYS }} günün kelimelerini puansız oynayabilirsin. Öğrendiğin her kelime defterine eklenir.</p>
 
@@ -651,7 +657,7 @@
             @if (auth()->user()->department)
                 {{ auth()->user()->department->value }}
             @else
-                <a href="{{ route('profile.edit') }}" wire:navigate class="font-bold text-[#FFCC00] hover:underline">Bölümünü seç →</a>
+                <a href="{{ route('profile.edit') }}" wire:navigate class="-my-3 inline-block py-3 font-bold text-[#FFCC00] hover:underline">Bölümünü seç →</a>
             @endif
         </div>
     </div>

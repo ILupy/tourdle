@@ -249,8 +249,8 @@ class SimulateDemoPlayer
     }
 
     /**
-     * Now and then treat themselves to a better character: the most valuable
-     * one they can afford, and only if it is worth more than the one they wear.
+     * Now and then treat themselves to a better character they can afford
+     * (only one worth more than the one they wear).
      */
     protected function maybeBuyCharacter(User $player, Randomizer $randomizer): void
     {
@@ -258,12 +258,15 @@ class SimulateDemoPlayer
             return;
         }
 
-        $upgrade = collect(Character::cases())
+        $upgrades = collect(Character::cases())
             ->filter(fn (Character $character): bool => $character->price() > $player->character()->price()
                 && $character->price() <= $player->total_shells
                 && ! $player->owns($character))
-            ->sortByDesc(fn (Character $character): int => $character->price())
-            ->first();
+            ->values()
+            ->all();
+
+        // Everyone has their own taste: a random affordable upgrade, not always the priciest one.
+        $upgrade = $upgrades === [] ? null : $upgrades[$randomizer->getInt(0, count($upgrades) - 1)];
 
         if ($upgrade) {
             $this->buyCharacter->handle($player, $upgrade);

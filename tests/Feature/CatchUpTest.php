@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\GameStatus;
 use App\Livewire\TeacherStudentDetail;
 use App\Livewire\TourdleGame;
 use App\Livewire\WordBook;
@@ -113,4 +112,22 @@ it('shows caught up words in the word book and on the student page', function ()
 
     $this->actingAs(User::factory()->teacher()->create());
     Livewire::test(TeacherStudentDetail::class, ['user' => $this->user])->assertSee('telafi');
+});
+
+it('scrolls to the missed days once the sentence review is answered', function () {
+    Livewire::test(TourdleGame::class)
+        ->assertSeeHtml('data-missed-days')
+        ->assertSeeHtml('x-on:sentence-answered.window="scrollHere()"')
+        ->assertSeeHtml('this.$el.scrollIntoView(');
+});
+
+it('scrolls back to the remaining missed days when a catch-up game is finished', function () {
+    $component = catchUp($this->yesterday)->set('currentGuess', 'TOWEL')->call('submitGuess');
+
+    $component->assertDispatched('catch-up-finished')
+        ->assertSeeHtml('data-missed-days')
+        ->assertSeeHtml('x-on:catch-up-finished.window="scrollHere()"');
+
+    // The daily game does not trigger it.
+    Livewire::test(TourdleGame::class)->set('currentGuess', 'HOTEL')->call('submitGuess')->assertNotDispatched('catch-up-finished');
 });

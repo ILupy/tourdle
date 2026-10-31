@@ -29,6 +29,19 @@ const COLORS = {
     muted: 'rgba(219,234,254,0.75)',
 };
 
+// Older phones (iOS < 16) have no roundRect on the canvas: draw the rounded corners by hand.
+if (typeof CanvasRenderingContext2D !== 'undefined' && ! CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, width, height, radius) {
+        const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+        this.moveTo(x + r, y);
+        this.arcTo(x + width, y, x + width, y + height, r);
+        this.arcTo(x + width, y + height, x, y + height, r);
+        this.arcTo(x, y + height, x, y, r);
+        this.arcTo(x, y, x + width, y, r);
+        this.closePath();
+    };
+}
+
 const loadImage = (src) => new Promise((resolve) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -85,7 +98,7 @@ export async function renderResultCard(data) {
     const chipWidth = (chip) => 10 + ICON + 6 + measure.measureText(chip.text).width + 14;
     const chipLines = [];
     for (const chip of data.chips) {
-        const line = chipLines.at(-1);
+        const line = chipLines[chipLines.length - 1];
         const lineWidth = line ? line.reduce((sum, item) => sum + chipWidth(item) + 8, -8) : 0;
 
         if (line && lineWidth + 8 + chipWidth(chip) <= WIDTH - PAD * 2) {

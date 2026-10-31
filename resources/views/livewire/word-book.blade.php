@@ -69,11 +69,11 @@
                         <span class="text-[9px] uppercase tracking-wider text-blue-100/70">bildiğin</span>
                     </div>
                 </div>
-                <div class="grid flex-1 grid-cols-3 gap-2 sm:max-w-md">
+                <div class="grid w-full grid-cols-3 gap-2 sm:w-auto sm:max-w-md sm:flex-1">
                     @foreach ([['Toplam', $totalWords, 'book'], ['Bildiğin', $knownWords, 'check'], ['Tekrar et', $reviewWords, 'refresh']] as [$label, $value, $icon])
                         <div class="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10 backdrop-blur">
                             <div class="text-xl font-black tabular-nums">{{ $value }}</div>
-                            <div class="text-[11px] text-blue-100/80"><x-tourdle.pixel-icon :name="$icon" /> {{ $label }}</div>
+                            <div class="flex items-center gap-1 whitespace-nowrap text-[11px] text-blue-100/80"><x-tourdle.pixel-icon :name="$icon" /> {{ $label }}</div>
                         </div>
                     @endforeach
                 </div>

@@ -35,7 +35,7 @@
 
             <div class="flex items-center justify-between gap-2">
                 <flux:checkbox name="remember" :label="__('Beni hatırla')" />
-                <a href="{{ route('password.request') }}" wire:navigate class="text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Şifremi unuttum</a>
+                <a href="{{ route('password.request') }}" wire:navigate class="inline-block py-3 -my-3 px-1 -mx-1 text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Şifremi unuttum</a>
             </div>
 
             <button type="submit" class="mt-1 w-full rounded-xl bg-[#003366] py-3.5 text-base font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#0a4a8a] dark:bg-[#FFCC00] dark:text-[#002447] dark:hover:bg-yellow-300">
@@ -45,7 +45,7 @@
 
         <p class="text-center text-sm text-zinc-500 dark:text-zinc-400">
             Henüz kaydolmadın mı?
-            <a href="{{ route('register') }}" class="font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Kayıt Ol</a>
+            <a href="{{ route('register') }}" class="inline-block py-3 -my-3 px-1 -mx-1 font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Kayıt Ol</a>
         </p>
     </div>
 </x-layouts::auth>

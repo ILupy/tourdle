@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-6xl space-y-6">
-    <a href="{{ route('teacher.students') }}" wire:navigate class="inline-flex items-center gap-1 text-sm font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white">← Öğrenciler</a>
+    <a href="{{ route('teacher.students') }}" wire:navigate class="-my-2 inline-flex items-center gap-1 py-2 pe-3 text-sm font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white">← Öğrenciler</a>
 
     {{-- Öğrenci kartı --}}
     <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#002447] via-[#003366] to-[#0b4f8a] p-6 text-white shadow-xl sm:p-8">

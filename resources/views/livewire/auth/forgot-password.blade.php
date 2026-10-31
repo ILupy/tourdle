@@ -33,7 +33,7 @@
             </button>
         </form>
 
-        <a href="{{ route('password.code') }}" wire:navigate class="text-center text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Kodum zaten var →</a>
+        <a href="{{ route('password.code') }}" wire:navigate class="py-2 text-center text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Kodum zaten var →</a>
 
         <details class="group rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-zinc-900">
             <summary class="cursor-pointer list-none text-sm font-semibold text-zinc-700 dark:text-zinc-200"><x-tourdle.pixel-icon name="mail" /> Öğretmenine ulaşamıyor musun? Bize e-posta at</summary>
@@ -43,6 +43,6 @@
 
     <p class="text-center text-sm text-zinc-500 dark:text-zinc-400">
         Şifreni hatırladın mı?
-        <a href="{{ route('login') }}" class="font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Giriş Yap</a>
+        <a href="{{ route('login') }}" class="inline-block py-3 -my-3 px-1 -mx-1 font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Giriş Yap</a>
     </p>
 </div>

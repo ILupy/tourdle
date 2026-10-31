@@ -125,7 +125,7 @@
                         <h3 class="mt-3 font-bold text-zinc-900 dark:text-white">{{ $title }}</h3>
                         <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{{ $text }}</p>
                         @if ($route)
-                            <a href="{{ route($route) }}" wire:navigate class="mt-2 inline-block text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Git →</a>
+                            <a href="{{ route($route) }}" wire:navigate class="mt-1 inline-block py-2 pe-3 text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Git →</a>
                         @endif
                     </div>
                 @endforeach

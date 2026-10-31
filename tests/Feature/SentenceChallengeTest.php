@@ -4,6 +4,7 @@ use App\Enums\WordCategory;
 use App\Livewire\SentenceChallenge;
 use App\Livewire\TourdleGame;
 use App\Models\GameLog;
+use App\Models\Sentence;
 use App\Models\User;
 use App\Models\Word;
 use Livewire\Livewire;
@@ -140,8 +141,8 @@ it('keeps every option readable after answering', function () {
 });
 
 it('asks one of the extra sentences of the review word too', function () {
-    \App\Models\Sentence::factory()->for($this->learned)->create(['text' => 'The reception is open all night.']);
-    \App\Models\Sentence::factory()->for($this->learned)->create(['text' => 'Call the reception, please.']);
+    Sentence::factory()->for($this->learned)->create(['text' => 'The reception is open all night.']);
+    Sentence::factory()->for($this->learned)->create(['text' => 'Call the reception, please.']);
 
     $asked = [];
 
@@ -158,11 +159,20 @@ it('asks one of the extra sentences of the review word too', function () {
 });
 
 it('falls back to the example sentence when the asked sentence was deleted', function () {
-    $sentence = \App\Models\Sentence::factory()->for($this->learned)->create(['text' => 'Call the reception, please.']);
+    $sentence = Sentence::factory()->for($this->learned)->create(['text' => 'Call the reception, please.']);
     finishToday();
     GameLog::where('word_id', $this->today->id)->update(['sentence_id' => $sentence->id]);
 
     $sentence->delete();
 
     Livewire::test(SentenceChallenge::class)->assertSet('sentence', 'Please leave your key at _____.');
+});
+
+it('tells the game page to scroll on to the missed days after an answer', function () {
+    finishToday();
+
+    $component = Livewire::test(SentenceChallenge::class);
+    expect($component->get('options'))->not->toBeEmpty();
+
+    $component->call('answer', $component->get('options')[0])->assertDispatched('sentence-answered');
 });

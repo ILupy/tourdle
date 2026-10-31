@@ -29,6 +29,6 @@
 
     <p class="text-center text-sm text-zinc-500 dark:text-zinc-400">
         Kodun yok mu?
-        <a href="{{ route('password.request') }}" wire:navigate class="font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Talep gönder</a>
+        <a href="{{ route('password.request') }}" wire:navigate class="inline-block py-3 -my-3 px-1 -mx-1 font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Talep gönder</a>
     </p>
 </div>

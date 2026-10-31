@@ -36,7 +36,7 @@
 
         <p class="text-center text-sm text-zinc-500 dark:text-zinc-400">
             Zaten hesabın var mı?
-            <a href="{{ route('login') }}" class="font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Giriş Yap</a>
+            <a href="{{ route('login') }}" class="inline-block py-3 -my-3 px-1 -mx-1 font-bold text-[#003366] hover:underline dark:text-[#FFCC00]">Giriş Yap</a>
         </p>
     </div>
 </x-layouts::auth>
