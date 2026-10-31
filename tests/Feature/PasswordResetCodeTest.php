@@ -247,12 +247,12 @@ it('hides and prunes codes older than 24 hours but keeps pending requests', func
     expect(PasswordResetCode::pluck('id')->all())->toBe([$pending->id]);
 });
 
-it('schedules the pruning every hour', function () {
+it('schedules the pruning every hour (at :17, away from midnight)', function () {
     $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
         ->filter(fn ($event) => str_contains($event->command, 'model:prune'));
 
     expect($events)->toHaveCount(1)
-        ->and($events->first()->expression)->toBe('0 * * * *');
+        ->and($events->first()->expression)->toBe('17 * * * *');
 });
 
 it('explains codes issued before codes were kept and offers a new one', function () {
