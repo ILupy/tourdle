@@ -4,6 +4,7 @@
         studying: false,
         deck: [],
         flipped: false,
+        turning: false,
         known: 0,
         total: 0,
         speak(text) {
@@ -20,6 +21,22 @@
             this.known = 0;
             this.flipped = false;
             this.studying = this.total > 0;
+        },
+        flip() {
+            if (this.turning) return;
+
+            // Kart yarıya kadar döner, yüzü değişir, sonra geri açılır.
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                this.flipped = ! this.flipped;
+
+                return;
+            }
+
+            this.turning = true;
+            setTimeout(() => {
+                this.flipped = ! this.flipped;
+                this.turning = false;
+            }, 160);
         },
         get card() {
             return this.deck[0] ?? null;
@@ -211,12 +228,16 @@
                 </div>
 
                 <template x-if="card">
-                    <div>
+                    <div class="perspective-[1000px]">
                         <button
                             type="button"
-                            x-on:click="flipped = ! flipped"
-                            class="flex min-h-72 w-full flex-col items-center justify-center rounded-3xl p-8 text-center shadow-2xl transition"
-                            x-bind:class="flipped ? 'bg-white dark:bg-zinc-900' : 'bg-gradient-to-br from-[#003366] via-[#0a4a8a] to-[#1d6fb8] text-white'"
+                            x-on:click="flip()"
+                            class="flex min-h-72 w-full flex-col items-center justify-center rounded-3xl p-8 text-center shadow-2xl transition duration-150 ease-in-out"
+                            x-bind:class="[
+                                flipped ? 'bg-white dark:bg-zinc-900' : 'bg-gradient-to-br from-[#003366] via-[#0a4a8a] to-[#1d6fb8] text-white',
+                                turning ? 'rotate-y-90 scale-95' : 'rotate-y-0',
+                            ]"
+                            data-study-card
                         >
                             <template x-if="! flipped">
                                 <div>
