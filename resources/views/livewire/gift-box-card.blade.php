@@ -304,7 +304,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">Bugünkü hediyen</div>
                     <div class="text-2xl font-black tabular-nums text-zinc-900 dark:text-white">
-                        +<span x-text="shells">{{ $todayBox?->shells ?? 0 }}</span> <x-tourdle.pixel-icon name="shell" /><span x-show="golden" x-cloak> <x-tourdle.pixel-icon name="star" /></span>
+                        +<span x-text="shells">{{ $todayBox?->shells ?? 0 }}</span> <x-tourdle.pixel-icon name="shell" :size="32" /><span x-show="golden" x-cloak> <x-tourdle.pixel-icon name="star" :size="32" /></span>
                     </div>
                     <div class="text-xs text-zinc-500">Yeni kutu <span class="font-mono font-bold text-zinc-700 dark:text-zinc-200" x-text="countdown"></span> sonra</div>
                 </div>
@@ -336,7 +336,7 @@
             >
                 <div class="pointer-events-none absolute left-1/2 top-[42%] size-[34rem] -translate-x-1/2 -translate-y-1/2 animate-spin-slow bg-[repeating-conic-gradient(rgba(255,255,255,0.16)_0deg_12deg,transparent_12deg_30deg)] transition-opacity duration-700" x-bind:class="state === 'ready' || state === 'shaking' ? 'opacity-40' : 'opacity-100'"></div>
                 <div class="pointer-events-none absolute -left-16 -top-16 size-48 rounded-full bg-white/10 blur-2xl"></div>
-                <button type="button" x-on:click="close()" class="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/15 text-lg transition hover:rotate-90 hover:bg-white/25" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" /></button>
+                <button type="button" x-on:click="close()" class="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full bg-white/15 text-lg transition hover:rotate-90 hover:bg-white/25" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" :size="16" /></button>
 
                 <div class="relative">
                     <div class="text-xs font-bold uppercase tracking-[0.25em] text-white/70" x-text="{ gold: '7. gün · Altın kutu', silver: '3. gün · Gümüş kutu', normal: 'Günlük hediye' }[tier]"></div>
@@ -364,7 +364,7 @@
                     </div>
 
                     <div x-show="state === 'opening' || state === 'opened'" x-cloak x-transition:enter="transition duration-500 delay-200" x-transition:enter-start="opacity-0 translate-y-3" class="mt-6">
-                        <div class="text-5xl font-black tabular-nums drop-shadow-lg">+<span x-text="shown"></span> <x-tourdle.pixel-icon name="shell" /><span x-show="golden" x-cloak> <x-tourdle.pixel-icon name="star" /></span></div>
+                        <div class="text-5xl font-black tabular-nums drop-shadow-lg">+<span x-text="shown"></span> <x-tourdle.pixel-icon name="shell" :size="32" /><span x-show="golden" x-cloak> <x-tourdle.pixel-icon name="star" :size="32" /></span></div>
                         <p class="mt-2 text-sm text-white/80" x-text="golden ? 'Shells ve puan olarak eklendi. Harika seri!' : 'Shells cüzdanına eklendi. Yarın yine gel!'"></p>
                         <button type="button" x-on:click="close()" class="mt-5 rounded-2xl bg-white/15 px-6 py-2.5 text-sm font-bold ring-1 ring-white/30 transition hover:bg-white/25">Harika, devam et →</button>
                     </div>

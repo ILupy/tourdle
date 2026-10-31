@@ -381,3 +381,8 @@ select:focus[data-flux-control] {
     image-rendering: crisp-edges;
     image-rendering: pixelated;
 }
+
+/* 16px ikonlar: 2x ekranda birebir, 1x ekranda yumuşak yarıya küçültme (nearest-neighbor yarım piksel atardı). */
+.pixel-art-half {
+    image-rendering: auto;
+}

@@ -146,7 +146,7 @@
         <label class="mt-3 block" x-bind:class="shaking && 'animate-shake'">
             <span class="mb-1 flex items-center justify-between text-xs font-semibold text-zinc-500">
                 Mesajın
-                <span x-show="message.trim().length >= minLength" class="inline-flex items-center gap-1 text-emerald-600"><x-tourdle.pixel-icon name="check" :inline="false" /> Hazır</span>
+                <span x-show="message.trim().length >= minLength" class="inline-flex items-center gap-1 text-emerald-600"><x-tourdle.pixel-icon name="check" :inline="false" :size="16" /> Hazır</span>
                 <span x-show="message.trim().length < minLength" class="text-zinc-400" x-text="`En az ${minLength} karakter`"></span>
             </span>
             <textarea

@@ -156,7 +156,7 @@
                             @else
                                 <span></span>
                             @endif
-                            <button type="button" x-on:click="speak(@js(strtolower($entry['word'])))" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm transition hover:scale-110 hover:bg-[#FFCC00] dark:bg-zinc-800" aria-label="Dinle"><x-tourdle.pixel-icon name="speaker" :inline="false" /></button>
+                            <button type="button" x-on:click="speak(@js(strtolower($entry['word'])))" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm transition hover:scale-110 hover:bg-[#FFCC00] dark:bg-zinc-800" aria-label="Dinle"><x-tourdle.pixel-icon name="speaker" :inline="false" :size="16" /></button>
                         </div>
 
                         <div class="mt-4">

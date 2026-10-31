@@ -262,7 +262,7 @@
 
                         @if ($loop->last)
                             <button type="button" data-key="BACK" x-on:click="press('BACK')" x-bind:class="pressedKey === 'BACK' && 'scale-90 brightness-90 ring-2 ring-[#FFCC00] dark:ring-[#FFCC00]'" class="h-12 rounded-md bg-zinc-200 px-2 text-sm font-bold transition duration-100 ease-out active:scale-90 active:brightness-90 dark:bg-zinc-700 dark:text-white" aria-label="Sil">
-                                <x-tourdle.pixel-icon name="backspace" :inline="false" />
+                                <x-tourdle.pixel-icon name="backspace" :inline="false" :size="16" />
                             </button>
                         @endif
                     </div>
@@ -457,15 +457,15 @@
             </a>
             <div class="flex min-w-0 flex-1 gap-2">
                 <div class="min-w-0 flex-1 rounded-2xl bg-white/10 px-2 py-2 ring-1 ring-white/10 sm:px-3">
-                    <div class="flex items-center gap-1 text-lg font-black leading-none tabular-nums"><x-tourdle.pixel-icon name="shell" :inline="false" /> {{ auth()->user()->total_shells }}</div>
+                    <div class="flex items-center gap-1 text-lg font-black leading-none tabular-nums"><x-tourdle.pixel-icon name="shell" :inline="false" :size="16" /> {{ auth()->user()->total_shells }}</div>
                     <div class="mt-0.5 text-[10px] uppercase tracking-widest text-blue-100/70">Shells</div>
                 </div>
                 <div class="min-w-0 flex-1 rounded-2xl bg-white/10 px-2 py-2 ring-1 ring-white/10 sm:px-3">
-                    <div class="flex items-center gap-1 text-lg font-black leading-none tabular-nums"><x-tourdle.pixel-icon name="star" :inline="false" /> {{ auth()->user()->total_points }}</div>
+                    <div class="flex items-center gap-1 text-lg font-black leading-none tabular-nums"><x-tourdle.pixel-icon name="star" :inline="false" :size="16" /> {{ auth()->user()->total_points }}</div>
                     <div class="mt-0.5 text-[10px] uppercase tracking-widest text-blue-100/70">Puan</div>
                 </div>
             </div>
-            <a href="{{ route('market') }}" wire:navigate aria-label="Market" class="flex shrink-0 items-center gap-1 rounded-2xl bg-[#FFCC00] p-2 text-xs font-black text-[#002447] transition hover:bg-yellow-300 sm:px-3"><x-tourdle.pixel-icon name="bag" :inline="false" /><span class="hidden sm:inline">Market</span></a>
+            <a href="{{ route('market') }}" wire:navigate aria-label="Market" class="flex shrink-0 items-center gap-1 rounded-2xl bg-[#FFCC00] p-2 text-xs font-black text-[#002447] transition hover:bg-yellow-300 sm:px-3"><x-tourdle.pixel-icon name="bag" :inline="false" :size="16" /><span class="hidden sm:inline">Market</span></a>
         </div>
         <div class="mt-2 truncate px-2 pb-1 text-xs text-blue-100/80">
             <x-tourdle.pixel-icon name="cap" />

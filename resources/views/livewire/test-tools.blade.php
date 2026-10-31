@@ -26,7 +26,7 @@
                 <div class="text-sm font-black"><x-tourdle.pixel-icon name="tools" /> Admin Paneli</div>
                 <div class="text-[10px] uppercase tracking-widest text-[#FFCC00]">Geçici · sadece test</div>
             </div>
-            <button type="button" x-on:click="open = false" class="rounded-full bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" /></button>
+            <button type="button" x-on:click="open = false" class="rounded-full bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" :size="16" /></button>
         </div>
 
         <div class="space-y-4 overflow-y-auto p-4 text-sm">

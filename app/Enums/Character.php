@@ -150,8 +150,8 @@ enum Character: string
     public function rarityClasses(): string
     {
         return match ($this->rarity()) {
-            'Nadir' => 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-            'Epik' => 'bg-blue-800 text-white dark:bg-blue-700 dark:text-white',
+            'Nadir' => 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+            'Epik' => 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
             'Efsanevi' => 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
             default => 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
         };
@@ -163,10 +163,10 @@ enum Character: string
     public function backgroundClasses(): string
     {
         return match ($this->rarity()) {
-            'Nadir' => 'from-blue-100 to-blue-200 dark:from-blue-950 dark:to-blue-900',
-            'Epik' => 'from-blue-200 to-blue-400 dark:from-blue-900 dark:to-blue-700',
+            'Nadir' => 'from-sky-100 to-sky-200 dark:from-sky-950 dark:to-sky-900',
+            'Epik' => 'from-violet-100 to-fuchsia-200 dark:from-violet-950 dark:to-fuchsia-950',
             'Efsanevi' => 'from-amber-100 to-yellow-300 dark:from-amber-950 dark:to-yellow-900',
-            default => 'from-zinc-50 to-zinc-200 dark:from-zinc-900 dark:to-zinc-800',
+            default => 'from-emerald-50 to-emerald-100 dark:from-emerald-950 dark:to-emerald-900',
         };
     }
 

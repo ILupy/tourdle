@@ -17,11 +17,11 @@
                 </div>
                 <div class="rounded-2xl bg-white/10 px-5 py-3 ring-1 ring-white/15">
                     <div class="text-[11px] uppercase tracking-widest text-blue-100/70">Bakiyen</div>
-                    <div class="text-2xl font-black tabular-nums"><x-tourdle.pixel-icon name="shell" /> {{ $user->total_shells }}</div>
+                    <div class="text-2xl font-black tabular-nums"><x-tourdle.pixel-icon name="shell" :size="32" /> {{ $user->total_shells }}</div>
                 </div>
                 <div class="rounded-2xl bg-white/10 px-5 py-3 ring-1 ring-white/15">
                     <div class="text-[11px] uppercase tracking-widest text-blue-100/70">Puanın</div>
-                    <div class="text-2xl font-black tabular-nums"><x-tourdle.pixel-icon name="star" /> {{ $user->total_points }}</div>
+                    <div class="text-2xl font-black tabular-nums"><x-tourdle.pixel-icon name="star" :size="32" /> {{ $user->total_points }}</div>
                 </div>
             </div>
         </x-slot:footer>

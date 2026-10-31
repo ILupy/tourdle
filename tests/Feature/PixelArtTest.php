@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\WordCategory;
 use Illuminate\Support\Facades\Process;
 use Illuminate\View\ViewException;
 
@@ -31,15 +30,23 @@ it('builds a png, the integer upscales, a dark twin and an svg for every source'
     }
 });
 
-it('only shows pixel art at whole multiples of 32', function () {
+it('only shows pixel art at 16px or whole multiples of 32', function () {
     $this->blade('<x-tourdle.pixel-icon name="shell" :size="64" />')
         ->assertSee('width="64"', false)
         ->assertSee('images/pixel/icons/shell@2x.png', false)
         ->assertSee('shell@4x.png', false)
         ->assertSee('pixel-art', false);
 
+    $this->blade('<x-tourdle.pixel-icon name="shell" />')
+        ->assertSee('width="16"', false)
+        ->assertSee('pixel-art-half', false)
+        ->assertSee('images/pixel/icons/shell.png', false);
+
+    $this->blade('<x-tourdle.pixel-icon name="shell" :inline="false" />')->assertSee('width="32"', false);
+
     expect(fn () => $this->blade('<x-tourdle.pixel-icon name="shell" :size="48" />'))
         ->toThrow(ViewException::class, "32'nin tam katı");
+    expect(fn () => $this->blade('<x-tourdle.pixel-icon name="shell" :size="24" />'))->toThrow(ViewException::class);
 });
 
 it('uses tordi for the favicons', function () {
@@ -66,13 +73,10 @@ it('keeps the pages on one colour scale', function () {
     $offScale = '/\b(?:bg|text|ring|border|from|via|to|shadow|decoration)-(?:violet|purple|indigo|sky|cyan|teal|fuchsia|pink|orange|rose|lime|green|stone|slate|neutral|gray)-\d{2,3}\b/';
 
     $files = collect(new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))))
-        ->filter(fn (SplFileInfo $file): bool => str_ends_with($file->getFilename(), '.blade.php'))
-        ->merge(glob(app_path('Enums/*.php')));
+        ->filter(fn (SplFileInfo $file): bool => str_ends_with($file->getFilename(), '.blade.php'));
 
+    // Word categories and character rarities keep their own colours on purpose (app/Enums).
     foreach ($files as $file) {
         expect(preg_match($offScale, file_get_contents((string) $file)))->toBe(0, "Off-scale colour in {$file}");
     }
-
-    expect(WordCategory::cases())
-        ->each(fn ($category) => $category->badgeClasses()->toBe(WordCategory::FrontOffice->badgeClasses()));
 });

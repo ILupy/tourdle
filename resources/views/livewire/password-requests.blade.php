@@ -3,7 +3,7 @@
         {{-- Oluşturulan kod (bir kez gösterilir) --}}
         @if ($issuedCode)
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#002447] to-[#0b4f8a] p-6 text-white shadow-xl">
-                <button type="button" wire:click="closeIssuedCode" class="absolute right-4 top-4 rounded-full bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" /></button>
+                <button type="button" wire:click="closeIssuedCode" class="absolute right-4 top-4 rounded-full bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20" aria-label="Kapat"><x-tourdle.pixel-icon name="close" :inline="false" :size="16" /></button>
                 <div class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-100/70">Tek kullanımlık kod</div>
                 <div class="mt-1 text-sm text-blue-100">{{ $issuedCode['name'] }} · {{ $issuedCode['studentNo'] }}</div>
                 <div class="mt-4 font-mono text-5xl font-black tracking-[0.3em] text-[#FFCC00]">{{ $issuedCode['code'] }}</div>
@@ -89,7 +89,7 @@
                             aria-label="{{ isset($revealedCodes[$recentCode->id]) ? 'Kodu gizle' : 'Kodu göster' }}"
                         >
                             <span>{{ filled($revealedCodes[$recentCode->id] ?? null) ? $revealedCodes[$recentCode->id] : '••••••' }}</span>
-                            <x-tourdle.pixel-icon :name="isset($revealedCodes[$recentCode->id]) ? 'eye-off' : 'eye'" :inline="false" />
+                            <x-tourdle.pixel-icon :name="isset($revealedCodes[$recentCode->id]) ? 'eye-off' : 'eye'" :inline="false" :size="16" />
                         </button>
 
                         <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $classes }}">{{ $label }}</span>

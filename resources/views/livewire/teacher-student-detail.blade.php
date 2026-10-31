@@ -83,7 +83,7 @@
                             'bg-emerald-100 dark:bg-emerald-950' => $game->status === \App\Enums\GameStatus::Won,
                             'bg-red-100 dark:bg-red-950' => $game->status === \App\Enums\GameStatus::Lost,
                             'bg-zinc-100 dark:bg-zinc-800' => $game->status === \App\Enums\GameStatus::InProgress,
-                        ])><x-tourdle.pixel-icon :name="match ($game->status) { \App\Enums\GameStatus::Won => 'check', \App\Enums\GameStatus::Lost => 'cross', default => 'hourglass' }" :inline="false" /></div>
+                        ])><x-tourdle.pixel-icon :name="match ($game->status) { \App\Enums\GameStatus::Won => 'check', \App\Enums\GameStatus::Lost => 'cross', default => 'hourglass' }" :inline="false" :size="16" /></div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 truncate font-bold tracking-wide text-zinc-900 dark:text-white">
                                 {{ $game->word?->word ?? '—' }}
@@ -116,7 +116,7 @@
             <div class="space-y-1.5">
                 @forelse ($this->logins as $login)
                     <div wire:key="login-{{ $login->id }}" class="flex items-center gap-3 rounded-2xl px-3 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/60">
-                        <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-base dark:bg-zinc-800"><x-tourdle.pixel-icon :name="$login->isMobile() ? 'phone' : 'laptop'" :inline="false" /></div>
+                        <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-base dark:bg-zinc-800"><x-tourdle.pixel-icon :name="$login->isMobile() ? 'phone' : 'laptop'" :inline="false" :size="16" /></div>
                         <div class="min-w-0 flex-1">
                             <div class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ $login->logged_in_at->translatedFormat('j M Y, H:i') }}</div>
                             <div class="truncate text-xs text-zinc-500">{{ $login->device() }} · {{ $login->ip_address ?? '—' }}{{ $login->remembered ? ' · otomatik' : '' }}</div>

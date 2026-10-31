@@ -19,7 +19,7 @@
                 <div class="pointer-events-none absolute -right-6 -top-10 size-28 rounded-full bg-white/15"></div>
                 <div class="relative flex items-center justify-between gap-3">
                     <div>
-                        <div class="flex items-center gap-2 text-lg font-black tracking-tight"><x-tourdle.pixel-icon name="speech" :inline="false" /> Fill in the blank</div>
+                        <div class="flex items-center gap-2 text-lg font-black tracking-tight"><x-tourdle.pixel-icon name="speech" :inline="false" :size="16" /> Fill in the blank</div>
                         <div class="text-xs text-blue-100/80">Cümle Tamamlama · Öğrendiğin bir kelimeyi hatırla</div>
                     </div>
                     <span class="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold ring-1 ring-white/40">+{{ \App\Models\GameLog::SENTENCE_BONUS_SHELLS }} Shells</span>
@@ -75,7 +75,7 @@
                                 'bg-emerald-500 text-white' => $isAnswer,
                                 'bg-red-400 text-white' => $isWrongChoice,
                                 'bg-zinc-200 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-300' => $isMuted,
-                            ])>@if ($isAnswer)<x-tourdle.pixel-icon name="check" :inline="false" />@elseif ($isWrongChoice)<x-tourdle.pixel-icon name="cross" :inline="false" />@else{{ chr(65 + $loop->index) }}@endif</span>
+                            ])>@if ($isAnswer)<x-tourdle.pixel-icon name="check" :inline="false" :size="16" />@elseif ($isWrongChoice)<x-tourdle.pixel-icon name="cross" :inline="false" :size="16" />@else{{ chr(65 + $loop->index) }}@endif</span>
                             <span @class([
                                 'min-w-0 truncate text-sm font-bold tracking-wide',
                                 'text-zinc-800 dark:text-zinc-100' => ! $solution || $isAnswer,
