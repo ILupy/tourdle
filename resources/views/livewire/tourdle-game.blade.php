@@ -34,6 +34,20 @@
 
             $wire.currentGuess = letters.join('');
         },
+        typeFromDevice(input) {
+            const letters = Array.from(input.value.replace(/[ıİ]/g, 'I').toUpperCase().replace(/[^A-Z]/g, '')).slice(0, this.maxLength);
+            const typed = letters.join('');
+
+            if (letters.length > this.letters().length) {
+                this.flash(letters[letters.length - 1]);
+            }
+
+            if (input.value !== typed) {
+                input.value = typed;
+            }
+
+            $wire.currentGuess = typed;
+        },
         handleKey(event) {
             if (! this.maxLength || $wire.isFinished || event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.target.closest('input, textarea, select, [contenteditable], [data-flux-modal]')) return;
@@ -117,7 +131,27 @@
             </div>
         </div>
 
-        <div class="mb-8 grid w-full gap-1.5 sm:gap-2" style="{{ $boardStyle }}">
+        <div class="relative mb-8 grid w-full gap-1.5 sm:gap-2" style="{{ $boardStyle }}">
+            {{-- Kutucuklara dokununca telefonun kendi klavyesi açılır (hangisi olacağı kullanıcıya kalmış) --}}
+            @if (! $isFinished)
+                <input
+                    type="text"
+                    wire:key="device-keyboard-input"
+                    aria-label="Tahminini yaz"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    enterkeyhint="go"
+                    maxlength="{{ $wordOfTheDay->length }}"
+                    class="absolute inset-0 z-10 size-full cursor-pointer bg-transparent text-base text-transparent caret-transparent opacity-0 outline-none"
+                    x-effect="if ($el.value !== letters().join('')) $el.value = letters().join('')"
+                    x-on:input="typeFromDevice($el)"
+                    x-on:keydown.enter.prevent="submit()"
+                    data-device-keyboard
+                >
+            @endif
+
             {{-- Önceki Tahminler --}}
             @foreach ($this->rows as $rowIndex => $row)
                 <div class="{{ $rowClasses }}" style="{{ $rowStyle }}" wire:key="guess-row-{{ $rowIndex }}">

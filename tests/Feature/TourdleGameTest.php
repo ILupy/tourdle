@@ -121,6 +121,14 @@ it('shows that asking Tordi costs both shells and points', function () {
     $component->assertSeeHtml('-'.TourdleGame::TORDI_COST.' Shells &amp; Puan');
 });
 
+it('opens the device keyboard when the tiles are tapped until the game is over', function () {
+    $component = Livewire::test(TourdleGame::class)
+        ->assertSeeHtml('data-device-keyboard')
+        ->assertSeeHtml('maxlength="5"');
+
+    guess($component, 'pizza')->assertDontSeeHtml('data-device-keyboard');
+});
+
 it('records an incorrect guess', function () {
     guess(Livewire::test(TourdleGame::class), 'HOTEL')
         ->assertHasNoErrors()
@@ -342,8 +350,10 @@ it('shows the school name', function () {
 it('shows typed letters only in the letter boxes without a text input', function () {
     $html = Livewire::test(TourdleGame::class)->html();
 
+    // The only input is the invisible one that opens the device keyboard.
     expect($html)->not->toContain('wire:model="currentGuess"')
-        ->not->toContain('<input')
+        ->and(substr_count($html, '<input'))->toBe(1)
+        ->and($html)->toMatch('/<input[^>]*opacity-0[^>]*data-device-keyboard/s')
         ->toContain('x-on:keydown.window="handleKey($event)"');
 });
 
