@@ -24,6 +24,18 @@ return [
 
     'contact_email' => env('TOURDLE_CONTACT_EMAIL', 'sametkahramanbusiness@gmail.com'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Guess Cooldown
+    |--------------------------------------------------------------------------
+    |
+    | Seconds a player waits between two guesses of the same word. Keeps
+    | scripts from hammering the server; people never notice it. 0 = off.
+    |
+    */
+
+    'guess_cooldown_seconds' => (int) env('TOURDLE_GUESS_COOLDOWN', 3),
+
     'test_tools' => [
         'enabled' => (bool) env('TOURDLE_TEST_TOOLS', false),
         'testers' => array_values(array_filter(array_map('trim', explode(',', (string) env('TOURDLE_TESTERS', ''))))),

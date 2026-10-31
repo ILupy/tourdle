@@ -386,3 +386,32 @@ it('shows the sentence completion right away after a reload or a lost game', fun
 
     $component->assertSet('status', 'lost')->assertSet('revealSentenceAfterWin', false);
 });
+
+it('makes players wait a few seconds between two guesses', function () {
+    config(['tourdle.guess_cooldown_seconds' => 3]);
+
+    $component = Livewire::test(TourdleGame::class);
+
+    guess($component, 'HOTEL')->assertHasNoErrors();
+    guess($component, 'PLANE')
+        ->assertHasErrors('currentGuess')
+        ->assertSee('Biraz yavaş!')
+        ->assertSet('guesses', ['HOTEL'])
+        ->assertSet('currentGuess', 'PLANE');
+
+    $this->travel(3)->seconds();
+
+    guess($component, 'PLANE')->assertHasNoErrors()->assertSet('guesses', ['HOTEL', 'PLANE']);
+
+    expect(GameLog::sole()->attempts)->toBe(2);
+});
+
+it('does not hold invalid guesses back with the cooldown', function () {
+    config(['tourdle.guess_cooldown_seconds' => 3]);
+
+    $component = Livewire::test(TourdleGame::class);
+
+    guess($component, 'HOTEL');
+    guess($component, 'ABC')->assertHasErrors(['currentGuess' => 'Kelime 5 harfli olmalı!']);
+    guess($component, 'HOTEL')->assertHasErrors(['currentGuess' => 'Bu kelimeyi zaten denedin!']);
+});

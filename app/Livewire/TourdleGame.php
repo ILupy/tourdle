@@ -12,6 +12,7 @@ use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -141,6 +142,10 @@ class TourdleGame extends Component
         if (in_array($guess, $this->guesses, true)) {
             $this->addError('currentGuess', 'Bu kelimeyi zaten denedin!');
 
+            return;
+        }
+
+        if ($this->isGuessingTooFast()) {
             return;
         }
 
@@ -400,6 +405,31 @@ class TourdleGame extends Component
         $shells = self::SHELLS_BY_ATTEMPT[$attempts] ?? 0;
 
         return max($shells - ($tordiUsed ? self::TORDI_COST : 0), 0);
+    }
+
+    /**
+     * Enforce a short pause between two guesses of the same word so scripts
+     * cannot flood the server (see tourdle.guess_cooldown_seconds).
+     */
+    protected function isGuessingTooFast(): bool
+    {
+        $cooldown = (int) config('tourdle.guess_cooldown_seconds');
+
+        if ($cooldown <= 0) {
+            return false;
+        }
+
+        $throttleKey = 'guess:'.Auth::id().':'.$this->wordOfTheDay->id;
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 1)) {
+            $this->addError('currentGuess', 'Biraz yavaş! 🐢 '.max(1, RateLimiter::availableIn($throttleKey)).' sn sonra tekrar dene.');
+
+            return true;
+        }
+
+        RateLimiter::hit($throttleKey, $cooldown);
+
+        return false;
     }
 
     /**
