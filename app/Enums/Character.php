@@ -58,7 +58,7 @@ enum Character: string
             self::Cat => 'Otel Kedisi',
             self::Crab => 'Kum Yengeci',
             self::Seagull => 'Martı',
-            self::Penguin => 'Penguen',
+            self::Penguin => 'Erikcan',
             self::SleepyGuest => 'Uykucu Misafir',
             self::Dolphin => 'Yunus',
             self::Tourist => 'Turist',

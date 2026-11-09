@@ -146,10 +146,10 @@ it('offers characters of every rarity, sorted by price', function () {
 it('sells the penguin as a common character', function () {
     expect(Character::Penguin->rarity())->toBe('Sıradan')
         ->and(Character::Penguin->price())->toBe(90)
-        ->and(Character::Penguin->label())->toBe('Penguen');
+        ->and(Character::Penguin->label())->toBe('Erikcan');
 
     Livewire::test(Market::class)
-        ->assertSee('Penguen')
+        ->assertSee('Erikcan')
         ->call('buy', Character::Penguin->value)
         ->assertHasNoErrors();
 
