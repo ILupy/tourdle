@@ -2,17 +2,20 @@
 # cPanel "Git Version Control" -> "Deploy HEAD Commit" bu adımları sunucuda çalıştırır.
 # Repo klonu: /home/tourdlec/repositories/tourdle  ->  canlı uygulama: /home/tourdlec/tourdle
 # .env, storage/ ve vendor/ canlıda kalır, üzerine yazılmaz. Çıktılar ~/deploy.log dosyasına yazılır.
+# Not: YAML yüzünden komutlarda "iki nokta + boşluk" kullanma.
 deployment:
   tasks:
     - export APP=/home/tourdlec/tourdle
     - export LOG=/home/tourdlec/deploy.log
+    - export COMPOSER_PHAR=/home/tourdlec/composer.phar
     - echo "===== $(date '+%F %T') deploy $(git rev-parse --short HEAD)" >> $LOG
-    - (echo "php=$(command -v php)"; echo "composer=$(command -v composer)"; ls -l /opt/cpanel/composer/bin/composer) >> $LOG 2>&1 || true
+    - PHP=/usr/local/bin/php; for v in 85 84; do if [ -x /opt/alt/php$v/usr/bin/php ]; then PHP=/opt/alt/php$v/usr/bin/php; break; fi; done
+    - echo "php=$PHP" >> $LOG && $PHP -v >> $LOG 2>&1
     - tar -cf - --exclude=./.git --exclude=./.cpanel.yml --exclude=./.env --exclude=./storage --exclude=./vendor --exclude=./node_modules --exclude=./bootstrap/cache --exclude=./public/storage --exclude=./public/hot . | (cd $APP && tar -xf -) >> $LOG 2>&1
     - echo "kopyalama tamam" >> $LOG
-    - if command -v composer >/dev/null 2>&1; then COMPOSER=composer; else COMPOSER="php /opt/cpanel/composer/bin/composer"; fi
-    - cd $APP && php -v >> $LOG 2>&1
-    - cd $APP && $COMPOSER install --no-dev --optimize-autoloader --no-interaction >> $LOG 2>&1
-    - cd $APP && php artisan migrate --force >> $LOG 2>&1
-    - cd $APP && php artisan optimize >> $LOG 2>&1
+    - if [ ! -f $COMPOSER_PHAR ]; then $PHP -r "copy('https://getcomposer.org/download/latest-stable/composer.phar', getenv('COMPOSER_PHAR'));" >> $LOG 2>&1; fi
+    - cd $APP && $PHP $COMPOSER_PHAR install --no-dev --optimize-autoloader --no-interaction >> $LOG 2>&1
+    - echo "composer tamam" >> $LOG
+    - cd $APP && $PHP artisan migrate --force >> $LOG 2>&1
+    - cd $APP && $PHP artisan optimize >> $LOG 2>&1
     - echo "===== bitti" >> $LOG
