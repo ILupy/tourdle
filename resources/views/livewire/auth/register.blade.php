@@ -16,7 +16,7 @@
 
             <flux:input name="name_surname" :label="__('Ad Soyad')" :value="old('name_surname')" placeholder="Ahmet Yılmaz" autocomplete="name" required autofocus />
 
-            <flux:input name="student_no" :label="__('Öğrenci Numarası')" :value="old('student_no')" placeholder="202401001" inputmode="numeric" autocomplete="username" required />
+            <flux:input name="student_no" :label="__('Öğrenci Numarası')" :value="old('student_no')" description="9 haneli ÇOMÜ öğrenci numaran" placeholder="251205001" inputmode="numeric" maxlength="9" pattern="[0-9]{9}" title="9 haneli öğrenci numaran" autocomplete="username" required />
 
             <flux:select name="department" :label="__('Bölümün ve Sınıfın')" placeholder="Seç..." required>
                 @foreach (\App\Enums\Department::cases() as $department)

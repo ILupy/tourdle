@@ -2,9 +2,11 @@
 
 use App\Actions\CreateDemoPlayers;
 use App\Actions\SimulateDemoPlayer;
+use App\Enums\ActivityEvent;
 use App\Enums\GameStatus;
 use App\Livewire\AdminPanel;
 use App\Livewire\Leaderboard;
+use App\Models\ActivityLog;
 use App\Models\GameLog;
 use App\Models\User;
 use App\Models\Word;
@@ -177,4 +179,109 @@ it('still keeps teachers off the leaderboard', function () {
     Livewire::actingAs($teacher)->test(Leaderboard::class, ['isOpen' => true])
         ->assertSee('Öğretmen hesapları sıralamaya dahil değildir')
         ->assertDontSeeHtml('Öğretmen Hoca</div>');
+});
+
+it('lets the admin give and take back the teacher role', function () {
+    $student = User::factory()->create(['name_surname' => 'Ayşe Yılmaz']);
+
+    $component = Livewire::actingAs($this->admin)->test(AdminPanel::class)
+        ->set('accountSearch', 'Ayşe')
+        ->assertSee('Ayşe Yılmaz')
+        ->call('toggleTeacher', $student->id);
+
+    expect($student->refresh()->is_teacher)->toBeTrue();
+    $this->actingAs($student)->get(route('teacher.panel'))->assertOk();
+
+    $this->actingAs($this->admin);
+    $component->call('toggleTeacher', $student->id);
+
+    expect($student->refresh()->is_teacher)->toBeFalse();
+    $this->actingAs($student)->get(route('teacher.panel'))->assertForbidden();
+});
+
+it('lets the admin give a demo role that keeps the account playing but out of the rankings', function () {
+    $student = User::factory()->create(['total_points' => 500]);
+
+    Livewire::actingAs($this->admin)->test(AdminPanel::class)->call('toggleShowcase', $student->id);
+
+    $student->refresh();
+    expect($student->is_showcase)->toBeTrue()
+        ->and($student->canLogIn())->toBeTrue()
+        ->and($student->isRanked())->toBeFalse()
+        ->and(User::students()->whereKey($student->id)->exists())->toBeFalse();
+
+    $this->actingAs($student)->get(route('dashboard'))->assertOk();
+    Livewire::actingAs($student)->test(Leaderboard::class)->call('open')->assertSee('Demo hesaplar sıralamaya dahil değildir.');
+});
+
+it('does not change the roles of admins or simulated demo players', function () {
+    $demoPlayer = User::factory()->create();
+    $demoPlayer->forceFill(['is_demo' => true])->save();
+
+    $component = Livewire::actingAs($this->admin)->test(AdminPanel::class);
+
+    expect($component->instance()->accounts->pluck('id'))->not->toContain($demoPlayer->id);
+
+    $component->call('toggleTeacher', $demoPlayer->id)->assertNotFound();
+    Livewire::actingAs($this->admin)->test(AdminPanel::class)->call('toggleShowcase', $this->admin->id)->assertNotFound();
+
+    expect($demoPlayer->refresh()->is_teacher)->toBeFalse()
+        ->and($this->admin->refresh()->is_showcase)->toBeFalse();
+});
+
+it('keeps role changes for the admin only', function () {
+    $student = User::factory()->create();
+    $teacher = User::factory()->teacher()->create();
+
+    Livewire::actingAs($teacher)->test(AdminPanel::class)->assertForbidden();
+
+    expect($student->refresh()->is_teacher)->toBeFalse();
+});
+
+it('asks for confirmation before changing a role', function () {
+    $student = User::factory()->create(['name_surname' => 'Ayşe Yılmaz']);
+
+    Livewire::actingAs($this->admin)->test(AdminPanel::class)
+        ->set('accountSearch', 'Ayşe')
+        ->assertSeeHtml('wire:confirm="Ayşe Yılmaz öğretmen yapılsın mı?')
+        ->assertSeeHtml('wire:confirm="Ayşe Yılmaz demo hesap yapılsın mı?');
+});
+
+it('writes every role change in the role history', function () {
+    $student = User::factory()->create(['name_surname' => 'Ayşe Yılmaz']);
+
+    $component = Livewire::actingAs($this->admin)->test(AdminPanel::class)
+        ->call('toggleTeacher', $student->id)
+        ->call('toggleShowcase', $student->id)
+        ->call('toggleTeacher', $student->id);
+
+    $changes = ActivityLog::orderBy('id')->get();
+
+    expect($changes)->toHaveCount(3)
+        ->and($changes->map(fn ($change) => [$change->event, $change->properties['role']])->all())->toBe([
+            [ActivityEvent::RoleGranted, 'teacher'],
+            [ActivityEvent::RoleGranted, 'showcase'],
+            [ActivityEvent::RoleRevoked, 'teacher'],
+        ])
+        ->and($changes->pluck('subject_id')->unique()->all())->toBe([$student->id])
+        ->and($changes->pluck('actor_id')->unique()->all())->toBe([$this->admin->id]);
+
+    $component->assertSee('Rol geçmişi')->assertSee('Geri alındı')->assertSee('Demo hesap');
+});
+
+it('writes role changes made from the command line too', function () {
+    $student = User::factory()->create(['student_no' => '251205099']);
+
+    $this->artisan('tourdle:teacher', ['student_no' => '251205099'])->assertSuccessful();
+    $this->artisan('tourdle:teacher', ['student_no' => '251205099'])->assertSuccessful();
+
+    $change = ActivityLog::sole();
+
+    expect($change->subject_id)->toBe($student->id)
+        ->and($change->event)->toBe(ActivityEvent::RoleGranted)
+        ->and($change->properties)->toBe(['role' => 'teacher'])
+        ->and($change->actor_id)->toBeNull()
+        ->and($change->source)->toBe('console');
+
+    Livewire::actingAs($this->admin)->test(AdminPanel::class)->assertSee('Komut satırı');
 });

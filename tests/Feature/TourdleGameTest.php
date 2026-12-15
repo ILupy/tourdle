@@ -2,7 +2,9 @@
 
 use App\Enums\GameStatus;
 use App\Enums\WordCategory;
+use App\Livewire\TeacherStudentDetail;
 use App\Livewire\TourdleGame;
+use App\Livewire\WordBook;
 use App\Models\GameLog;
 use App\Models\User;
 use App\Models\Word;
@@ -658,4 +660,24 @@ it('stops waiting to reveal the sentence once shells were updated elsewhere', fu
     $component = guess(Livewire::test(TourdleGame::class), 'pizza')->assertSet('revealSentenceAfterWin', true);
 
     $component->dispatch('shells-updated')->assertSet('revealSentenceAfterWin', false);
+});
+
+it('no longer lets past words be played', function () {
+    $yesterday = Word::factory()->create(['word' => 'TOWEL', 'publish_date' => today()->subDay()]);
+
+    $this->get('/catch-up/'.$yesterday->id)->assertNotFound();
+
+    Livewire::test(TourdleGame::class)
+        ->assertDontSee('Kaçırdığın günler')
+        ->assertSet('wordOfTheDay.id', $this->word->id);
+});
+
+it('keeps showing earlier catch-up games in the word book and on the student page', function () {
+    $yesterday = Word::factory()->create(['word' => 'TOWEL', 'publish_date' => today()->subDay()]);
+    GameLog::factory()->for($this->user)->for($yesterday)->won()->create(['is_catch_up' => true]);
+
+    Livewire::test(WordBook::class)->assertSee('Telafi')->assertSee('Towel');
+
+    $this->actingAs(User::factory()->teacher()->create());
+    Livewire::test(TeacherStudentDetail::class, ['user' => $this->user])->assertSee('telafi');
 });

@@ -59,6 +59,15 @@ class Word extends Model
     }
 
     /**
+     * Determine if the word may still move to another day: it comes after
+     * today and nobody has played it (needs the game_logs_count).
+     */
+    public function isMovable(): bool
+    {
+        return $this->publish_date->isAfter(today()) && $this->game_logs_count === 0;
+    }
+
+    /**
      * Uppercase an English word. Turkish keyboards produce "ı" / "İ" for the
      * I key, so both are mapped to the English "I".
      */

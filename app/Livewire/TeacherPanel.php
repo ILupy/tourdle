@@ -3,9 +3,12 @@
 namespace App\Livewire;
 
 use App\Actions\CloseScheduleGap;
+use App\Actions\ReorderSchedule;
+use App\Enums\ActivityEvent;
 use App\Enums\Department;
 use App\Enums\GameStatus;
 use App\Enums\WordCategory;
+use App\Models\ActivityLog;
 use App\Models\GameLog;
 use App\Models\PasswordResetCode;
 use App\Models\User;
@@ -74,7 +77,7 @@ class TeacherPanel extends Component
     public function calendar(): LengthAwarePaginator
     {
         return Word::query()
-            ->withCount(['gameLogs as plays_count' => $this->finished(...)])
+            ->withCount(['gameLogs as plays_count' => $this->finished(...), 'gameLogs'])
             ->when(
                 $this->showPast,
                 fn (Builder $query) => $query->whereDate('publish_date', '<', today())->orderByDesc('publish_date'),
@@ -108,6 +111,38 @@ class TeacherPanel extends Component
         }
 
         return ['hasToday' => $daysLeft > 0, 'daysLeft' => $daysLeft];
+    }
+
+    /**
+     * Students who have not played for this many days (today included) are at risk.
+     */
+    public const INACTIVE_DAYS = 3;
+
+    public const INACTIVE_LIST_LIMIT = 8;
+
+    /**
+     * Students who stopped playing: registered for a while, but no game in
+     * the last days. Those who never played or stopped longest come first.
+     *
+     * @return array{count: int, students: Collection<int, User>}
+     */
+    #[Computed]
+    public function inactiveStudents(): array
+    {
+        $query = User::students()
+            ->where('created_at', '<', today()->subDays(self::INACTIVE_DAYS))
+            ->whereDoesntHave('gameLogs', fn (Builder $query) => $query->where('game_date', '>=', today()->subDays(self::INACTIVE_DAYS)->toDateString()));
+
+        return [
+            'count' => (clone $query)->count(),
+            'students' => $query->withMax('gameLogs as last_played_on', 'game_date')
+                ->orderByRaw('last_played_on IS NOT NULL')
+                ->orderBy('last_played_on')
+                ->orderBy('name_surname')
+                ->limit(self::INACTIVE_LIST_LIMIT)
+                ->get()
+                ->toBase(),
+        ];
     }
 
     /**
@@ -276,11 +311,26 @@ class TeacherPanel extends Component
             return;
         }
 
+        $isNew = ! $word->exists;
+        $changes = $word->isDirty() ? array_keys($word->getDirty()) : [];
         $word->save();
 
         $movedWords = $previousDate && ! $previousDate->isSameDay($word->publish_date)
             ? $closeScheduleGap->handle($previousDate, exceptWordId: $word->id)
             : 0;
+
+        if ($isNew) {
+            ActivityLog::record(ActivityEvent::WordCreated, "{$word->word} kelimesi {$word->publish_date->translatedFormat('j F Y')} gününe eklendi.", $word);
+        } elseif ($changes !== []) {
+            ActivityLog::record(
+                ActivityEvent::WordUpdated,
+                "{$word->word} kelimesi düzenlendi"
+                    .($previousDate && ! $previousDate->isSameDay($word->publish_date) ? " ({$previousDate->translatedFormat('j F')} → {$word->publish_date->translatedFormat('j F')})" : '')
+                    .'.'.($movedWords > 0 ? " Boşluğu kapatmak için {$movedWords} kelime öne alındı." : ''),
+                $word,
+                ['changed' => $changes],
+            );
+        }
 
         $this->modal('word-form')->close();
         $this->resetForm();
@@ -303,9 +353,50 @@ class TeacherPanel extends Component
 
         $word->delete();
         $movedWords = $closeScheduleGap->handle($word->publish_date);
+
+        ActivityLog::record(
+            ActivityEvent::WordDeleted,
+            "{$word->word} kelimesi ({$word->publish_date->translatedFormat('j F Y')}) silindi.".($movedWords > 0 ? " Sonraki {$movedWords} kelime birer gün öne kaydı." : ''),
+            properties: ['word' => $word->word, 'publish_date' => $word->publish_date->toDateString(), 'moved_words' => $movedWords],
+        );
         unset($this->calendar, $this->upcomingWeek, $this->calendarStatus);
 
         Flux::toast(text: "{$word->word} silindi.".$this->shiftedMessage($movedWords));
+    }
+
+    /**
+     * Drag-and-drop in the calendar: move a word of the coming days to a new
+     * place among the movable words on the page; they swap their days.
+     */
+    public function sortWord(int $wordId, int $position, ReorderSchedule $reorderSchedule): void
+    {
+        Gate::authorize('manage-words');
+
+        $orderedWordIds = $this->calendar->getCollection()
+            ->filter(fn (Word $word): bool => $word->isMovable())
+            ->modelKeys();
+
+        if ($this->showPast || ! in_array($wordId, $orderedWordIds, true)) {
+            Flux::toast(variant: 'danger', text: 'Bugünün, geçmişin ya da oynanmış bir kelimenin yeri değiştirilemez.');
+
+            return;
+        }
+
+        $orderedWordIds = array_values(array_diff($orderedWordIds, [$wordId]));
+        array_splice($orderedWordIds, max(0, min($position, count($orderedWordIds))), 0, [$wordId]);
+
+        if (! $reorderSchedule->handle($orderedWordIds)) {
+            Flux::toast(variant: 'danger', text: 'Sıralama kaydedilemedi, sayfayı yenileyip tekrar dene.');
+
+            return;
+        }
+
+        $movedWord = Word::find($wordId);
+        ActivityLog::record(ActivityEvent::WordsReordered, "{$movedWord->word} kelimesi sürüklenerek {$movedWord->publish_date->translatedFormat('j F Y')} gününe taşındı; aradaki kelimelerin günleri kaydı.", $movedWord, ['order' => $orderedWordIds]);
+
+        unset($this->calendar, $this->upcomingWeek);
+
+        Flux::toast(variant: 'success', text: 'Kelime sırası güncellendi.');
     }
 
     protected function shiftedMessage(int $movedWords): string

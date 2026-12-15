@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -27,7 +28,8 @@ class MakeAdmin extends Command
         $isAdmin = ! $this->option('remove');
 
         // An admin is more than a teacher, so the separate teacher flag is dropped.
-        $user->forceFill(['is_admin' => $isAdmin, 'is_teacher' => false])->save();
+        $user->changeRole(Role::Admin, $isAdmin);
+        $user->changeRole(Role::Teacher, false);
 
         $this->components->info($isAdmin
             ? "{$user->name_surname} artık admin."

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityEvent;
 use Database\Factories\PasswordResetCodeFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -124,6 +125,8 @@ class PasswordResetCode extends Model
             'issued_at' => now(),
             'expires_at' => now()->addHours(self::VALID_FOR_HOURS),
         ]);
+
+        ActivityLog::record(ActivityEvent::PasswordCodeIssued, "{$user->name_surname} ({$user->student_no}) için şifre yenileme kodu oluşturuldu.", $user, actor: $teacher);
 
         return $code;
     }

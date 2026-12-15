@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\ActivityEvent;
 use App\Enums\WordCategory;
+use App\Models\ActivityLog;
 use App\Models\Word;
 use Carbon\CarbonInterface;
 use Illuminate\Console\Attributes\Description;
@@ -48,7 +50,7 @@ class AddWord extends Command
             return self::FAILURE;
         }
 
-        Word::create([
+        $createdWord = Word::create([
             'word' => $word,
             'publish_date' => $date,
             'category' => $category,
@@ -56,6 +58,8 @@ class AddWord extends Command
             'translation' => $this->option('translation'),
             'example' => $this->option('example'),
         ]);
+
+        ActivityLog::record(ActivityEvent::WordCreated, "{$createdWord->word} kelimesi {$date->translatedFormat('j F Y')} gününe komut satırından eklendi.", $createdWord);
 
         $this->components->info("{$word} kelimesi {$date->toDateString()} tarihine eklendi.");
 

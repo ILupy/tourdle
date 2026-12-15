@@ -191,10 +191,9 @@
             <div class="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
                 @foreach ([
                     ['Şifremi unuttum, ne yapmalıyım?', 'Giriş ekranındaki "Şifremi unuttum" bağlantısından talep gönderebilir ya da aşağıdaki panelden bize e-posta atabilirsin. Sana 6 haneli bir kod verilir; bu kodla "Yeni şifre" sayfasında şifreni yenilersin.'],
-                    ['Kelime ne zaman değişiyor?', 'Her gece 00:00\'da (Türkiye saati) yeni kelime gelir. Kaçırdığın günleri son 3 gün içinde telafi edebilirsin.'],
+                    ['Kelime ne zaman değişiyor?', 'Her gece 00:00\'da (Türkiye saati) yeni kelime gelir.'],
                     ['Türkçe karakterler neden yok?', 'Kelimeler İngilizce olduğu için klavyede sadece İngilizce harfler var. Klavyenden "ı" ya da "İ" yazsan da otomatik olarak I\'ya çevrilir.'],
                     ['Tordi\'yi kullanmak bana neye mal olur?', 'Tordi\'den harf alıp kelimeyi bilirsen o günkü kazancından 10 Shells ve 10 puan düşülür (örneğin 4. denemede 40 yerine 30). Bilemezsen zaten kazanç olmadığı için hiçbir şey kaybetmezsin, bakiyen asla eksiye düşmez.'],
-                    ['Telafi oyunlarından neden Shells kazanamıyorum?', 'Herkesin eşit şartlarda yarışması için kaçırılan günler puansızdır; ama öğrendiğin kelime defterine eklenir.'],
                     ['Bölümümü ya da sınıfımı nasıl değiştiririm?', 'Sol alttaki profil menüsünden Ayarlar → Profil sayfasından değiştirebilirsin.'],
                     ['Telefonda oynayabilir miyim?', 'Evet! Tourdle telefonda da çalışır. Ekrandaki klavyeyle kolayca oynayabilirsin.'],
                 ] as [$question, $answer])

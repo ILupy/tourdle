@@ -16,6 +16,9 @@
                     @elseif ($student->is_teacher)
                         <span class="rounded-full bg-[#FFCC00] px-2 py-0.5 text-xs font-bold text-[#002447]">Öğretmen</span>
                     @endif
+                    @if ($student->is_showcase)
+                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">Demo hesap</span>
+                    @endif
                     @if ($student->is_demo)
                         <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs font-bold">Demo</span>
                     @endif
@@ -77,6 +80,56 @@
             @endif
         </div>
     </div>
+
+    {{-- Kelime takibi: seçilen günlerde hangi kelimeleri yaptı, hangilerini atladı --}}
+    @php
+        [$rangeFrom, $rangeTo] = $this->dateRange();
+        $tracking = $this->wordTracking;
+    @endphp
+    <section class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800" data-word-tracking>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h2 class="font-bold text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="calendar" /> Kelime takibi</h2>
+                <p class="text-xs text-zinc-500">{{ $rangeFrom->translatedFormat('j F Y') }} – {{ $rangeTo->translatedFormat('j F Y') }} arasındaki günlerin kelimeleri</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-2">
+                <flux:input type="date" size="sm" label="Başlangıç" wire:model.live="from" :max="today()->toDateString()" />
+                <flux:input type="date" size="sm" label="Bitiş" wire:model.live="to" :max="today()->toDateString()" />
+                @foreach ([7 => 'Son 7 gün', 30 => 'Son 30 gün', 90 => 'Son 90 gün'] as $days => $rangeLabel)
+                    <flux:button size="sm" variant="ghost" wire:click="lastDays({{ $days }})">{{ $rangeLabel }}</flux:button>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+            @foreach (\App\Enums\WordProgress::cases() as $progress)
+                @continue($tracking['counts'][$progress->value] === 0 && $progress === \App\Enums\WordProgress::NotRegistered)
+                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-black/5 {{ $progress->cellClasses() }}">
+                    <x-tourdle.pixel-icon :name="$progress->icon()" /> {{ $progress->label() }}: {{ $tracking['counts'][$progress->value] }}
+                </span>
+            @endforeach
+        </div>
+
+        @if ($tracking['rows']->isEmpty())
+            <p class="mt-4 rounded-2xl bg-zinc-50 p-6 text-center text-sm text-zinc-500 dark:bg-zinc-800/60">Bu tarihlerde yayınlanmış kelime yok.</p>
+        @else
+            <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($tracking['rows'] as $row)
+                    <div wire:key="tracking-{{ $row['word']->id }}" class="flex items-center gap-3 rounded-2xl px-3 py-2.5 ring-1 ring-black/5 {{ $row['progress']->cellClasses() }}">
+                        <x-tourdle.pixel-icon :name="$row['progress']->icon()" :inline="false" :size="16" />
+                        <div class="min-w-0 flex-1">
+                            <div class="truncate font-bold tracking-wide">{{ $row['word']->word }}</div>
+                            <div class="truncate text-xs opacity-80">
+                                {{ $row['word']->publish_date->translatedFormat('j M Y, D') }} · {{ $row['progress']->label() }}
+                                @if ($row['progress'] === \App\Enums\WordProgress::Won) ({{ $row['gameLog']->attempts }}. deneme) @endif
+                                @if ($row['gameLog']?->is_catch_up) · telafi @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </section>
 
     <div class="grid gap-6 lg:grid-cols-5">
         {{-- Oyun geçmişi --}}

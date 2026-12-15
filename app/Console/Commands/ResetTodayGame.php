@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Actions\ResetTodayGame as ResetTodayGameAction;
+use App\Enums\ActivityEvent;
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -32,6 +34,8 @@ class ResetTodayGame extends Command
 
             return self::SUCCESS;
         }
+
+        ActivityLog::record(ActivityEvent::TodayGameReset, "{$user->name_surname} ({$user->student_no}) için bugünkü oyun komut satırından sıfırlandı; {$gameLog->totalShells()} Shells geri alındı.", $user);
 
         $this->components->info("{$user->name_surname} için bugünkü oyun sıfırlandı ({$gameLog->totalShells()} Shells geri alındı).");
 

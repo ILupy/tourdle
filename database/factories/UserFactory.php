@@ -49,6 +49,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user has the demo role: plays, but stays out of the rankings.
+     */
+    public function showcase(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_showcase' => true,
+        ]);
+    }
+
+    /**
      * Indicate that the model has two-factor authentication configured.
      */
     public function withTwoFactor(): static

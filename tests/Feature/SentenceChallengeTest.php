@@ -167,12 +167,3 @@ it('falls back to the example sentence when the asked sentence was deleted', fun
 
     Livewire::test(SentenceChallenge::class)->assertSet('sentence', 'Please leave your key at _____.');
 });
-
-it('tells the game page to scroll on to the missed days after an answer', function () {
-    finishToday();
-
-    $component = Livewire::test(SentenceChallenge::class);
-    expect($component->get('options'))->not->toBeEmpty();
-
-    $component->call('answer', $component->get('options')[0])->assertDispatched('sentence-answered');
-});

@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Enums\ActivityEvent;
+use App\Models\ActivityLog;
 use App\Models\Sentence;
 use App\Models\Word;
 use Flux\Flux;
@@ -84,7 +86,8 @@ class SentenceManager extends Component
             return;
         }
 
-        $word->sentences()->create(['text' => $text]);
+        $sentence = $word->sentences()->create(['text' => $text]);
+        ActivityLog::record(ActivityEvent::SentenceCreated, "{$word->word} için cümle eklendi: {$text}", $sentence);
 
         $this->reset('newSentence');
         unset($this->selectedWord, $this->words, $this->totalSentences);
@@ -113,6 +116,7 @@ class SentenceManager extends Component
         }
 
         $sentence->update(['text' => $text]);
+        ActivityLog::record(ActivityEvent::SentenceUpdated, "{$sentence->word->word} için cümle düzenlendi: {$text}", $sentence);
 
         $this->reset('editingSentenceId', 'editingText');
         unset($this->selectedWord);
@@ -128,7 +132,9 @@ class SentenceManager extends Component
     {
         Gate::authorize('manage-words');
 
-        $this->sentenceOfSelectedWord($sentenceId)->delete();
+        $sentence = $this->sentenceOfSelectedWord($sentenceId);
+        $sentence->delete();
+        ActivityLog::record(ActivityEvent::SentenceDeleted, "{$sentence->word->word} için cümle silindi: {$sentence->text}");
 
         unset($this->selectedWord, $this->words, $this->totalSentences);
     }

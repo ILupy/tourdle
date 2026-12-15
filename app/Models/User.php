@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityEvent;
 use App\Enums\Character;
 use App\Enums\Department;
+use App\Enums\LeaderboardPeriod;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,6 +32,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property bool $is_teacher
  * @property bool $is_admin
  * @property bool $is_demo
+ * @property bool $is_showcase
+ * @property-read int|null $ranking_points Only with the withRankingPoints scope.
  * @property bool $admin_on_leaderboard
  * @property Carbon|null $disabled_at
  * @property Carbon|null $last_login_at
@@ -61,6 +66,7 @@ class User extends Authenticatable
         'is_admin' => false,
         'admin_on_leaderboard' => false,
         'is_demo' => false,
+        'is_showcase' => false,
         'total_shells' => 0,
         'total_points' => 0,
         'selected_character' => 'tordi',
@@ -85,6 +91,7 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'admin_on_leaderboard' => 'boolean',
             'is_demo' => 'boolean',
+            'is_showcase' => 'boolean',
             'disabled_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];
@@ -101,16 +108,60 @@ class User extends Authenticatable
 
     /**
      * Scope a query to the players taking part in rankings: no teachers, no
-     * disabled accounts (e.g. stopped demo players), and admins only when they
-     * chose to show up on the leaderboard.
+     * demo (showcase) accounts, no disabled accounts (e.g. stopped demo
+     * players), and admins only when they chose to show up on the leaderboard.
      *
      * @param  Builder<User>  $query
      */
     public function scopeStudents(Builder $query): void
     {
         $query->where('is_teacher', false)
+            ->where('is_showcase', false)
             ->whereNull('disabled_at')
             ->where(fn (Builder $query) => $query->where('is_admin', false)->orWhere('admin_on_leaderboard', true));
+    }
+
+    /**
+     * Add the points earned in the period as ranking_points: the total points
+     * for all time, otherwise what the games (with the sentence bonus) and
+     * the golden gift boxes of those days brought.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeWithRankingPoints(Builder $query, LeaderboardPeriod $period): void
+    {
+        if ($query->getQuery()->columns === null) {
+            $query->select($query->qualifyColumn('*'));
+        }
+
+        $range = $period->range();
+
+        if ($range === null) {
+            $query->addSelect($query->qualifyColumn('total_points').' as ranking_points');
+
+            return;
+        }
+
+        // "Before the next day" also catches dates stored with a time (00:00:00).
+        [$from, $until] = [$range[0]->toDateString(), $range[1]->addDay()->toDateString()];
+
+        $gamePoints = GameLog::query()
+            ->selectRaw('COALESCE(SUM(shells_earned + CASE WHEN sentence_correct = 1 THEN ? ELSE 0 END), 0)', [GameLog::SENTENCE_BONUS_SHELLS])
+            ->whereColumn('game_logs.user_id', 'users.id')
+            ->where('game_date', '>=', $from)
+            ->where('game_date', '<', $until);
+
+        $giftBoxPoints = GiftBox::query()
+            ->selectRaw('COALESCE(SUM(shells), 0)')
+            ->whereColumn('gift_boxes.user_id', 'users.id')
+            ->where('is_golden', true)
+            ->where('opened_on', '>=', $from)
+            ->where('opened_on', '<', $until);
+
+        $query->selectRaw(
+            '(('.$gamePoints->toSql().') + ('.$giftBoxPoints->toSql().')) as ranking_points',
+            [...$gamePoints->getBindings(), ...$giftBoxPoints->getBindings()],
+        );
     }
 
     /**
@@ -118,7 +169,7 @@ class User extends Authenticatable
      */
     public function isRanked(): bool
     {
-        return ! $this->is_teacher && ! $this->isDisabled() && (! $this->is_admin || $this->admin_on_leaderboard);
+        return ! $this->is_teacher && ! $this->is_showcase && ! $this->isDisabled() && (! $this->is_admin || $this->admin_on_leaderboard);
     }
 
     /**
@@ -145,6 +196,31 @@ class User extends Authenticatable
     public function canLogIn(): bool
     {
         return ! $this->is_demo && ! $this->isDisabled();
+    }
+
+    /**
+     * Give (or take back) a role and write it down in the log.
+     * Nothing is written when the user already is (or is not) in the role.
+     *
+     * @param  User|null  $changedBy  Null when the change comes from the command line.
+     */
+    public function changeRole(Role $role, bool $granted, ?User $changedBy = null): bool
+    {
+        if ((bool) $this->{$role->column()} === $granted) {
+            return false;
+        }
+
+        $this->forceFill([$role->column() => $granted])->save();
+
+        ActivityLog::record(
+            $granted ? ActivityEvent::RoleGranted : ActivityEvent::RoleRevoked,
+            ($granted ? "{$this->name_surname} ({$this->student_no}) kişisine {$role->label()} rolü verildi." : "{$this->name_surname} ({$this->student_no}) kişisinden {$role->label()} rolü geri alındı."),
+            $this,
+            ['role' => $role->value],
+            $changedBy,
+        );
+
+        return true;
     }
 
     /**

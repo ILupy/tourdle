@@ -94,18 +94,6 @@
         <p class="mt-1 text-xs text-zinc-400">Günün turizm kelimesini İngilizce ipuçlarıyla bul!</p>
     </div>
 
-    {{-- Telafi bandı --}}
-    @if ($isCatchUp)
-        <div class="mb-6 flex w-full max-w-md items-center gap-3 rounded-2xl bg-blue-50 px-4 py-3 ring-1 ring-blue-200 dark:bg-blue-950/50 dark:ring-blue-900">
-            <div><x-tourdle.pixel-icon name="clock" :inline="false" /></div>
-            <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-blue-900 dark:text-blue-100">Kaçırılan gün · {{ $wordOfTheDay->publish_date->translatedFormat('j F l') }}</div>
-                <div class="text-xs text-blue-800/80 dark:text-blue-200/80">Telafi oyunu: Shells kazanılmaz ve seriye sayılmaz, ama kelime defterine eklenir.</div>
-            </div>
-            <a href="{{ route('dashboard') }}" wire:navigate class="shrink-0 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300">Bugüne dön</a>
-        </div>
-    @endif
-
     {{-- Seri uyarısı: akşam olmuş ve bugünün kelimesi henüz bitmemişse --}}
     @if ($streakAtRisk = $this->streakAtRisk)
         <div
@@ -395,14 +383,14 @@
                     </div>
 
                     <div class="relative text-[11px] font-bold uppercase tracking-[0.25em] text-blue-200/80">
-                        {{ $won ? count($guesses) : 'X' }}/{{ $this::MAX_ATTEMPTS }} · {{ $wordOfTheDay->publish_date->translatedFormat('j F') }}{{ $isCatchUp ? ' · telafi' : '' }}
+                        {{ $won ? count($guesses) : 'X' }}/{{ $this::MAX_ATTEMPTS }} · {{ $wordOfTheDay->publish_date->translatedFormat('j F') }}
                     </div>
                     <h2 class="relative mt-1 text-2xl font-black tracking-tight">{{ $this->resultTitle }}</h2>
                 @endif
 
                 <p class="relative mt-1 text-sm text-blue-100/85">{{ $message }}</p>
 
-                @if ($finishedGame && ! $isCatchUp)
+                @if ($finishedGame)
                     <div class="relative mt-4 flex flex-wrap justify-center gap-2 text-xs font-bold">
                         @if ($won)
                             <span class="inline-flex items-center gap-1 rounded-full bg-[#FFCC00] px-3 py-1.5 text-[#002447]"><x-tourdle.pixel-icon name="shell" /> +{{ $shellsEarned }} Shells</span>
@@ -559,23 +547,21 @@
                     </div>
                 @endif
 
-                @unless ($isCatchUp)
-                    <div
-                        class="flex items-center gap-2 text-xs text-blue-100/80"
-                        x-data="{
-                            secondsLeft: {{ $this->secondsUntilNextWord }},
-                            init() { setInterval(() => { if (this.secondsLeft > 0) this.secondsLeft--; }, 1000); },
-                            get countdown() {
-                                const pad = (value) => String(value).padStart(2, '0');
+                <div
+                    class="flex items-center gap-2 text-xs text-blue-100/80"
+                    x-data="{
+                        secondsLeft: {{ $this->secondsUntilNextWord }},
+                        init() { setInterval(() => { if (this.secondsLeft > 0) this.secondsLeft--; }, 1000); },
+                        get countdown() {
+                            const pad = (value) => String(value).padStart(2, '0');
 
-                                return `${pad(Math.floor(this.secondsLeft / 3600))}:${pad(Math.floor(this.secondsLeft % 3600 / 60))}:${pad(this.secondsLeft % 60)}`;
-                            },
-                        }"
-                    >
-                        <x-tourdle.pixel-icon name="clock" />
-                        <span>Yeni kelime <span class="font-mono font-bold text-white" x-text="countdown">{{ gmdate('H:i:s', $this->secondsUntilNextWord) }}</span> sonra</span>
-                    </div>
-                @endunless
+                            return `${pad(Math.floor(this.secondsLeft / 3600))}:${pad(Math.floor(this.secondsLeft % 3600 / 60))}:${pad(this.secondsLeft % 60)}`;
+                        },
+                    }"
+                >
+                    <x-tourdle.pixel-icon name="clock" />
+                    <span>Yeni kelime <span class="font-mono font-bold text-white" x-text="countdown">{{ gmdate('H:i:s', $this->secondsUntilNextWord) }}</span> sonra</span>
+                </div>
             </div>
         </div>
     @endif
@@ -633,7 +619,7 @@
     @endif
 
     {{-- Cümle Tamamlama (tekrar oyunu) --}}
-    @if ($isFinished && $wordOfTheDay && ! $isCatchUp)
+    @if ($isFinished && $wordOfTheDay)
         {{-- Kelime yeni bilindiyse: kutucuklar dönüp zıpladıktan 0,8 sn sonra sonuç kartına kayar, kartta 0,8 sn durur, sonra cümle belirir ve ona kayar --}}
         <div
             class="w-full max-w-md scroll-mt-24"
@@ -676,7 +662,7 @@
     @endif
 
     {{-- İstatistikler --}}
-    @if ($isFinished && $wordOfTheDay && ! $isCatchUp)
+    @if ($isFinished && $wordOfTheDay)
         <div class="mt-8 grid w-full max-w-md grid-cols-4 gap-2">
             @foreach ([
                 ['Oynanan', $this->stats['played'], 'book'],
@@ -690,41 +676,6 @@
                     <div class="text-[10px] font-medium uppercase tracking-wider text-zinc-400">{{ $label }}</div>
                 </div>
             @endforeach
-        </div>
-    @endif
-
-    {{-- Kaçırılan Günler: boşluk doldurma cevaplanınca ya da bir telafi oyunu bitince 0,8 sn sonra sayfa buraya kayar --}}
-    @if ($this->missedDays->isNotEmpty())
-        <div
-            class="mt-8 w-full max-w-md scroll-mt-24 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
-            data-missed-days
-            x-data="{ scrollHere() { setTimeout(() => this.$el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }), 800); } }"
-            x-on:sentence-answered.window="scrollHere()"
-            x-on:catch-up-finished.window="scrollHere()"
-        >
-            <div class="mb-1 font-bold text-zinc-900 dark:text-white"><span class="inline-flex items-center gap-1.5"><x-tourdle.pixel-icon name="clock" /> Kaçırdığın günler</span></div>
-            <p class="mb-4 text-xs text-zinc-500">Son {{ $this::CATCH_UP_DAYS }} günün kelimelerini puansız oynayabilirsin. Öğrendiğin her kelime defterine eklenir.</p>
-
-            <div class="space-y-2">
-                @foreach ($this->missedDays as $missedWord)
-                    <a
-                        href="{{ route('catch-up', $missedWord) }}"
-                        wire:navigate
-                        wire:key="missed-{{ $missedWord->id }}"
-                        class="group flex items-center gap-3 rounded-2xl bg-zinc-50 px-4 py-3 transition hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-sm dark:bg-zinc-800/60 dark:hover:bg-blue-950/50"
-                    >
-                        <div class="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-white text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700">
-                            <span class="text-base font-black leading-none text-zinc-900 dark:text-white">{{ $missedWord->publish_date->format('j') }}</span>
-                            <span class="text-[9px] font-semibold uppercase text-zinc-400">{{ $missedWord->publish_date->translatedFormat('M') }}</span>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ $missedWord->publish_date->translatedFormat('l') }}</div>
-                            <div class="text-xs text-zinc-500">{{ $missedWord->length }} harf @if ($missedWord->category) · <x-tourdle.pixel-icon :name="$missedWord->category->icon()" /> {{ $missedWord->category->value }} @endif</div>
-                        </div>
-                        <span class="shrink-0 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition group-hover:bg-blue-700">Oyna →</span>
-                    </a>
-                @endforeach
-            </div>
         </div>
     @endif
 

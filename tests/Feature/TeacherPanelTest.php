@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ReorderSchedule;
 use App\Enums\WordCategory;
 use App\Livewire\TeacherPanel;
 use App\Models\GameLog;
@@ -156,6 +157,28 @@ it('gives and takes back the teacher role from the command line', function () {
     $this->artisan('tourdle:teacher', ['student_no' => '000'])->assertFailed();
 });
 
+it('creates a teacher account with a one-time password from the command line', function () {
+    $this->artisan('tourdle:create-teacher', ['staff_no' => 'P1234', 'name_surname' => 'Ayşe Hoca'])
+        ->expectsOutputToContain('Ayşe Hoca için öğretmen hesabı açıldı.')
+        ->assertSuccessful();
+
+    $teacher = User::firstWhere('student_no', 'P1234');
+
+    expect($teacher->is_teacher)->toBeTrue()
+        ->and($teacher->department)->toBeNull();
+
+    $this->actingAs($teacher)->get(route('teacher.panel'))->assertOk();
+});
+
+it('does not create a teacher with a taken or malformed number', function () {
+    User::factory()->create(['student_no' => '251205021']);
+
+    $this->artisan('tourdle:create-teacher', ['staff_no' => '251205021', 'name_surname' => 'Ayşe Hoca'])->assertFailed();
+    $this->artisan('tourdle:create-teacher', ['staff_no' => 'P 12', 'name_surname' => 'Ayşe Hoca'])->assertFailed();
+
+    expect(User::count())->toBe(2);
+});
+
 it('shows this week\'s words on top of the calendar', function () {
     Word::factory()->today()->create(['word' => 'HOTEL']);
     Word::factory()->create(['word' => 'TOWEL', 'publish_date' => today()->addDays(6)]);
@@ -164,4 +187,71 @@ it('shows this week\'s words on top of the calendar', function () {
 
     expect(Livewire::test(TeacherPanel::class)->instance()->upcomingWeek->pluck('word')->all())
         ->toBe(['HOTEL', 'TOWEL']);
+});
+
+it('reorders the coming words by drag and drop and keeps their days', function () {
+    $today = Word::factory()->today()->create(['word' => 'HOTEL']);
+    $first = Word::factory()->create(['word' => 'TOWEL', 'publish_date' => today()->addDay()]);
+    $second = Word::factory()->create(['word' => 'BEACH', 'publish_date' => today()->addDays(2)]);
+    $third = Word::factory()->create(['word' => 'PILOT', 'publish_date' => today()->addDays(3)]);
+
+    Livewire::actingAs($this->teacher)->test(TeacherPanel::class)
+        ->assertSeeHtml('wire:sort="sortWord"')
+        ->assertSeeHtml('wire:sort:item="'.$third->id.'"')
+        ->assertDontSeeHtml('wire:sort:item="'.$today->id.'"')
+        ->call('sortWord', $third->id, 0);
+
+    expect($third->refresh()->publish_date->toDateString())->toBe(today()->addDay()->toDateString())
+        ->and($first->refresh()->publish_date->toDateString())->toBe(today()->addDays(2)->toDateString())
+        ->and($second->refresh()->publish_date->toDateString())->toBe(today()->addDays(3)->toDateString())
+        ->and($today->refresh()->publish_date->isToday())->toBeTrue();
+});
+
+it('does not move today\'s, past or played words', function () {
+    $today = Word::factory()->today()->create(['word' => 'HOTEL']);
+    $tomorrow = Word::factory()->create(['word' => 'TOWEL', 'publish_date' => today()->addDay()]);
+    $played = Word::factory()->create(['word' => 'BEACH', 'publish_date' => today()->addDays(2)]);
+    GameLog::factory()->for(User::factory())->for($played)->won()->create();
+
+    $component = Livewire::actingAs($this->teacher)->test(TeacherPanel::class);
+
+    $component->call('sortWord', $today->id, 1);
+    $component->call('sortWord', $played->id, 0);
+
+    expect($today->refresh()->publish_date->isToday())->toBeTrue()
+        ->and($tomorrow->refresh()->publish_date->toDateString())->toBe(today()->addDay()->toDateString())
+        ->and($played->refresh()->publish_date->toDateString())->toBe(today()->addDays(2)->toDateString());
+
+    expect(app(ReorderSchedule::class)->handle([$played->id, $tomorrow->id]))->toBeFalse();
+});
+
+it('keeps reordering for teachers', function () {
+    $tomorrow = Word::factory()->create(['word' => 'TOWEL', 'publish_date' => today()->addDay()]);
+
+    Livewire::actingAs(User::factory()->create())->test(TeacherPanel::class)->assertForbidden();
+
+    expect($tomorrow->refresh()->publish_date->toDateString())->toBe(today()->addDay()->toDateString());
+});
+
+it('lists the students who stopped playing', function () {
+    $word = Word::factory()->create(['publish_date' => today()->subDays(5)]);
+    $recentWord = Word::factory()->create(['publish_date' => today()->subDay()]);
+
+    $stopped = User::factory()->create(['name_surname' => 'Ara Veren', 'created_at' => today()->subDays(10)]);
+    GameLog::factory()->for($stopped)->for($word)->won(today()->subDays(5))->create();
+    User::factory()->create(['name_surname' => 'Hiç Başlamayan', 'created_at' => today()->subDays(10)]);
+    $active = User::factory()->create(['name_surname' => 'Düzenli Oyuncu', 'created_at' => today()->subDays(10)]);
+    GameLog::factory()->for($active)->for($recentWord)->won(today()->subDay())->create();
+    User::factory()->create(['name_surname' => 'Yeni Kayıt', 'created_at' => today()]);
+    User::factory()->showcase()->create(['name_surname' => 'Demo Kişi', 'created_at' => today()->subDays(10)]);
+
+    $component = Livewire::actingAs($this->teacher)->test(TeacherPanel::class)
+        ->assertSee('Risk altındaki öğrenciler')
+        ->assertSeeInOrder(['Hiç Başlamayan', 'Ara Veren'])
+        ->assertSee('Hiç oynamadı')
+        ->assertDontSee('Düzenli Oyuncu')
+        ->assertDontSee('Yeni Kayıt')
+        ->assertDontSee('Demo Kişi');
+
+    expect($component->instance()->inactiveStudents['count'])->toBe(2);
 });

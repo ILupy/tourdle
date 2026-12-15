@@ -3,6 +3,8 @@
 namespace App\Livewire\Auth;
 
 use App\Concerns\PasswordValidationRules;
+use App\Enums\ActivityEvent;
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +66,7 @@ class ResetPasswordWithCode extends Component
         DB::transaction(function () use ($user, $resetCode): void {
             $user->forceFill(['password' => $this->password])->save();
             $resetCode->update(['used_at' => now()]);
+            ActivityLog::record(ActivityEvent::PasswordResetWithCode, "{$user->name_surname} ({$user->student_no}) şifresini kodla yeniledi.", $user, actor: $user);
         });
 
         RateLimiter::clear($throttleKey);

@@ -4,7 +4,10 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\ActivityEvent;
+use App\Models\ActivityLog;
 use App\Models\User;
+use Closure;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -32,6 +35,18 @@ class CreateNewUser implements CreatesNewUsers
     public const HONEYPOT_FIELD = 'website';
 
     /**
+     * ÇOMÜ student numbers have 9 digits and start with the two-digit
+     * entry year (251205021 → 2025). Teachers are created with a command.
+     */
+    public const STUDENT_NO_DIGITS = 9;
+
+    /**
+     * How many years after entering a student may still be studying
+     * (two-year programmes plus the extra terms the regulations allow).
+     */
+    public const MAX_YEARS_SINCE_ENTRY = 6;
+
+    /**
      * Validate and create a newly registered user.
      *
      * @param  array<string, string>  $input
@@ -56,8 +71,11 @@ class CreateNewUser implements CreatesNewUsers
             throw ValidationException::withMessages(['student_no' => 'Kayıt tamamlanamadı, lütfen sayfayı yenileyip tekrar dene.']);
         }
 
+        $rules = $this->profileRules();
+        $rules['student_no'] = ['bail', ...$rules['student_no'], $this->comuStudentNumber(...)];
+
         Validator::make($input, [
-            ...$this->profileRules(),
+            ...$rules,
             'password' => $this->passwordRules(),
         ])->validate();
 
@@ -70,6 +88,35 @@ class CreateNewUser implements CreatesNewUsers
 
         RateLimiter::hit($accountKey, self::ACCOUNT_WINDOW_SECONDS);
 
+        ActivityLog::record(
+            ActivityEvent::AccountRegistered,
+            "{$user->name_surname} ({$user->student_no}) kayıt oldu".($user->department ? " · {$user->department->value}" : '').'.',
+            $user,
+            actor: $user,
+        );
+
         return $user;
+    }
+
+    /**
+     * Only accept numbers shaped like a ÇOMÜ student number: 9 digits
+     * whose first two are a recent entry year.
+     *
+     * @param  Closure(string): void  $fail
+     */
+    protected function comuStudentNumber(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! preg_match('/^\d{'.self::STUDENT_NO_DIGITS.'}$/', (string) $value)) {
+            $fail('Öğrenci numarası '.self::STUDENT_NO_DIGITS.' haneli olmalı (ör. 251205001).');
+
+            return;
+        }
+
+        $entryYear = 2000 + (int) substr((string) $value, 0, 2);
+        $currentYear = now()->year;
+
+        if ($entryYear > $currentYear || $entryYear < $currentYear - self::MAX_YEARS_SINCE_ENTRY) {
+            $fail('Bu bir ÇOMÜ öğrenci numarası gibi görünmüyor: ilk iki hane giriş yılın olmalı (2025 girişliysen 25 ile başlar).');
+        }
     }
 }

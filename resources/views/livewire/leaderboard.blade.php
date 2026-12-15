@@ -32,10 +32,35 @@
                 <flux:subheading>Sıralama <x-tourdle.pixel-icon name="star" /> puana göre. Karakterini Market'ten seçebilirsin!</flux:subheading>
                 @if (auth()->user()->is_teacher)
                     <p class="mt-1 text-xs text-zinc-400">Öğretmen hesapları sıralamaya dahil değildir.</p>
+                @elseif (auth()->user()->is_showcase)
+                    <p class="mt-1 text-xs text-zinc-400">Demo hesaplar sıralamaya dahil değildir.</p>
                 @elseif (! auth()->user()->isRanked())
                     <p class="mt-1 text-xs text-zinc-400">Sıralamada görünmüyorsun. Admin Paneli'nden kendini ekleyebilirsin.</p>
                 @endif
             </div>
+
+            {{-- Dönem: tüm zamanlar, bu ay, bu hafta --}}
+            <div class="grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800" data-leaderboard-periods>
+                @foreach (\App\Enums\LeaderboardPeriod::cases() as $periodOption)
+                    <button
+                        type="button"
+                        wire:click="$set('period', '{{ $periodOption->value }}')"
+                        wire:key="period-{{ $periodOption->value }}"
+                        @class([
+                            'rounded-lg px-2 py-1.5 text-xs font-semibold transition',
+                            'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' => $this->rankingPeriod() === $periodOption,
+                            'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white' => $this->rankingPeriod() !== $periodOption,
+                        ])
+                    >{{ $periodOption->label() }}</button>
+                @endforeach
+            </div>
+            @if ($periodRange = $this->rankingPeriod()->range())
+                <p class="-mt-3 text-center text-[11px] text-zinc-400">{{ $periodRange[0]->translatedFormat('j F') }} – {{ $periodRange[1]->translatedFormat('j F') }} arasında kazanılan puanlar</p>
+            @endif
+
+            @if ($podium->isEmpty())
+                <p class="rounded-2xl bg-zinc-50 p-6 text-center text-sm text-zinc-500 dark:bg-zinc-800/60">Bu dönemde henüz puan kazanan yok. İlk sen ol!</p>
+            @endif
 
             {{-- Kürsü --}}
             @if ($podium->isNotEmpty())
@@ -61,7 +86,7 @@
                                 @endif
 
                                 <div @class(['mt-1 w-full truncate text-xs font-bold', 'text-[#FFCC00]' => $user->id === auth()->id(), 'text-white' => $user->id !== auth()->id()])>{{ $user->name_surname }}</div>
-                                <div class="text-[11px] font-semibold text-blue-100/80 tabular-nums"><x-tourdle.pixel-icon name="star" /> {{ $user->total_points }}</div>
+                                <div class="text-[11px] font-semibold text-blue-100/80 tabular-nums"><x-tourdle.pixel-icon name="star" /> {{ $user->ranking_points }}</div>
 
                                 <div class="mt-2 flex w-full {{ $podiumStyles[$index]['column'] }} flex-col items-center justify-start rounded-t-xl bg-gradient-to-b pt-1.5 shadow-inner">
                                     <x-tourdle.pixel-icon :name="$podiumStyles[$index]['medal']" :inline="false" />
@@ -90,7 +115,7 @@
                                 <div class="truncate text-sm font-semibold dark:text-white">{{ $user->name_surname }}</div>
                                 <div class="truncate text-[11px] text-zinc-500">{{ $user->department?->value ?? '—' }}</div>
                             </div>
-                            <span class="text-sm font-black tabular-nums text-[#003366] dark:text-[#FFCC00]"><x-tourdle.pixel-icon name="star" /> {{ $user->total_points }}</span>
+                            <span class="text-sm font-black tabular-nums text-[#003366] dark:text-[#FFCC00]"><x-tourdle.pixel-icon name="star" /> {{ $user->ranking_points }}</span>
                         </div>
                     @endforeach
 
@@ -101,7 +126,7 @@
                                 <x-tourdle.pixel-avatar :character="auth()->user()->character()" :size="32" />
                             </div>
                             <div class="flex-1 text-sm font-semibold dark:text-white">Sen</div>
-                            <span class="text-sm font-black tabular-nums text-[#003366] dark:text-[#FFCC00]"><x-tourdle.pixel-icon name="star" /> {{ auth()->user()->total_points }}</span>
+                            <span class="text-sm font-black tabular-nums text-[#003366] dark:text-[#FFCC00]"><x-tourdle.pixel-icon name="star" /> {{ $this->currentUserPoints }}</span>
                         </div>
                     @endif
                 </div>

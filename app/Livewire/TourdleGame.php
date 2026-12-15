@@ -3,14 +3,15 @@
 namespace App\Livewire;
 
 use App\Actions\EvaluateGuess;
+use App\Enums\ActivityEvent;
 use App\Enums\GameStatus;
 use App\Enums\LetterStatus;
 use App\Enums\WordCategory;
+use App\Models\ActivityLog;
 use App\Models\GameLog;
 use App\Models\Word;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -43,11 +44,6 @@ class TourdleGame extends Component
      * Shells (and points) taken from the reward of a game where Tordi helped.
      */
     public const TORDI_COST = 10;
-
-    /**
-     * Missed words of this many past days can be played later (without shells).
-     */
-    public const CATCH_UP_DAYS = 3;
 
     /**
      * From this hour on, a player who has not played today is reminded that
@@ -110,23 +106,12 @@ class TourdleGame extends Component
     #[Locked]
     public array $revealedPositions = [];
 
-    /**
-     * True when a missed day is played later: no shells, no streak.
-     */
-    #[Locked]
-    public bool $isCatchUp = false;
-
-    public function mount(?Word $word = null): void
+    public function mount(): void
     {
-        if ($word?->exists) {
-            abort_unless($this->canCatchUp($word), 404);
-
-            $this->isCatchUp = true;
-        }
-
-        $this->wordOfTheDay = $this->isCatchUp ? $word : Word::whereDate('publish_date', today())->first();
+        $this->wordOfTheDay = Word::whereDate('publish_date', today())->first();
 
         if (! $this->wordOfTheDay) {
+            ActivityLog::recordOncePerDay(ActivityEvent::NoWordToday, 'Bugün ('.today()->translatedFormat('j F Y').') için kelime yok: öğrenciler oynayamıyor. İlk fark eden: '.Auth::user()->name_surname.'.');
             $this->message = 'Bugünün kelimesi yolda, lütfen beklemede kal!';
             $this->isFinished = true;
 
@@ -185,7 +170,7 @@ class TourdleGame extends Component
 
             if ($guess === $this->wordOfTheDay->word) {
                 $gameLog->status = GameStatus::Won;
-                $gameLog->shells_earned = $this->isCatchUp ? 0 : self::shellsFor(count($guesses), $gameLog->tordi_used);
+                $gameLog->shells_earned = self::shellsFor(count($guesses), $gameLog->tordi_used);
                 Auth::user()->earnShells($gameLog->shells_earned);
             } elseif (count($guesses) >= self::MAX_ATTEMPTS) {
                 $gameLog->status = GameStatus::Lost;
@@ -202,14 +187,9 @@ class TourdleGame extends Component
         $this->revealRowIndex = count($this->guesses) - 1;
 
         if ($this->isFinished) {
-            unset($this->stats, $this->missedDays);
-            $this->revealSentenceAfterWin = ! $this->isCatchUp && $this->status === GameStatus::Won->value;
+            unset($this->stats);
+            $this->revealSentenceAfterWin = $this->status === GameStatus::Won->value;
             $this->dispatch('game-finished');
-
-            // A finished missed day: the page scrolls back to the remaining missed days.
-            if ($this->isCatchUp) {
-                $this->dispatch('catch-up-finished');
-            }
         } else {
             // A new row opened: the page follows the keyboard down.
             $this->dispatch('guess-added');
@@ -359,9 +339,8 @@ class TourdleGame extends Component
 
         $score = $this->status === GameStatus::Won->value ? count($this->guesses) : 'X';
         $tordi = $this->tordiUsed ? ' · Tordi yardımıyla' : '';
-        $catchUp = $this->isCatchUp ? ' (telafi)' : '';
 
-        return "Tourdle {$this->wordOfTheDay->publish_date->format('d.m.Y')}{$catchUp} · {$score}/".self::MAX_ATTEMPTS.$tordi
+        return "Tourdle {$this->wordOfTheDay->publish_date->format('d.m.Y')} · {$score}/".self::MAX_ATTEMPTS.$tordi
             ."\n\n".$this->resultGrid
             ."\n\n".rtrim(config('app.url'), '/');
     }
@@ -418,7 +397,7 @@ class TourdleGame extends Component
     #[Computed]
     public function classResults(): ?array
     {
-        if (! $this->isFinished || $this->isCatchUp || ! $this->wordOfTheDay) {
+        if (! $this->isFinished || ! $this->wordOfTheDay) {
             return null;
         }
 
@@ -467,7 +446,7 @@ class TourdleGame extends Component
         $icon = fn (string $name): string => asset($name === 'tordi' ? 'images/pixel/characters/tordi.png' : "images/pixel/icons/{$name}.png");
         $chips = [];
 
-        if ($won && ! $this->isCatchUp) {
+        if ($won) {
             $chips[] = ['text' => "+{$this->shellsEarned} Shells", 'icon' => $icon('shell'), 'primary' => true];
             $chips[] = ['text' => "+{$this->shellsEarned} puan", 'icon' => $icon('star'), 'primary' => false];
         }
@@ -476,7 +455,7 @@ class TourdleGame extends Component
             $chips[] = ['text' => 'Tordi -'.self::TORDI_COST, 'icon' => $icon('tordi'), 'primary' => false];
         }
 
-        if (! $this->isCatchUp && $this->stats['streak'] > 0) {
+        if ($this->stats['streak'] > 0) {
             $chips[] = ['text' => $this->stats['streak'].' gün seri', 'icon' => $icon('fire'), 'primary' => false];
         }
 
@@ -484,7 +463,7 @@ class TourdleGame extends Component
 
         return [
             'avatar' => asset('images/pixel/'.Auth::user()->character()->pixelPath().'.png'),
-            'meta' => ($won ? count($this->guesses) : 'X').'/'.self::MAX_ATTEMPTS.' · '.$this->wordOfTheDay->publish_date->translatedFormat('j F').($this->isCatchUp ? ' · telafi' : ''),
+            'meta' => ($won ? count($this->guesses) : 'X').'/'.self::MAX_ATTEMPTS.' · '.$this->wordOfTheDay->publish_date->translatedFormat('j F'),
             'title' => $this->resultTitle,
             'subtitle' => $this->message,
             'chips' => $chips,
@@ -561,7 +540,7 @@ class TourdleGame extends Component
     #[Computed]
     public function streakAtRisk(): int
     {
-        if ($this->isCatchUp || $this->isFinished || ! $this->wordOfTheDay || now()->hour < self::STREAK_WARNING_HOUR) {
+        if ($this->isFinished || ! $this->wordOfTheDay || now()->hour < self::STREAK_WARNING_HOUR) {
             return 0;
         }
 
@@ -619,7 +598,7 @@ class TourdleGame extends Component
     {
         $gameLog = GameLog::createOrFirst(
             ['user_id' => Auth::id(), 'word_id' => $this->wordOfTheDay->id],
-            ['game_date' => today(), 'is_catch_up' => $this->isCatchUp],
+            ['game_date' => today()],
         );
 
         return GameLog::whereKey($gameLog->getKey())->lockForUpdate()->firstOrFail();
@@ -659,31 +638,11 @@ class TourdleGame extends Component
         unset($this->rows, $this->keyboardStatuses, $this->wordCard, $this->resultGrid, $this->shareText, $this->resultTitle, $this->classResults, $this->shareCardData);
 
         $this->message = match ($gameLog->status) {
-            GameStatus::Won => $gameLog->is_catch_up
-                ? "Telafi tamam! {$gameLog->attempts}. denemede buldun. Kelime defterine eklendi."
-                : "Tebrikler! {$gameLog->attempts}. denemede buldun ve {$gameLog->shells_earned} Shells kazandın."
+            GameStatus::Won => "Tebrikler! {$gameLog->attempts}. denemede buldun ve {$gameLog->shells_earned} Shells kazandın."
                     .($gameLog->tordi_used ? ' (Tordi yardımı: -'.self::TORDI_COST.')' : ''),
             GameStatus::Lost => "Maalesef olmadı. Doğru kelime: {$this->wordOfTheDay->word}",
             GameStatus::InProgress => '',
         };
-    }
-
-    /**
-     * Get the words of the last days the player missed (or did not finish
-     * as a catch-up yet). The words themselves are not shown, only the days.
-     *
-     * @return Collection<int, Word>
-     */
-    #[Computed]
-    public function missedDays(): Collection
-    {
-        return Word::whereBetween('publish_date', [today()->subDays(self::CATCH_UP_DAYS), today()->subDay()->endOfDay()])
-            ->when($this->isCatchUp, fn ($query) => $query->whereKeyNot($this->wordOfTheDay->id))
-            ->whereDoesntHave('gameLogs', fn ($query) => $query
-                ->where('user_id', Auth::id())
-                ->where(fn ($query) => $query->where('is_catch_up', false)->orWhere('status', '!=', GameStatus::InProgress)))
-            ->orderByDesc('publish_date')
-            ->get(['id', 'publish_date', 'length', 'category']);
     }
 
     /**
@@ -692,7 +651,7 @@ class TourdleGame extends Component
      */
     protected function dayHasChanged(): bool
     {
-        if ($this->isCatchUp || $this->wordOfTheDay->publish_date->isToday()) {
+        if ($this->wordOfTheDay->publish_date->isToday()) {
             return false;
         }
 
@@ -702,22 +661,9 @@ class TourdleGame extends Component
         return true;
     }
 
-    /**
-     * Determine if the player may still play the given missed word.
-     */
-    protected function canCatchUp(Word $word): bool
-    {
-        $isRecentPastWord = $word->publish_date->lt(today())
-            && $word->publish_date->gte(today()->subDays(self::CATCH_UP_DAYS));
-
-        $gameLog = GameLog::where('user_id', Auth::id())->where('word_id', $word->id)->first();
-
-        return $isRecentPastWord && (! $gameLog || $gameLog->is_catch_up);
-    }
-
     public function render(): View
     {
         return view('livewire.tourdle-game')
-            ->title($this->isCatchUp ? 'Kaçırılan gün · '.$this->wordOfTheDay->publish_date->translatedFormat('j F') : 'Günün Kelimesi');
+            ->title('Günün Kelimesi');
     }
 }

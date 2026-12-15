@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -24,7 +25,7 @@ class MakeTeacher extends Command
             return self::FAILURE;
         }
 
-        $user->forceFill(['is_teacher' => ! $this->option('remove')])->save();
+        $user->changeRole(Role::Teacher, ! $this->option('remove'));
 
         $this->components->info($user->is_teacher
             ? "{$user->name_surname} artık öğretmen panelini kullanabilir."

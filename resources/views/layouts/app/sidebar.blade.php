@@ -28,10 +28,19 @@
                         <flux:sidebar.item icon="users" :href="route('teacher.students')" :current="request()->routeIs('teacher.students*')" wire:navigate>
                             Öğrenciler
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="calendar-days" :href="route('teacher.tracking')" :current="request()->routeIs('teacher.tracking')" wire:navigate>
+                            Kelime Takibi
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="trophy" :href="route('teacher.leaderboard')" :current="request()->routeIs('teacher.leaderboard')" wire:navigate>
+                            Liderlik Tablosu
+                        </flux:sidebar.item>
                     @endcan
                     @can('admin')
                         <flux:sidebar.item icon="wrench-screwdriver" :href="route('admin')" :current="request()->routeIs('admin')" wire:navigate>
                             Admin Paneli
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="clipboard-document-list" :href="route('admin.logs')" :current="request()->routeIs('admin.logs')" wire:navigate>
+                            Log
                         </flux:sidebar.item>
                     @endcan
                 </flux:sidebar.group>

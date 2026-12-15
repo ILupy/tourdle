@@ -24,11 +24,11 @@ it('runs no scheduled job at midnight', function () {
 });
 
 it('still prunes old reset codes and login records every hour', function () {
-    $this->travelTo(today()->setTime(3, 17));
+    $this->travelTo(today()->setTime(3, 15));
 
     $prune = collect(app(Schedule::class)->events())
         ->first(fn (Event $event): bool => str_contains($event->command, 'model:prune'));
 
     expect($prune->isDue(app()))->toBeTrue()
-        ->and($prune->expression)->toBe('17 * * * *');
+        ->and($prune->expression)->toBe('15 * * * *');
 });

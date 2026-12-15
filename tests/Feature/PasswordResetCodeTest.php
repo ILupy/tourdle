@@ -6,6 +6,8 @@ use App\Livewire\PasswordRequests;
 use App\Livewire\TeacherPanel;
 use App\Models\PasswordResetCode;
 use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
@@ -210,7 +212,7 @@ it('keeps the code encrypted and shows it to teachers only after a click', funct
     $resetCode = PasswordResetCode::sole();
     $this->actingAs($this->teacher);
 
-    expect(\Illuminate\Support\Facades\DB::table('password_reset_codes')->value('code'))->not->toContain($code);
+    expect(DB::table('password_reset_codes')->value('code'))->not->toContain($code);
 
     $component = Livewire::test(PasswordRequests::class)
         ->assertSee('••••••')
@@ -247,18 +249,18 @@ it('hides and prunes codes older than 24 hours but keeps pending requests', func
     expect(PasswordResetCode::pluck('id')->all())->toBe([$pending->id]);
 });
 
-it('schedules the pruning every hour (at :17, away from midnight)', function () {
-    $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+it('schedules the pruning every hour (at :15, away from midnight)', function () {
+    $events = collect(app(Schedule::class)->events())
         ->filter(fn ($event) => str_contains($event->command, 'model:prune'));
 
     expect($events)->toHaveCount(1)
-        ->and($events->first()->expression)->toBe('17 * * * *');
+        ->and($events->first()->expression)->toBe('15 * * * *');
 });
 
 it('explains codes issued before codes were kept and offers a new one', function () {
     issueCodeFor($this->student, $this->teacher);
     $resetCode = PasswordResetCode::sole();
-    \Illuminate\Support\Facades\DB::table('password_reset_codes')->update(['code' => null]);
+    DB::table('password_reset_codes')->update(['code' => null]);
     $this->actingAs($this->teacher);
 
     $component = Livewire::test(PasswordRequests::class)

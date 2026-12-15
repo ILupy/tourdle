@@ -39,6 +39,37 @@
         <x-tourdle.stat-card icon="speech" label="Cümle başarısı" :value="'%'.$this->overview['sentenceRate']" />
     </div>
 
+    {{-- Risk altındaki öğrenciler: son günlerde hiç oynamayanlar --}}
+    @if ($this->inactiveStudents['count'] > 0)
+        <section class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800" data-inactive-students>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="flex items-center gap-2 font-bold text-zinc-900 dark:text-white"><x-tourdle.pixel-icon name="alert" /> Risk altındaki öğrenciler <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">{{ $this->inactiveStudents['count'] }}</span></h2>
+                    <p class="mt-1 text-xs text-zinc-500">Son {{ $this::INACTIVE_DAYS }} gündür (bugün dahil) hiç oynamayanlar. Hiç oynamamış ya da en uzun süredir ara verenler üstte.</p>
+                </div>
+                <a href="{{ route('teacher.tracking') }}" wire:navigate class="text-sm font-semibold text-[#003366] hover:underline dark:text-[#FFCC00]">Kelime takibinde gör →</a>
+            </div>
+
+            <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($this->inactiveStudents['students'] as $inactiveStudent)
+                    <a href="{{ route('teacher.students.show', $inactiveStudent) }}" wire:navigate wire:key="inactive-{{ $inactiveStudent->id }}" class="flex items-center gap-3 rounded-2xl bg-zinc-50 px-3 py-2.5 transition hover:bg-amber-50 dark:bg-zinc-800/60 dark:hover:bg-amber-950/40">
+                        <x-tourdle.pixel-avatar :character="$inactiveStudent->character()" :size="32" />
+                        <div class="min-w-0 flex-1">
+                            <div class="truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ $inactiveStudent->name_surname }}</div>
+                            <div class="truncate text-xs text-zinc-500">
+                                {{ $inactiveStudent->last_played_on ? 'Son oyun: '.\Illuminate\Support\Carbon::parse($inactiveStudent->last_played_on)->translatedFormat('j M') . ' ('.(int) \Illuminate\Support\Carbon::parse($inactiveStudent->last_played_on)->diffInDays(today()).' gün önce)' : 'Hiç oynamadı' }}
+                            </div>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+
+            @if ($this->inactiveStudents['count'] > $this::INACTIVE_LIST_LIMIT)
+                <p class="mt-3 text-xs text-zinc-500">ve {{ $this->inactiveStudents['count'] - $this::INACTIVE_LIST_LIMIT }} öğrenci daha.</p>
+            @endif
+        </section>
+    @endif
+
     {{-- Sekmeler --}}
     <div class="inline-flex max-w-full overflow-x-auto rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
         @foreach (['calendar' => ['calendar', 'Kelime Takvimi'], 'sentences' => ['speech', 'Cümleler'], 'passwords' => ['key', 'Şifre Talepleri'], 'stats' => ['chart', 'İstatistikler']] as $key => [$tabIcon, $label])
@@ -93,7 +124,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4 dark:border-zinc-800">
                 <div>
                     <h2 class="font-bold text-zinc-900 dark:text-white">{{ $showPast ? 'Geçmiş kelimeler' : 'Takvim' }}</h2>
-                    <p class="text-xs text-zinc-500">{{ $showPast ? 'Yeniden eskiye' : 'Bugün ve sonraki günler' }}</p>
+                    <p class="text-xs text-zinc-500">{{ $showPast ? 'Yeniden eskiye' : 'Bugün ve sonraki günler · sırayı değiştirmek için satırın başındaki tutamaçtan sürükle' }}</p>
                 </div>
                 <flux:switch wire:model.live="showPast" label="Geçmişi göster" align="left" />
             </div>
@@ -109,35 +140,50 @@
                         <flux:table.column></flux:table.column>
                     </flux:table.columns>
 
-                    <flux:table.rows>
-                        @foreach ($this->calendar as $calendarWord)
-                            <flux:table.row :key="$calendarWord->id">
-                                <flux:table.cell class="whitespace-nowrap">
-                                    <div class="font-medium text-zinc-800 dark:text-zinc-200">{{ $calendarWord->publish_date->translatedFormat('j M') }}</div>
-                                    <div class="text-xs text-zinc-400">{{ $calendarWord->publish_date->isToday() ? 'Bugün' : $calendarWord->publish_date->translatedFormat('l') }}</div>
-                                </flux:table.cell>
-                                <flux:table.cell variant="strong">
-                                    <div class="tracking-wider">{{ $calendarWord->word }}</div>
-                                    <div class="text-xs font-normal text-zinc-500">{{ $calendarWord->translation }}</div>
-                                </flux:table.cell>
-                                <flux:table.cell class="hidden md:table-cell">
-                                    @if ($calendarWord->category)
-                                        <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $calendarWord->category->badgeClasses() }}"><x-tourdle.pixel-icon :name="$calendarWord->category->icon()" /> {{ $calendarWord->category->value }}</span>
-                                    @endif
-                                </flux:table.cell>
-                                <flux:table.cell class="hidden max-w-xs truncate lg:table-cell">{{ $calendarWord->hint }}</flux:table.cell>
-                                <flux:table.cell>
-                                    <span class="inline-flex min-w-8 justify-center rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-bold tabular-nums dark:bg-zinc-800">{{ $calendarWord->plays_count }}</span>
-                                </flux:table.cell>
-                                <flux:table.cell class="whitespace-nowrap text-end">
-                                    <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $calendarWord->id }})" aria-label="Düzenle" />
-                                    @if ($calendarWord->plays_count === 0)
-                                        <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $calendarWord->id }})" wire:confirm="{{ $calendarWord->word }} silinsin mi? Sonraki kelimeler birer gün öne kayarak boşluğu dolduracak." aria-label="Sil" />
-                                    @endif
-                                </flux:table.cell>
-                            </flux:table.row>
-                        @endforeach
-                    </flux:table.rows>
+                    @php
+                        // Bugünden sonraki, oynanmamış kelimeler sürüklenerek yer değiştirir; diğerleri sabit kalır.
+                        [$movableWords, $fixedWords] = $this->calendar->getCollection()->partition(fn ($word) => ! $showPast && $word->isMovable());
+                    @endphp
+
+                    @foreach ([[$fixedWords, false], [$movableWords, true]] as [$calendarWords, $sortable])
+                        @continue($calendarWords->isEmpty())
+                        <flux:table.rows :wire:sort="$sortable ? 'sortWord' : null">
+                            @foreach ($calendarWords as $calendarWord)
+                                <flux:table.row :key="$calendarWord->id" :wire:sort:item="$sortable ? $calendarWord->id : null">
+                                    <flux:table.cell class="whitespace-nowrap">
+                                        <div class="flex items-center gap-2">
+                                            @if ($sortable)
+                                                <span wire:sort:handle class="cursor-grab touch-none text-zinc-300 hover:text-zinc-500 active:cursor-grabbing dark:text-zinc-600 dark:hover:text-zinc-400" title="Sürükleyerek sırasını değiştir"><flux:icon.bars-3 variant="micro" /></span>
+                                            @endif
+                                            <div>
+                                                <div class="font-medium text-zinc-800 dark:text-zinc-200">{{ $calendarWord->publish_date->translatedFormat('j M') }}</div>
+                                                <div class="text-xs text-zinc-400">{{ $calendarWord->publish_date->isToday() ? 'Bugün' : $calendarWord->publish_date->translatedFormat('l') }}</div>
+                                            </div>
+                                        </div>
+                                    </flux:table.cell>
+                                    <flux:table.cell variant="strong">
+                                        <div class="tracking-wider">{{ $calendarWord->word }}</div>
+                                        <div class="text-xs font-normal text-zinc-500">{{ $calendarWord->translation }}</div>
+                                    </flux:table.cell>
+                                    <flux:table.cell class="hidden md:table-cell">
+                                        @if ($calendarWord->category)
+                                            <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $calendarWord->category->badgeClasses() }}"><x-tourdle.pixel-icon :name="$calendarWord->category->icon()" /> {{ $calendarWord->category->value }}</span>
+                                        @endif
+                                    </flux:table.cell>
+                                    <flux:table.cell class="hidden max-w-xs truncate lg:table-cell">{{ $calendarWord->hint }}</flux:table.cell>
+                                    <flux:table.cell>
+                                        <span class="inline-flex min-w-8 justify-center rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-bold tabular-nums dark:bg-zinc-800">{{ $calendarWord->plays_count }}</span>
+                                    </flux:table.cell>
+                                    <flux:table.cell class="whitespace-nowrap text-end">
+                                        <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $calendarWord->id }})" aria-label="Düzenle" />
+                                        @if ($calendarWord->plays_count === 0)
+                                            <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $calendarWord->id }})" wire:confirm="{{ $calendarWord->word }} silinsin mi? Sonraki kelimeler birer gün öne kayarak boşluğu dolduracak." aria-label="Sil" />
+                                        @endif
+                                    </flux:table.cell>
+                                </flux:table.row>
+                            @endforeach
+                        </flux:table.rows>
+                    @endforeach
                 </flux:table>
             </div>
         </div>

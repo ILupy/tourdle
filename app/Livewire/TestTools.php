@@ -4,7 +4,9 @@ namespace App\Livewire;
 
 use App\Actions\ResetTodayGame;
 use App\Actions\SwapTodayWord;
+use App\Enums\ActivityEvent;
 use App\Enums\Character;
+use App\Models\ActivityLog;
 use App\Models\GameLog;
 use App\Models\GiftBox;
 use App\Models\Word;
@@ -73,7 +75,7 @@ class TestTools extends Component
 
         $resetTodayGame->handle(Auth::user());
 
-        $this->done('Bugünkü oyunun sıfırlandı.');
+        $this->done('Bugünkü oyunun sıfırlandı.', ActivityEvent::TodayGameReset);
     }
 
     /**
@@ -86,13 +88,13 @@ class TestTools extends Component
 
         $this->forgetUnfinishedTodayGame($resetTodayGame);
 
-        if (! $swapTodayWord->handle()) {
+        if (! $newWord = $swapTodayWord->handle()) {
             Flux::toast(variant: 'danger', text: 'Değiştirilecek başka kelime kalmadı.');
 
             return;
         }
 
-        $this->done('Günün kelimesi rastgele değiştirildi.');
+        $this->done('Günün kelimesi rastgele değiştirildi.', ActivityEvent::TodayWordSwapped, "Günün kelimesi test aracıyla rastgele {$newWord->word} yapıldı.");
     }
 
     /**
@@ -107,7 +109,7 @@ class TestTools extends Component
         $this->forgetUnfinishedTodayGame($resetTodayGame);
         $swapTodayWord->handle($word);
 
-        $this->done('Seçilen kelime bugüne alındı.');
+        $this->done('Seçilen kelime bugüne alındı.', ActivityEvent::TodayWordSwapped, "Günün kelimesi test aracıyla {$word->word} yapıldı.");
     }
 
     // ----- Hediye kutusu -----
@@ -212,10 +214,13 @@ class TestTools extends Component
     }
 
     /**
-     * Stay on the admin panel: refresh the panel and confirm with a toast.
+     * Stay on the admin panel: refresh the panel, write the change to the
+     * log and confirm with a toast.
      */
-    protected function done(string $message): void
+    protected function done(string $message, ActivityEvent $event = ActivityEvent::TestToolUsed, ?string $logDescription = null): void
     {
+        ActivityLog::record($event, $logDescription ?? 'Test aracı: '.$message);
+
         unset($this->todayWord, $this->swappableWords, $this->todayGiftBox);
         $this->reset('chosenWordId');
         $this->dispatch('shells-updated');
