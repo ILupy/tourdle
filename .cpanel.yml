@@ -3,13 +3,13 @@
 # Repo klonu: /home/tourdlec/repositories/tourdle  ->  canlı uygulama: /home/tourdlec/tourdle
 # Deploy ortamında sadece PHP 8.2 var: burada sadece kod kopyalanır, composer / migrate /
 # optimize adımlarını her dakika çalışan cron (deploy/post-deploy.sh) PHP 8.4+ ile yapar.
-# .env, storage/ ve vendor/ canlıda kalır. Çıktılar ~/deploy.log dosyasına yazılır.
+# .env, storage/, vendor/ ve public/.htaccess (cPanel PHP sürüm satırı) canlıda kalır. Çıktılar ~/deploy.log dosyasına yazılır.
 # Not: YAML yüzünden komutlarda "iki nokta + boşluk" kullanma.
 deployment:
   tasks:
     - export APP=/home/tourdlec/tourdle
     - export LOG=/home/tourdlec/deploy.log
     - echo "===== $(date '+%F %T') deploy $(git rev-parse --short HEAD)" >> $LOG
-    - tar -cf - --exclude=./.git --exclude=./.cpanel.yml --exclude=./.env --exclude=./storage --exclude=./vendor --exclude=./node_modules --exclude=./bootstrap/cache --exclude=./public/storage --exclude=./public/hot . | (cd $APP && tar -xf -) >> $LOG 2>&1
+    - tar -cf - --exclude=./.git --exclude=./.cpanel.yml --exclude=./.env --exclude=./storage --exclude=./vendor --exclude=./node_modules --exclude=./bootstrap/cache --exclude=./public/storage --exclude=./public/hot --exclude=./public/.htaccess . | (cd $APP && tar -xf -) >> $LOG 2>&1
     - git rev-parse --short HEAD > $APP/storage/deploy-pending
     - echo "kopyalama tamam, composer + migrate en geç 1 dakika içinde cron ile" >> $LOG
