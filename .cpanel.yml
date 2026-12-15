@@ -7,9 +7,12 @@ deployment:
     - export APP=/home/tourdlec/tourdle
     - export LOG=/home/tourdlec/deploy.log
     - echo "===== $(date '+%F %T') deploy $(git rev-parse --short HEAD)" >> $LOG
-    - /bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='.env' --exclude='storage/' --exclude='vendor/' --exclude='node_modules/' --exclude='bootstrap/cache/' --exclude='public/storage' --exclude='public/hot' ./ $APP/ >> $LOG 2>&1
-    - cd $APP && /usr/local/bin/php -v >> $LOG 2>&1
-    - cd $APP && /usr/local/bin/php /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --no-interaction >> $LOG 2>&1
-    - cd $APP && /usr/local/bin/php artisan migrate --force >> $LOG 2>&1
-    - cd $APP && /usr/local/bin/php artisan optimize >> $LOG 2>&1
+    - (echo "php: $(command -v php)"; echo "composer: $(command -v composer)"; ls -l /opt/cpanel/composer/bin/composer) >> $LOG 2>&1 || true
+    - tar -cf - --exclude=./.git --exclude=./.cpanel.yml --exclude=./.env --exclude=./storage --exclude=./vendor --exclude=./node_modules --exclude=./bootstrap/cache --exclude=./public/storage --exclude=./public/hot . | (cd $APP && tar -xf -) >> $LOG 2>&1
+    - echo "kopyalama tamam" >> $LOG
+    - if command -v composer >/dev/null 2>&1; then COMPOSER=composer; else COMPOSER="php /opt/cpanel/composer/bin/composer"; fi
+    - cd $APP && php -v >> $LOG 2>&1
+    - cd $APP && $COMPOSER install --no-dev --optimize-autoloader --no-interaction >> $LOG 2>&1
+    - cd $APP && php artisan migrate --force >> $LOG 2>&1
+    - cd $APP && php artisan optimize >> $LOG 2>&1
     - echo "===== bitti" >> $LOG
