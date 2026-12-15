@@ -10,6 +10,7 @@ deployment:
     - export APP=/home/tourdlec/tourdle
     - export LOG=/home/tourdlec/deploy.log
     - echo "===== $(date '+%F %T') deploy $(git rev-parse --short HEAD)" >> $LOG
-    - tar -cf - --exclude=./.git --exclude=./.cpanel.yml --exclude=./.env --exclude=./storage --exclude=./vendor --exclude=./node_modules --exclude=./bootstrap/cache --exclude=./public/storage --exclude=./public/hot --exclude=./public/.htaccess . | (cd $APP && tar -xf -) >> $LOG 2>&1
+    - tar -cf - --exclude=./.git --exclude=./.cpanel.yml --exclude=./.env --exclude=./storage --exclude=./vendor --exclude=./node_modules --exclude=./bootstrap/cache --exclude=./public/storage --exclude=./public/hot --exclude=./public/.htaccess . | (cd $APP && tar --no-overwrite-dir -xf -) >> $LOG 2>&1
+    - cd $APP && find public -type d -exec chmod 755 {} + && find public -type f -exec chmod 644 {} +
     - git rev-parse --short HEAD > $APP/storage/deploy-pending
     - echo "kopyalama tamam, composer + migrate en geç 1 dakika içinde cron ile" >> $LOG
