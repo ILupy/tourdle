@@ -60,3 +60,4 @@ yapılmaz.
 - Piksel çizimler: `npm run build:pixel` (`resources/pixel/`).
 - Sayfalarda gösterilen küçük WebP'ler: `composer images`
   (`public/images/*.png` asıllarından).
+# tourdle
