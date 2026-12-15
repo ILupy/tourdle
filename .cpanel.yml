@@ -1,21 +1,15 @@
 ---
 # cPanel "Git Version Control" -> "Deploy HEAD Commit" bu adımları sunucuda çalıştırır.
 # Repo klonu: /home/tourdlec/repositories/tourdle  ->  canlı uygulama: /home/tourdlec/tourdle
-# .env, storage/ ve vendor/ canlıda kalır, üzerine yazılmaz. Çıktılar ~/deploy.log dosyasına yazılır.
+# Deploy ortamında sadece PHP 8.2 var: burada sadece kod kopyalanır, composer / migrate /
+# optimize adımlarını her dakika çalışan cron (deploy/post-deploy.sh) PHP 8.4+ ile yapar.
+# .env, storage/ ve vendor/ canlıda kalır. Çıktılar ~/deploy.log dosyasına yazılır.
 # Not: YAML yüzünden komutlarda "iki nokta + boşluk" kullanma.
 deployment:
   tasks:
     - export APP=/home/tourdlec/tourdle
     - export LOG=/home/tourdlec/deploy.log
-    - export COMPOSER_PHAR=/home/tourdlec/composer.phar
     - echo "===== $(date '+%F %T') deploy $(git rev-parse --short HEAD)" >> $LOG
-    - PHP=/usr/local/bin/php; for v in 85 84; do if [ -x /opt/alt/php$v/usr/bin/php ]; then PHP=/opt/alt/php$v/usr/bin/php; break; fi; done
-    - echo "php=$PHP" >> $LOG && $PHP -v >> $LOG 2>&1
     - tar -cf - --exclude=./.git --exclude=./.cpanel.yml --exclude=./.env --exclude=./storage --exclude=./vendor --exclude=./node_modules --exclude=./bootstrap/cache --exclude=./public/storage --exclude=./public/hot . | (cd $APP && tar -xf -) >> $LOG 2>&1
-    - echo "kopyalama tamam" >> $LOG
-    - if [ ! -f $COMPOSER_PHAR ]; then $PHP -r "copy('https://getcomposer.org/download/latest-stable/composer.phar', getenv('COMPOSER_PHAR'));" >> $LOG 2>&1; fi
-    - cd $APP && $PHP $COMPOSER_PHAR install --no-dev --optimize-autoloader --no-interaction >> $LOG 2>&1
-    - echo "composer tamam" >> $LOG
-    - cd $APP && $PHP artisan migrate --force >> $LOG 2>&1
-    - cd $APP && $PHP artisan optimize >> $LOG 2>&1
-    - echo "===== bitti" >> $LOG
+    - git rev-parse --short HEAD > $APP/storage/deploy-pending
+    - echo "kopyalama tamam, composer + migrate en geç 1 dakika içinde cron ile" >> $LOG
